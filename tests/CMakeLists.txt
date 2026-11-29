@@ -6,6 +6,7 @@ add_executable(GenesisMathTests
 
 target_link_libraries(GenesisMathTests
     GTest::gtest_main
+    GTest::gmock
     genesis::math
 )
 
