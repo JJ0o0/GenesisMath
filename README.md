@@ -11,8 +11,19 @@
 
 <p align="center">
     <img src="https://img.shields.io/badge/C%2B%2B-20-7C3AED" alt="C++20">
-    <img src="https://img.shields.io/badge/version-0.1.0-7C3AED" alt="Version">
+    <a href="https://github.com/JJ0o0/GenesisMath/releases/latest">
+        <img src="https://img.shields.io/github/v/release/JJ0o0/GenesisMath?color=7C3AED" alt="Version">
+    </a>
     <img src="https://img.shields.io/badge/license-MIT-7C3AED" alt="License">
+    <a href="https://github.com/JJ0o0/GenesisMath/actions/workflows/ci.yml">
+        <img src="https://github.com/JJ0o0/GenesisMath/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI">
+    </a>
+    <a href="https://github.com/JJ0o0/GenesisMath/actions/workflows/docs.yml">
+        <img src="https://github.com/JJ0o0/GenesisMath/actions/workflows/docs.yml/badge.svg?branch=main" alt="Docs build">
+    </a>
+    <a href="https://jj0o0.github.io/GenesisMath/">
+        <img src="https://img.shields.io/badge/docs-online-7C3AED" alt="Documentation">
+    </a>
 </p>
 
 ## About
@@ -110,10 +121,15 @@ without presets. They can be enabled through the
 
 ## Documentation
 
-The API documentation is generated with Doxygen and uses
+The API reference is available at the
+[GenesisMath documentation website](https://jj0o0.github.io/GenesisMath/).
+
+### Building locally
+
+The documentation is generated with Doxygen 1.18.0 and uses
 the Doxygen Awesome theme.
 
-Building the documentation requires Doxygen and Graphviz.
+Building it requires Doxygen and Graphviz.
 
 ```sh
 git submodule update --init --recursive
