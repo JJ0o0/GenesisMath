@@ -23,11 +23,17 @@ jobs:
             - name: Install documentation dependencies
               run: |
                 sudo apt-get update
-                sudo apt-get install -y doxygen graphviz
+                sudo apt-get install -y graphviz
+            - name: Install Doxygen
+              run: |
+                curl -fL https://github.com/doxygen/doxygen/releases/download/Release_1_18_0/doxygen-1.18.0.linux.bin.tar.gz -o doxygen.tar.gz
+                tar -xzf doxygen.tar.gz
+                sudo install -m 755 doxygen-1.18.0/bin/doxygen /usr/local/bin/doxygen
             - name: Check documentation tools
               run: |
                 cmake --version
                 ninja --version
+                command -v doxygen
                 doxygen --version
                 dot -V
             - name: Build documentation
