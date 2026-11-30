@@ -1,0 +1,40 @@
+name: CI
+
+permissions:
+    contents: read
+
+on: 
+    push:
+        branches: [main, development]
+    pull_request:
+        branches: [main, development]
+    workflow_dispatch:
+
+jobs:
+    build:
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                preset: [debug, release]
+                compiler: [gcc, clang]
+                include:
+                    - compiler: gcc
+                      cc: gcc
+                      cxx: g++
+                    - compiler: clang
+                      cc: clang
+                      cxx: clang++
+        env:
+            CC: ${{matrix.cc}}
+            CXX: ${{matrix.cxx}}
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+            - name: Check build tools
+              run: |
+                cmake --version
+                ninja --version
+                $CXX --version
+            - name: Build and test
+              run: cmake --workflow --preset ${{matrix.preset}}

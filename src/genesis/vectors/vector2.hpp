@@ -3,106 +3,308 @@
 #include <cmath>
 
 namespace genesis::math {
+    /**
+     * @brief Represents a two-dimensional vector.
+     * 
+     * Contains two floating-point components, initialized to zero by default.
+     */
     struct Vector2 {
-        float x = 0.0f;
-        float y = 0.0f;
+        float x = 0.0f; ///< The X component of the vector.
+        float y = 0.0f; ///< The Y component of the vector.
 
+        /**
+         * @brief Returns the negation of this vector.
+         *
+         * @return A new vector with all components negated.
+         *
+         * @note The original vector remains unchanged.
+         *
+         * \f$-\vec{v} = (-x, -y)\f$
+         */
         Vector2 operator-() const {
             return {-this->x, -this->y};
         }
         
+        /**
+         * @brief Adds another vector to this vector in-place.
+         *
+         * @param other The vector to add.
+         * @return A reference to this vector.
+         */
         Vector2& operator+=(const Vector2& other) {
             this->x += other.x;
             this->y += other.y;
             return *this;
         }
 
+        /**
+         * @brief Subtracts another vector from this vector in-place.
+         *
+         * @param other The vector to subtract.
+         * @return A reference to this vector.
+         */
         Vector2& operator-=(const Vector2& other) {
             this->x -= other.x;
             this->y -= other.y;
             return *this;
         }
 
+        /**
+         * @brief Multiplies each component of this vector by a scalar in-place.
+         *
+         * @param scalar The multiplication factor.
+         * @return A reference to this vector.
+         */
         Vector2& operator*=(float scalar) {
             this->x *= scalar;
             this->y *= scalar;
             return *this;
         }
 
+        /**
+         * @brief Performs component-wise multiplication in-place.
+         *
+         * @param other The vector to multiply by.
+         * @return A reference to this vector.
+         *
+         * @note This operation is not a dot product.
+         */
         Vector2& operator*=(const Vector2& other) {
             this->x *= other.x;
             this->y *= other.y;
             return *this;
         }
 
+        /**
+         * @brief Divides each component of this vector by a scalar in-place.
+         *
+         * @param scalar The divisor.
+         * @return A reference to this vector.
+         *
+         * @warning Division by zero follows IEEE 754 floating-point behavior
+         *          under standard floating-point settings.
+         */
         Vector2& operator/=(float scalar) {
             this->x /= scalar;
             this->y /= scalar;
             return *this;
         }
 
+        /**
+         * @brief Performs component-wise division in-place.
+         *
+         * @param other The vector containing the divisors.
+         * @return A reference to this vector.
+         *
+         * @warning Division by a zero component may produce infinity or NaN
+         *          under standard IEEE 754 floating-point behavior.
+         */
         Vector2& operator/=(const Vector2& other) {
             this->x /= other.x;
             this->y /= other.y;
             return *this;
         }
 
+        /**
+         * @brief Adds two vectors component-wise.
+         *
+         * @param a The first vector.
+         * @param b The second vector.
+         * @return A new vector representing the sum.
+         */
         friend Vector2 operator+(Vector2 a, const Vector2& b) {
             a += b;
             return a;
         }
 
+        /**
+         * @brief Subtracts two vectors component-wise.
+         *
+         * @param a The vector to subtract from.
+         * @param b The vector to subtract.
+         * @return A new vector representing the difference.
+         */        
         friend Vector2 operator-(Vector2 a, const Vector2& b) {
             a -= b;
             return a;
         }
 
+        /**
+         * @brief Performs component-wise multiplication of two vectors.
+         *
+         * @param a The first vector.
+         * @param b The second vector.
+         * @return A new vector containing the component-wise products.
+         *
+         * @note This operation is also known as the Hadamard product.
+         */
         friend Vector2 operator*(Vector2 a, const Vector2& b) {
             a *= b;
             return a;
         }
 
+        /**
+         * @brief Multiplies a vector by a scalar.
+         *
+         * @param a The vector to scale.
+         * @param scalar The multiplication factor.
+         * @return A new scaled vector.
+         */
         friend Vector2 operator*(Vector2 a, float scalar) {
             a *= scalar;
             return a;
         }
 
+        /**
+         * @brief Multiplies a scalar by a vector.
+         *
+         * @param scalar The multiplication factor.
+         * @param a The vector to scale.
+         * @return A new scaled vector.
+         */
         friend Vector2 operator*(float scalar, Vector2 a) {
             a *= scalar;
             return a;
         }
 
+        /**
+         * @brief Performs component-wise division of two vectors.
+         *
+         * @param a The vector containing the dividends.
+         * @param b The vector containing the divisors.
+         * @return A new vector containing the component-wise quotients.
+         *
+         * @warning Division by a zero component may produce infinity or NaN
+         *          under standard IEEE 754 floating-point behavior.
+         */        
         friend Vector2 operator/(Vector2 a, const Vector2& b) {
             a /= b;
             return a;
         }
 
+        /**
+         * @brief Divides each component of a vector by a scalar.
+         *
+         * @param a The vector to divide.
+         * @param scalar The divisor.
+         * @return A new vector containing the scaled components.
+         *
+         * @warning Division by zero follows IEEE 754 floating-point behavior
+         *          under standard floating-point settings.
+         */  
         friend Vector2 operator/(Vector2 a, float scalar) {
             a /= scalar;
             return a;
         }
 
+        /**
+         * @brief Computes the squared magnitude of this vector.
+         *
+         * \f[
+         * \|\vec{v}\|^2 = x^2 + y^2
+         * \f]
+         *
+         * @return The squared magnitude of this vector.
+         *
+         * @note Avoids the square root operation and is useful
+         *       when comparing vector magnitudes.
+         *
+         * @see magnitude()
+         */
         float magnitude_squared() const {
             return (x * x) + (y * y);
         }
 
+        /**
+         * @brief Computes the Euclidean magnitude of this vector.
+         *
+         * \f[
+         * \|\vec{v}\| = \sqrt{x^2 + y^2}
+         * \f]
+         *
+         * @return The magnitude of this vector.
+         *
+         * @see magnitude_squared()
+         */
         float magnitude() const {
             return std::sqrt(magnitude_squared());
         }
 
+        /**
+         * @brief Computes the squared Euclidean distance between two vectors.
+         *
+         * \f[
+         * d^2(\vec{a}, \vec{b}) =
+         * (b_x - a_x)^2 + (b_y - a_y)^2
+         * \f]
+         *
+         * @param other The target vector.
+         * @return The squared distance between the two vectors.
+         *
+         * @note Avoids the square root operation and is useful
+         *       when comparing distances.
+         *
+         * @see distance()
+         */
         float distance_squared(const Vector2& other) const {
             Vector2 sub = other - *this;
             return sub.magnitude_squared();
         }
 
+        /**
+         * @brief Computes the Euclidean distance between two vectors.
+         *
+         * \f[
+         * d(\vec{a}, \vec{b}) =
+         * \sqrt{(b_x - a_x)^2 + (b_y - a_y)^2}
+         * \f]
+         *
+         * @param other The target vector.
+         * @return The distance between the two vectors.
+         *
+         * @see distance_squared()
+         */
         float distance(const Vector2& other) const {
             return std::sqrt(distance_squared(other));
         }
 
+        /**
+         * @brief Computes the dot product of two vectors.
+         *
+         * \f[
+         * \vec{a} \cdot \vec{b} = a_x b_x + a_y b_y
+         * \f]
+         *
+         * Geometrically, the dot product can also be expressed as:
+         *
+         * \f[
+         * \vec{a} \cdot \vec{b} =
+         * \|\vec{a}\|\|\vec{b}\|\cos\theta
+         * \f]
+         *
+         * @param other The second vector.
+         * @return The scalar result of the dot product.
+         *
+         * @note This operation is commutative.
+         */
         float dot(const Vector2& other) const {
             return (this->x * other.x) + (this->y * other.y);
         }
 
+        /**
+         * @brief Returns a normalized copy of this vector.
+         *
+         * \f[
+         * \hat{v} = \frac{\vec{v}}{\|\vec{v}\|}
+         * \f]
+         *
+         * @return A new vector with unit magnitude, or the original
+         *         vector if its computed magnitude is zero.
+         *
+         * @note The original vector remains unchanged.
+         *
+         * @see normalize()
+         */
         Vector2 normalized() const {
             float mag = magnitude();
             if (mag == 0) {
@@ -112,12 +314,44 @@ namespace genesis::math {
             return *this / mag;
         }
 
+        /**
+         * @brief Normalizes this vector in-place.
+         *
+         * \f[
+         * \vec{v} \leftarrow \frac{\vec{v}}{\|\vec{v}\|}
+         * \f]
+         *
+         * @return A reference to this vector.
+         *
+         * @note If the computed magnitude is zero, the vector
+         *       remains unchanged.
+         *
+         * @see normalized()
+         */
         Vector2& normalize() {
             *this = normalized();
             return *this;
         }
     };
 
+    /**
+     * @brief Checks whether two vectors are exactly equal.
+     *
+     * Two vectors are equal if all corresponding components are equal.
+     *
+     * \f[
+     * \vec{a} = \vec{b}
+     * \iff (a_x = b_x) \land (a_y = b_y)
+     * \f]
+     *
+     * @param a The first vector.
+     * @param b The second vector.
+     * @return True if all corresponding components are equal,
+     *         false otherwise.
+     *
+     * @warning Uses exact floating-point comparison without
+     *          any tolerance.
+     */
     inline bool operator==(const Vector2& a, const Vector2& b) {
         return 
             (a.x == b.x) &&

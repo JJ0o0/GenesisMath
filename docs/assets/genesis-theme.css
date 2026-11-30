@@ -1,0 +1,41 @@
+html {
+    --primary-color: #7C3AED;
+    --primary-dark-color: #6D28D9;
+    --primary-light-color: #A78BFA;
+
+    --primary-lighter-color: #EDE9FE;
+    --primary-lightest-color: #F5F3FF;
+
+    --primary-darkest-color: #4C1D95;
+}
+
+html.dark-mode {
+    --primary-color: #A78BFA;
+    --primary-dark-color: #7C3AED;
+    --primary-light-color: #C4B5FD;
+
+    --primary-lighter-color: #31204F;
+    --primary-lightest-color: #211630;
+
+    --primary-darkest-color: #DDD6FE;
+}
+
+.genesis-banner {
+    display: block;
+    width: 100%;
+    max-width: 650px;
+    height: auto;
+    margin: 32px auto;
+}
+
+.genesis-banner-dark {
+    display: none;
+}
+
+html.dark-mode .genesis-banner-light {
+    display: none;
+}
+
+html.dark-mode .genesis-banner-dark {
+    display: block;
+}

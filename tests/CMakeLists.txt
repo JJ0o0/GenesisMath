@@ -1,7 +1,8 @@
 include(GoogleTest)
 
 add_executable(GenesisMathTests
-    "src/vector2_tests.cpp"
+    "src/vector_tests.cpp"
+    "src/vector3_tests.cpp"
 )
 
 target_link_libraries(GenesisMathTests

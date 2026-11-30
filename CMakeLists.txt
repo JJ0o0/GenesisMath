@@ -12,6 +12,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(GENESIS_MATH_BUILD_TESTS "Build GenesisMath tests" OFF)
+option(GENESIS_MATH_BUILD_DOCS "Build GenesisMath documentation" OFF)
 
 if(GENESIS_MATH_BUILD_TESTS AND NOT TARGET GTest::gtest_main)
     message(STATUS "Installing GoogleTest using FetchContent")
@@ -30,6 +31,19 @@ if(GENESIS_MATH_BUILD_TESTS AND NOT TARGET GTest::gtest_main)
     message(STATUS "Installed GoogleTest using FetchContent")
 endif()
 
+if(GENESIS_MATH_BUILD_DOCS)
+    find_package(Doxygen REQUIRED)
+
+    configure_file("${CMAKE_CURRENT_SOURCE_DIR}/docs/Doxyfile.in" "${CMAKE_CURRENT_BINARY_DIR}/Doxyfile" @ONLY)
+
+    add_custom_target(docs
+        COMMAND Doxygen::doxygen Doxyfile
+        WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+        COMMENT "Building Doxygen Documentation..."
+        VERBATIM
+    )
+endif()
+
 add_library(genesismath INTERFACE)
 add_library(genesis::math ALIAS genesismath)
 
@@ -38,6 +52,8 @@ target_sources(genesismath PUBLIC
         BASE_DIRS src
         FILES 
             src/genesis/math.hpp
+            src/genesis/vectors/vector2.hpp
+            src/genesis/vectors/vector3.hpp
 )
 
 target_compile_options(genesismath

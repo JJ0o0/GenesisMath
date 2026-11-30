@@ -1,3 +1,31 @@
 #pragma once
 
+/**
+ * @file math.hpp
+ * @brief Main entry point of the GenesisMath library.
+ *
+ * Includes the public mathematical types and utilities
+ * provided by GenesisMath.
+ */
+
+/**
+ * @namespace genesis
+ * @brief Root namespace of the Genesis Engine.
+ *
+ * Contains the core modules, libraries, and systems
+ * that compose the Genesis Engine ecosystem.
+ */
+
+/**
+ * @namespace genesis::math
+ * @brief Mathematical foundation of the Genesis Engine.
+ *
+ * Provides mathematical types and operations for graphics,
+ * geometry, and game development.
+ *
+ * Designed as a lightweight, standalone, header-only
+ * mathematics library with no external runtime dependencies.
+ */
+
 #include <genesis/vectors/vector2.hpp>
+#include <genesis/vectors/vector3.hpp>
