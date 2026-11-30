@@ -34,6 +34,16 @@
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Release"
             }
+        },
+        {
+            "name": "docs",
+            "inherits": "base",
+            "displayName": "Documentation Config",
+            "description": "Build Documentation",
+            "cacheVariables": {
+                "GENESIS_MATH_BUILD_DOCS": true,
+                "GENESIS_MATH_BUILD_TESTS": false
+            }
         }
     ],
     "buildPresets": [
@@ -44,6 +54,11 @@
         {
             "name": "release",
             "configurePreset": "release"
+        },
+        {
+            "name": "docs",
+            "configurePreset": "docs",
+            "targets": ["docs"]
         }
     ],
     "testPresets": [
@@ -101,6 +116,19 @@
                 {
                     "type": "test",
                     "name": "release"
+                }
+            ]
+        },
+        {
+            "name": "docs",
+            "steps": [
+                {
+                    "type": "configure",
+                    "name": "docs"
+                },
+                {
+                    "type": "build",
+                    "name": "docs"
                 }
             ]
         }
