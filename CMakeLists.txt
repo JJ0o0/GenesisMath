@@ -38,6 +38,8 @@ target_sources(genesismath PUBLIC
         BASE_DIRS src
         FILES 
             src/genesis/math.hpp
+            src/genesis/vectors/vector2.hpp
+            src/genesis/vectors/vector3.hpp
 )
 
 target_compile_options(genesismath
