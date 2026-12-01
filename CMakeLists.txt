@@ -54,6 +54,7 @@ target_sources(genesismath PUBLIC
             src/genesis/math.hpp
             src/genesis/vectors/vector2.hpp
             src/genesis/vectors/vector3.hpp
+            src/genesis/vectors/vector4.hpp
 )
 
 target_compile_options(genesismath

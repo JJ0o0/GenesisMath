@@ -3,17 +3,19 @@
 
 #include <genesis/vectors/vector2.hpp>
 #include <genesis/vectors/vector3.hpp>
+#include <genesis/vectors/vector4.hpp>
 
 #include <vector_cases.hpp>
 #include <vector_traits.hpp>
 #include <vector_matchers.hpp>
 #include <traits/vector2_traits.hpp>
 #include <traits/vector3_traits.hpp>
+#include <traits/vector4_traits.hpp>
 
 #include <cmath>
 
 using namespace genesis::math;
-using VectorTypes = testing::Types<Vector2, Vector3>;
+using VectorTypes = testing::Types<Vector2, Vector3, Vector4>;
 
 template<typename T>
 class VectorTest : public testing::Test {};
