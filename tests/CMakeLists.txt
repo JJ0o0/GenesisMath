@@ -11,4 +11,9 @@ target_link_libraries(GenesisMathTests
     genesis::math
 )
 
+target_include_directories(GenesisMathTests
+    PRIVATE
+        include
+)
+
 gtest_discover_tests(GenesisMathTests)
