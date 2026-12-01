@@ -11,7 +11,7 @@ GenesisMath is a header-only C++20 math library developed
 for the Genesis Engine. It can be used independently of
 the engine and has no external runtime dependencies.
 
-The library currently provides 2D and 3D vector types.
+The library currently provides 2D, 3D and 4D vector types.
 
 ## Features
 
@@ -19,8 +19,9 @@ The library currently provides 2D and 3D vector types.
 | ---- | ------ |
 | @ref genesis::math::Vector2 | `genesis/vectors/vector2.hpp` |
 | @ref genesis::math::Vector3 | `genesis/vectors/vector3.hpp` |
+| @ref genesis::math::Vector4 | `genesis/vectors/vector4.hpp` |
 
-Both vector types use `float` components and support:
+All vector types use `float` components and support:
 
 - Arithmetic operators with vectors and scalars.
 - Magnitude and squared magnitude.
@@ -32,7 +33,8 @@ Both vector types use `float` components and support:
 Vector3 also implements the cross product.
 
 Vector multiplication and division are performed component-wise.
-Use `dot()` or `cross()` for the corresponding vector products.
+Use `dot()` for the dot product and `cross()` (Vector3 only) 
+for the cross product.
 
 ## Usage
 
@@ -98,7 +100,7 @@ The generated HTML files are located in
 
 - [x] Vector2
 - [x] Vector3
-- [ ] Vector4
+- [x] Vector4
 - [ ] Matrices
 - [ ] Quaternions
 - [ ] Transformations

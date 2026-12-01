@@ -41,6 +41,7 @@ currently under development.
 | ---- | ----------- |
 | `Vector2` | Two-dimensional floating-point vector |
 | `Vector3` | Three-dimensional floating-point vector |
+| `Vector4` | Four-dimensional floating-point vector |
 
 Supported operations include:
 
@@ -142,7 +143,7 @@ Open `build/docs/docs/html/index.html` in your browser.
 
 - [x] Vector2
 - [x] Vector3
-- [ ] Vector4
+- [x] Vector4
 - [ ] Matrices
 - [ ] Quaternions
 - [ ] Geometric transformations
