@@ -2,6 +2,11 @@
 
 #include <cmath>
 
+/**
+ * @file vector3.hpp
+ * @brief Defines the three-dimensional vector type.
+ */
+
 namespace genesis::math {
     /**
      * @brief Represents a three-dimensional vector.
@@ -12,6 +17,7 @@ namespace genesis::math {
      * normalization, dot products, and cross products.
      *
      * @note Vector multiplication and division are performed component-wise.
+     * @since 0.1.0
      */
     struct Vector3 {
         float x = 0.0f; ///< The X component of the vector.

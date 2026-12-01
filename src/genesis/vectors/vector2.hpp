@@ -2,11 +2,17 @@
 
 #include <cmath>
 
+/**
+ * @file vector2.hpp
+ * @brief Defines the two-dimensional vector type.
+ */
+
 namespace genesis::math {
     /**
      * @brief Represents a two-dimensional vector.
      * 
      * Contains two floating-point components, initialized to zero by default.
+     * @since 0.1.0
      */
     struct Vector2 {
         float x = 0.0f; ///< The X component of the vector.

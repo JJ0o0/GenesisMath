@@ -2,6 +2,11 @@
 
 #include <cmath>
 
+/**
+ * @file vector4.hpp
+ * @brief Defines the four-dimensional vector type.
+ */
+
 namespace genesis::math {
     /**
      * @brief Represents a four-dimensional vector.
@@ -12,6 +17,7 @@ namespace genesis::math {
      * normalization, and dot products.
      *
      * @note Vector multiplication and division are performed component-wise.
+     * @since 0.2.0
      */
     struct Vector4 {
         float x = 0.0f; ///< The X component of the vector.
