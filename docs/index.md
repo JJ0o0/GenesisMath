@@ -36,6 +36,17 @@ Vector multiplication and division are performed component-wise.
 Use `dot()` for the dot product and `cross()` (Vector3 only) 
 for the cross product.
 
+## Supported platforms
+
+GenesisMath is tested in Debug and Release configurations
+on the following platforms:
+
+| Platform | Compiler |
+|----------|----------|
+| Linux | GCC, Clang |
+| Windows | MSVC |
+| macOS | Apple Clang |
+
 ## Usage
 
 Clone the repository:

@@ -59,6 +59,17 @@ Supported operations include:
 - C++20-compatible compiler
 - CMake 3.25 or later (when using CMake)
 
+## Supported platforms
+
+GenesisMath is tested in Debug and Release configurations
+on the following platforms:
+
+| Platform | Compiler |
+|----------|----------|
+| Linux | GCC, Clang |
+| Windows | MSVC |
+| macOS | Apple Clang |
+
 ## Usage
 
 Clone the repository:
