@@ -63,10 +63,17 @@ target_sources(genesismath PUBLIC
             "src/genesis/concepts/numeric.hpp"
 )
 
-target_compile_options(genesismath
-    INTERFACE
-        -Wall -Wextra
-)
+if (MSVC)
+    target_compile_options(genesismath
+        INTERFACE
+            /W4 /permissive-
+    )
+else()
+    target_compile_options(genesismath
+        INTERFACE
+            -Wall -Wextra
+    )
+endif()
 
 if(GENESIS_MATH_BUILD_TESTS)
     message(STATUS "Building Tests")
