@@ -51,11 +51,16 @@ target_sources(genesismath PUBLIC
     FILE_SET HEADERS
         BASE_DIRS src
         FILES 
-            src/genesis/math.hpp
-            src/genesis/vectors/vector2.hpp
-            src/genesis/vectors/vector3.hpp
-            src/genesis/vectors/vector4.hpp
-            src/genesis/concepts/numeric.hpp
+            "src/genesis/math.hpp"
+
+            "src/genesis/vectors/vector2.hpp"
+            "src/genesis/vectors/vector3.hpp"
+            "src/genesis/vectors/vector4.hpp"
+
+            "src/genesis/matrices/matrix_layout.hpp"
+            "src/genesis/matrices/matrix.hpp"
+            
+            "src/genesis/concepts/numeric.hpp"
 )
 
 target_compile_options(genesismath
