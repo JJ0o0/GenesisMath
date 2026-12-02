@@ -9,7 +9,34 @@
 #include <limits>
 #include <array>
 
+/**
+ * @file matrix.hpp
+ * @brief Defines the generic matrix type and predefined matrix aliases.
+ * @since 0.3.0
+ */
+
 namespace genesis::math {
+    /**
+     * @brief Fixed-size matrix with configurable dimensions, component type and storage layout.
+     *
+     * Stores elements in contiguous memory using either row-major or
+     * column-major ordering. All elements are initialized to zero by default.
+     *
+     * Elements are accessed using zero-based row and column indices,
+     * regardless of the underlying storage layout.
+     *
+     * @tparam Rows Number of rows.
+     * @tparam Cols Number of columns.
+     * @tparam T Numeric component type. Defaults to float.
+     * @tparam Layout Memory layout. Defaults to MatrixLayout::ColumnMajor.
+     *
+     * @note Both dimensions must be greater than zero.
+     * @note The total number of elements must be representable by std::size_t.
+     * @note The component type must satisfy the Numeric concept.
+     * @note The storage layout must be either MatrixLayout::RowMajor
+     *       or MatrixLayout::ColumnMajor.
+     * @since 0.3.0
+     */
     template<
         std::size_t Rows, std::size_t Cols, 
         Numeric T = float, 
@@ -22,26 +49,72 @@ namespace genesis::math {
     )
     struct Matrix {
         public:
+            /// @brief Type of the matrix components.
             using value_type = T;
 
+            /**
+             * @brief Returns a mutable reference to the element at the specified position.
+             *
+             * @param row Zero-based row index.
+             * @param col Zero-based column index.
+             * @return Reference to the requested element.
+             *
+             * @pre row < Rows and col < Cols.
+             * @warning Bounds are checked only when assertions are enabled.
+             *          Accessing an invalid position violates the precondition.
+             */
             constexpr T& operator()(std::size_t row, std::size_t col) noexcept {
                 assert(row < Rows && col < Cols);
                 return m_data[index(row, col)];
             }
 
+            /**
+             * @brief Returns a const reference to the element at the specified position.
+             *
+             * @param row Zero-based row index.
+             * @param col Zero-based column index.
+             * @return Const reference to the requested element.
+             *
+             * @pre row < Rows and col < Cols.
+             * @warning Bounds are checked only when assertions are enabled.
+             *          Accessing an invalid position violates the precondition.
+             */
             constexpr const T& operator()(std::size_t row, std::size_t col) const noexcept {
                 assert(row < Rows && col < Cols);
                 return m_data[index(row, col)];
             }
 
+            /**
+             * @brief Returns a mutable pointer to the underlying storage.
+             *
+             * @return Pointer to the first element of the contiguous storage.
+             *
+             * @note Elements are arranged according to the matrix storage layout.
+             */
             constexpr T* data() noexcept {
                 return m_data.data();
             }
 
+            /**
+             * @brief Returns a pointer to the read-only underlying storage.
+             *
+             * @return Pointer to the first element of the contiguous storage.
+             *
+             * @note Elements are arranged according to the matrix storage layout.
+             */
             constexpr const T* data() const noexcept {
                 return m_data.data();
             }
 
+            /**
+             * @brief Returns a mutable reference to an element with bounds checking.
+             *
+             * @param row Zero-based row index.
+             * @param col Zero-based column index.
+             * @return Reference to the requested element.
+             *
+             * @throws std::out_of_range If the row or column index is out of bounds.
+             */
             constexpr T& at(std::size_t row, std::size_t col) {
                 if (row >= Rows || col >= Cols) {
                     throw std::out_of_range("Matrix index out of range");
@@ -50,6 +123,15 @@ namespace genesis::math {
                 return m_data[index(row, col)];
             }
 
+            /**
+             * @brief Returns a const reference to an element with bounds checking.
+             *
+             * @param row Zero-based row index.
+             * @param col Zero-based column index.
+             * @return Const reference to the requested element.
+             *
+             * @throws std::out_of_range If the row or column index is out of bounds.
+             */
             constexpr const T& at(std::size_t row, std::size_t col) const {
                 if (row >= Rows || col >= Cols) {
                     throw std::out_of_range("Matrix index out of range");
@@ -58,28 +140,72 @@ namespace genesis::math {
                 return m_data[index(row, col)];
             }
 
+            /**
+             * @brief Returns the number of rows.
+             * @return Number of rows in the matrix.
+             */
             static constexpr std::size_t rows() noexcept {
                 return Rows;
             }
 
+            /**
+             * @brief Returns the number of columns.
+             * @return Number of columns in the matrix.
+             */
             static constexpr std::size_t cols() noexcept {
                 return Cols;
             }
 
+            /**
+             * @brief Returns the total number of elements.
+             * @return Product of the number of rows and columns.
+             */
             static constexpr std::size_t size() noexcept {
                 return Rows * Cols;
             }
 
+            /**
+             * @brief Returns the matrix storage layout.
+             * @return Row-major or column-major storage layout.
+             */
             static constexpr MatrixLayout layout() noexcept {
                 return Layout;
             }
 
+            /**
+             * @brief Checks whether the matrix is square.
+             * @return True if the number of rows equals the number of columns,
+             *         false otherwise.
+             */
             static constexpr bool is_square() noexcept {
                 return Rows == Cols;
             }
         private:
+            /// @brief Contiguous, zero-initialized storage for the matrix elements.
             std::array<T, Rows * Cols> m_data {};
 
+            /**
+             * @brief Converts a row and column pair into a linear storage index.
+             *
+             * The index is calculated according to the selected storage layout:
+             *
+             * Row-major:
+             * @f[
+             *     i = r \cdot Cols + c
+             * @f]
+             *
+             * Column-major:
+             * @f[
+             *     i = c \cdot Rows + r
+             * @f]
+             *
+             * @param row Zero-based row index.
+             * @param col Zero-based column index.
+             * @return Linear index into the underlying storage.
+             *
+             * @pre row < Rows and col < Cols.
+             * @note This function does not perform bounds checking.
+             */
             static constexpr std::size_t index(std::size_t row, std::size_t col) noexcept {
                 if constexpr (Layout == MatrixLayout::RowMajor) {
                     return (row * Cols) + col;
@@ -89,7 +215,12 @@ namespace genesis::math {
             }
     };
 
+    /// @brief 2x2 matrix with float components and column-major storage.
     using Matrix2x2 = Matrix<2, 2>;
+
+    /// @brief 3x3 matrix with float components and column-major storage.
     using Matrix3x3 = Matrix<3, 3>;
+
+    /// @brief 4x4 matrix with float components and column-major storage.
     using Matrix4x4 = Matrix<4, 4>;
 }
