@@ -5,16 +5,17 @@
 #include <genesis/vectors/vector3.hpp>
 #include <genesis/vectors/vector4.hpp>
 
-#include <vector_cases.hpp>
-#include <vector_traits.hpp>
-#include <vector_matchers.hpp>
-#include <traits/vector2_traits.hpp>
-#include <traits/vector3_traits.hpp>
-#include <traits/vector4_traits.hpp>
+#include <vectors/vector_cases.hpp>
+#include <vectors/vector_traits.hpp>
+#include <vectors/vector_matchers.hpp>
+#include <vectors/traits/vector2_traits.hpp>
+#include <vectors/traits/vector3_traits.hpp>
+#include <vectors/traits/vector4_traits.hpp>
 
 #include <cmath>
 
 using namespace genesis::math;
+using namespace genesis::math::tests;
 using VectorTypes = testing::Types<Vector2, Vector3, Vector4>;
 
 template<typename T>

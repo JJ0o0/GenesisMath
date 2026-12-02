@@ -1,0 +1,30 @@
+#include <gtest/gtest.h>
+
+#include <genesis/matrices/matrix_layout.hpp>
+#include <genesis/matrices/matrix.hpp>
+
+#ifndef NDEBUG
+
+using namespace genesis::math;
+using MatrixAssertionTypes = testing::Types<Matrix<1, 1>, Matrix4x4, Matrix<2, 3>, Matrix<2, 3, float, MatrixLayout::RowMajor>>;
+
+template<typename T>
+class MatrixDeathTest : public testing::Test {};
+
+TYPED_TEST_SUITE(MatrixDeathTest, MatrixAssertionTypes);
+
+TYPED_TEST(MatrixDeathTest, OutOfRangeAccess) {
+    TypeParam matrix;
+    EXPECT_DEATH(matrix(TypeParam::rows(), 0), ".*");
+    EXPECT_DEATH(matrix(0, TypeParam::cols()), ".*");
+    EXPECT_DEATH(matrix(TypeParam::rows(), TypeParam::cols()), ".*");
+}
+
+TYPED_TEST(MatrixDeathTest, ConstOutOfRangeAccess) {
+    const TypeParam matrix;
+    EXPECT_DEATH(matrix(TypeParam::rows(), 0), ".*");
+    EXPECT_DEATH(matrix(0, TypeParam::cols()), ".*");
+    EXPECT_DEATH(matrix(TypeParam::rows(), TypeParam::cols()), ".*");
+}
+
+#endif

@@ -1,8 +1,16 @@
 include(GoogleTest)
 
 add_executable(GenesisMathTests
-    "src/vector_tests.cpp"
-    "src/vector3_tests.cpp"
+    "src/vectors/vector_tests.cpp"
+    "src/vectors/vector3_tests.cpp"
+
+    "src/matrices/matrix_const_correctness_tests.cpp"
+    "src/matrices/matrix_constraints_tests.cpp"
+    "src/matrices/matrix_assertion_tests.cpp"
+    "src/matrices/matrix_constexpr_tests.cpp"
+    "src/matrices/matrix_metadata_tests.cpp"
+    "src/matrices/matrix_tests.cpp"
+
     "src/concepts/numeric_tests.cpp"
 )
 
