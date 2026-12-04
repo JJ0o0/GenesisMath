@@ -2,6 +2,7 @@
 #include <genesis/matrices/matrix.hpp>
 
 #include <type_traits>
+#include <concepts>
 #include <cstddef>
 #include <limits>
 
@@ -12,6 +13,11 @@ constexpr std::size_t MAX = std::numeric_limits<std::size_t>::max();
 template<std::size_t Rows, std::size_t Cols, typename T = float, MatrixLayout Layout = MatrixLayout::ColumnMajor>
 concept ValidMatrix = requires {
     typename Matrix<Rows, Cols, T, Layout>;
+};
+
+template<typename M>
+concept HasIdentity = requires {
+    { M::identity() } -> std::same_as<M>;
 };
 
 static_assert(
@@ -101,4 +107,20 @@ static_assert(
     && std::is_copy_constructible_v<Matrix<2, 2, int>>
     && std::is_move_constructible_v<Matrix<2, 2, int>>,
     "Matrix should support copy and move construction"
+);
+
+static_assert(
+    HasIdentity<Matrix<1, 1>>
+    && HasIdentity<Matrix2x2>
+    && HasIdentity<Matrix3x3>
+    && HasIdentity<Matrix4x4>
+    && HasIdentity<Matrix<5, 5>>
+    && HasIdentity<Matrix<3, 3, int>>
+    && HasIdentity<Matrix<3, 3, double, MatrixLayout::RowMajor>>
+    && !HasIdentity<Matrix<2, 3>>
+    && !HasIdentity<Matrix<3, 2>>
+    && !HasIdentity<Matrix<1, 4>>
+    && !HasIdentity<Matrix<4, 1>>
+    && !HasIdentity<Matrix<2, 3, float, MatrixLayout::RowMajor>>,
+    "Square matrices must provide an identity matrix"
 );

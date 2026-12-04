@@ -183,6 +183,27 @@ namespace genesis::math {
             }
 
             /**
+             * @brief Creates an identity matrix.
+             *
+             * All elements on the main diagonal are set to one,
+             * while all remaining elements are set to zero.
+             *
+             * @return The identity matrix.
+             *
+             * @note Available only for square matrices.
+             *
+             * @since 0.3.0
+             */
+            constexpr static Matrix identity() noexcept requires(Rows == Cols) {
+                Matrix result;
+                for (std::size_t i = 0; i < Rows; i++) {
+                    result(i, i) = static_cast<T>(1);
+                }
+
+                return result;
+            }
+
+            /**
              * @brief Returns the number of rows.
              * @return Number of rows in the matrix.
              */

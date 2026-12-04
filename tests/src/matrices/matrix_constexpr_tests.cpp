@@ -65,6 +65,21 @@ constexpr bool check_constexpr_construction() {
     return true;
 }
 
+template<typename M>
+constexpr bool check_constexpr_identity() {
+    constexpr M matrix = M::identity();
+    using Component = typename M::value_type;
+    for (std::size_t row = 0; row < M::rows(); row++) {
+        for (std::size_t col = 0; col < M::cols(); col++) {
+            if (matrix(row, col) != static_cast<Component>(row == col ? 1 : 0)) {
+                return false;
+            }
+        }
+    }
+
+    return true;
+}
+
 static_assert(
     check_constexpr_access<Matrix<1, 1>>()
     && check_constexpr_access<Matrix4x4>()
@@ -87,4 +102,17 @@ static_assert(
     && check_constexpr_construction<Matrix<2, 2, unsigned int>>()
     && check_constexpr_construction<Matrix<3, 3, long double>>(),
     "Matrix variadic constructor should support constant evaluation"
+);
+
+static_assert(
+    check_constexpr_identity<Matrix<1, 1>>()
+    && check_constexpr_identity<Matrix2x2>()
+    && check_constexpr_identity<Matrix3x3>()
+    && check_constexpr_identity<Matrix4x4>()
+    && check_constexpr_identity<Matrix<5, 5>>()
+    && check_constexpr_identity<Matrix<3, 3, float, MatrixLayout::RowMajor>>()
+    && check_constexpr_identity<Matrix<3, 3, double>>()
+    && check_constexpr_identity<Matrix<2, 2, int>>()
+    && check_constexpr_identity<Matrix<2, 2, unsigned int>>(),
+    "Matrix identity must be constructible at compile time"
 );

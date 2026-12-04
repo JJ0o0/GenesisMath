@@ -23,10 +23,24 @@ using MatrixTypes = testing::Types<
     Matrix<2, 2, int>
 >;
 
+using SquareMatrixTypes = testing::Types<
+    Matrix<1, 1>,
+    Matrix2x2, Matrix3x3, Matrix4x4,
+    Matrix<5, 5>,
+    Matrix<3, 3, float, MatrixLayout::RowMajor>,
+    Matrix<3, 3, double>,
+    Matrix<2, 2, int>,
+    Matrix<2, 2, unsigned int>
+>;
+
 template<typename T>
 class MatrixTest : public testing::Test {};
 
+template<typename T>
+class MatrixIdentityTest : public testing::Test {};
+
 TYPED_TEST_SUITE(MatrixTest, MatrixTypes);
+TYPED_TEST_SUITE(MatrixIdentityTest, SquareMatrixTypes);
 
 TYPED_TEST(MatrixTest, DefaultInitialization) {
     TypeParam matrix;
@@ -246,6 +260,29 @@ TYPED_TEST(MatrixTest, ConstOutOfRangeAccess) {
     EXPECT_THROW(matrix.at(TypeParam::rows(), TypeParam::cols()), std::out_of_range);
     EXPECT_THROW(matrix.at(TypeParam::rows() + 1, 0), std::out_of_range);
     EXPECT_THROW(matrix.at(0, TypeParam::cols() + 1), std::out_of_range);
+}
+
+TYPED_TEST(MatrixIdentityTest, IdentityElements) {
+    TypeParam matrix = TypeParam::identity();
+    using Component = typename TypeParam::value_type;
+
+    for (std::size_t row = 0; row < TypeParam::rows(); row++) {
+        for (std::size_t col = 0; col < TypeParam::cols(); col++) {
+            SCOPED_TRACE(testing::Message() << "Row: " << row << ", Col: " << col);
+            EXPECT_EQ(matrix(row, col), static_cast<Component>(row == col ? 1 : 0));
+        }
+    }
+}
+
+TYPED_TEST(MatrixIdentityTest, IdentityStorageLayout) {
+    TypeParam matrix = TypeParam::identity();
+    using Component = typename TypeParam::value_type;
+
+    const Component* data = matrix.data();
+    for (std::size_t i = 0; i < TypeParam::size(); i++) {
+        SCOPED_TRACE(testing::Message() << "Index: " << i);
+        EXPECT_EQ(data[i], static_cast<Component>(i % (TypeParam::rows() + 1) == 0 ? 1 : 0));
+    }
 }
 
 TEST(MatrixConstructorTest, MixedNumericTypes) {
