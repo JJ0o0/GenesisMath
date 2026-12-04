@@ -1,8 +1,15 @@
 #pragma once
 
 #include <cstddef>
+#include <utility>
 
 namespace genesis::math::tests {
+    template<typename M, std::size_t... Indices>
+    constexpr M make_sequential_matrix(std::index_sequence<Indices...>) {
+        using Component = typename M::value_type;
+        return M { static_cast<Component>(Indices + 1)... };
+    }
+
     template<typename M>
     void fill_sequential(M& matrix) {
         using Component = typename M::value_type;

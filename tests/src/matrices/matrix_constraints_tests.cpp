@@ -1,6 +1,7 @@
 #include <genesis/matrices/matrix_layout.hpp>
 #include <genesis/matrices/matrix.hpp>
 
+#include <type_traits>
 #include <cstddef>
 #include <limits>
 
@@ -58,4 +59,46 @@ static_assert(
     && !ValidMatrix<MAX, MAX>
     && !ValidMatrix<MAX / 2 + 1, 2>,
     "Matrix dimensions causing element count overflow should be rejected"
+);
+
+static_assert(
+    std::is_constructible_v<Matrix2x2, float, float, float, float>
+    && std::is_constructible_v<Matrix2x2, int, int, int, int>
+    && !std::is_constructible_v<Matrix2x2, int, int>
+    && !std::is_constructible_v<Matrix2x2, int, int, int>
+    && !std::is_constructible_v<Matrix2x2, int, int, int, int, int>
+    && !std::is_constructible_v<Matrix2x2, bool, bool, bool, bool>
+    && !std::is_constructible_v<Matrix2x2, char, char, char, char>
+    && !std::is_constructible_v<Matrix2x2, float, float, float, bool>,
+    "Matrix variadic constructor must enforce the exact argument count and accept only supported numeric types"
+);
+
+static_assert(
+    std::is_constructible_v<Matrix<2, 2, int>, int, int, int, int>
+    && std::is_constructible_v<Matrix<2, 2, int>, short, long, int, unsigned int>
+    && std::is_constructible_v<Matrix<2, 2, float>, double, double, double, double>
+    && std::is_constructible_v<Matrix<2, 2, double>, int, float, double, long double>
+    && std::is_constructible_v<Matrix<2, 2, double>, float, float, float, float>
+    && !std::is_constructible_v<Matrix<2, 2, int>, float, float, float, float>
+    && !std::is_constructible_v<Matrix<2, 2, int>, double, double, double, double>
+    && !std::is_constructible_v<Matrix<2, 2, int>, int, int, float, int>,
+    "Matrix variadic constructor must reject floating-point arguments when the component type is integral"
+);
+
+static_assert(
+    std::is_constructible_v<Matrix<1, 1>, float>
+    && !std::is_convertible_v<float, Matrix<1, 1>>,
+    "Matrix variadic constructor should prevent implicit conversions"
+);
+
+static_assert(
+    std::is_copy_constructible_v<Matrix<1, 1>>
+    && std::is_move_constructible_v<Matrix<1, 1>>
+    && std::is_copy_constructible_v<Matrix4x4>
+    && std::is_move_constructible_v<Matrix4x4>
+    && std::is_copy_constructible_v<Matrix<2, 3, float, MatrixLayout::RowMajor>>
+    && std::is_move_constructible_v<Matrix<2, 3, float, MatrixLayout::RowMajor>>
+    && std::is_copy_constructible_v<Matrix<2, 2, int>>
+    && std::is_move_constructible_v<Matrix<2, 2, int>>,
+    "Matrix should support copy and move construction"
 );
