@@ -95,6 +95,60 @@ namespace genesis::math {
             }
 
             /**
+             * @brief Compares two matrices for exact numerical equality.
+             *
+             * Matrices are equal when all corresponding elements are equal,
+             * regardless of their storage layouts.
+             *
+             * @tparam OtherLayout Storage layout of the other matrix.
+             * @param other Matrix to compare against.
+             * @return True if all corresponding elements are equal.
+             *
+             * @note Both matrices must have the same dimensions and component type.
+             * @note Floating-point comparisons are exact, without a tolerance.
+             * @note A matrix containing NaN does not compare equal to itself.
+             *
+             * @since 0.3.0
+             */
+            template<MatrixLayout OtherLayout>
+            constexpr bool operator==(const Matrix<Rows, Cols, T, OtherLayout>& other) const noexcept {
+                for (std::size_t row = 0; row < Rows; row++) {
+                    for (std::size_t col = 0; col < Cols; col++) {
+                        if ((*this)(row, col) != other(row, col)) {
+                            return false;
+                        }
+                    }
+                }
+
+                return true;
+            }
+
+            /**
+             * @brief Compares two matrices for strict equality.
+             *
+             * Unlike operator==, this comparison also requires both matrices
+             * to use the same storage layout.
+             *
+             * @tparam OtherLayout Storage layout of the other matrix.
+             * @param other Matrix to compare against.
+             * @return True if the storage layouts and all corresponding
+             *         elements are equal.
+             *
+             * @note This operation compares numerical values, not their
+             *       binary representations.
+             *
+             * @since 0.3.0
+             */
+            template<MatrixLayout OtherLayout>
+            constexpr bool strict_equal(const Matrix<Rows, Cols, T, OtherLayout>& other) const noexcept {
+                if constexpr (Layout != OtherLayout) {
+                    return false;
+                } else {
+                    return (*this) == other;
+                }
+            }
+
+            /**
              * @brief Returns a mutable reference to the element at the specified position.
              *
              * @param row Zero-based row index.

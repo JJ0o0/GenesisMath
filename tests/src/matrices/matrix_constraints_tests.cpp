@@ -20,6 +20,13 @@ concept HasIdentity = requires {
     { M::identity() } -> std::same_as<M>;
 };
 
+template<typename A, typename B>
+concept MatrixEqualityComparable = requires(const A& a, const B& b) {
+    { a == b } noexcept -> std::same_as<bool>;
+    { a != b } noexcept -> std::same_as<bool>;
+    { a.strict_equal(b) } noexcept -> std::same_as<bool>;
+};
+
 static_assert(
     ValidMatrix<1, 1>
     && ValidMatrix<2, 2>
@@ -123,4 +130,23 @@ static_assert(
     && !HasIdentity<Matrix<4, 1>>
     && !HasIdentity<Matrix<2, 3, float, MatrixLayout::RowMajor>>,
     "Square matrices must provide an identity matrix"
+);
+
+static_assert(
+    MatrixEqualityComparable<Matrix2x2, Matrix2x2>
+    && MatrixEqualityComparable<Matrix3x3, Matrix3x3>
+    && MatrixEqualityComparable<Matrix<2, 3>, Matrix<2, 3>>
+    && MatrixEqualityComparable<Matrix<2, 2, int>, Matrix<2, 2, int>>
+    && MatrixEqualityComparable<Matrix2x2, Matrix<2, 2, float, MatrixLayout::RowMajor>>
+    && MatrixEqualityComparable<Matrix<2, 2, float, MatrixLayout::RowMajor>, Matrix2x2>,
+    "Compatible matrices must support equality comparisons"
+);
+
+static_assert(
+    !MatrixEqualityComparable<Matrix2x2, Matrix3x3>
+    && !MatrixEqualityComparable<Matrix<2, 3>, Matrix<3, 2>>
+    && !MatrixEqualityComparable<Matrix2x2, Matrix<2, 2, double>>
+    && !MatrixEqualityComparable<Matrix2x2, Matrix<2, 2, int>>
+    && !MatrixEqualityComparable<Matrix2x2, int>,
+    "Incompatible matrices must not support equality comparisons"
 );

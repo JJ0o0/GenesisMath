@@ -1,9 +1,21 @@
 #pragma once
 
+#include <genesis/matrices/matrix_layout.hpp>
+#include <genesis/matrices/matrix.hpp>
+
 #include <cstddef>
 #include <utility>
 
 namespace genesis::math::tests {
+    template<typename M>
+    using OppositeLayoutMatrix = Matrix<
+        M::rows(), M::cols(), 
+        typename M::value_type, 
+        M::layout() == MatrixLayout::ColumnMajor 
+            ? MatrixLayout::RowMajor 
+            : MatrixLayout::ColumnMajor
+    >;
+
     template<typename M, std::size_t... Indices>
     constexpr M make_sequential_matrix(std::index_sequence<Indices...>) {
         using Component = typename M::value_type;

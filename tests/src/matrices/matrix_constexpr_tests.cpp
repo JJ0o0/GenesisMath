@@ -7,7 +7,7 @@
 #include <cstddef>
 
 using namespace genesis::math;
-using genesis::math::tests::make_sequential_matrix;
+using namespace genesis::math::tests;
 
 template<typename M>
 constexpr bool check_constexpr_access() {
@@ -80,6 +80,38 @@ constexpr bool check_constexpr_identity() {
     return true;
 }
 
+template<typename M>
+constexpr bool check_constexpr_equality() {
+    using OtherMatrix = tests::OppositeLayoutMatrix<M>;
+
+    M a = make_sequential_matrix<M>(std::make_index_sequence<M::size()>());
+    M b = make_sequential_matrix<M>(std::make_index_sequence<M::size()>());
+    OtherMatrix c = make_sequential_matrix<OtherMatrix>(std::make_index_sequence<OtherMatrix::size()>());
+
+    if (
+        !(a == b) || a != b
+        || !a.strict_equal(b)
+        || !(a == c) || a != c
+        || a.strict_equal(c)
+    ) {
+        return false;
+    }
+
+    b(0, 0) = 10;
+    c(0, 0) = 10;
+
+    if (
+        a == b || !(a != b)
+        || a.strict_equal(b)
+        || a == c || !(a != c)
+        || a.strict_equal(c)
+    ) {
+        return false;
+    }
+
+    return true;
+}
+
 static_assert(
     check_constexpr_access<Matrix<1, 1>>()
     && check_constexpr_access<Matrix4x4>()
@@ -115,4 +147,17 @@ static_assert(
     && check_constexpr_identity<Matrix<2, 2, int>>()
     && check_constexpr_identity<Matrix<2, 2, unsigned int>>(),
     "Matrix identity must be constructible at compile time"
+);
+
+static_assert(
+    check_constexpr_equality<Matrix<1, 1>>()
+    && check_constexpr_equality<Matrix2x2>()
+    && check_constexpr_equality<Matrix4x4>()
+    && check_constexpr_equality<Matrix<2, 3>>()
+    && check_constexpr_equality<Matrix<3, 2, float, MatrixLayout::RowMajor>>()
+    && check_constexpr_equality<Matrix<3, 3, double>>()
+    && check_constexpr_equality<Matrix<3, 3, long double>>()
+    && check_constexpr_equality<Matrix<2, 2, int>>()
+    && check_constexpr_equality<Matrix<2, 2, unsigned int>>(),
+    "Matrix equality comparisons must support constant evaluation"
 );
