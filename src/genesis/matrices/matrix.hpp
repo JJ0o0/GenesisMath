@@ -3,6 +3,7 @@
 #include <genesis/matrices/matrix_layout.hpp>
 #include <genesis/concepts/numeric.hpp>
 
+#include <type_traits>
 #include <stdexcept>
 #include <cstddef>
 #include <cassert>
@@ -51,6 +52,47 @@ namespace genesis::math {
         public:
             /// @brief Type of the matrix components.
             using value_type = T;
+
+            /**
+             * @brief Constructs a zero-initialized matrix.
+             */
+            constexpr Matrix() noexcept = default;
+
+            /**
+             * @brief Constructs a matrix from a sequence of numeric values.
+             *
+             * Values are provided in row-major order, regardless of the
+             * matrix's internal storage layout.
+             *
+             * @tparam Args Types of the initialization arguments.
+             * @param args Values used to initialize the matrix elements.
+             *
+             * @note The number of arguments must equal Rows * Cols.
+             * @note All argument types must satisfy the Numeric concept.
+             * @note Floating-point arguments are not accepted when the
+             *       matrix component type is integral.
+             *
+             * @warning Numeric conversions may result in precision loss
+             *          or changes in value.
+             *
+             * @pre Conversions to floating-point component types must
+             *      remain within the supported representable range.
+             */
+            template<
+                typename... Args
+            > requires(
+                sizeof...(Args) == (Rows * Cols)
+                && (Numeric<Args> && ...)
+                && (!(std::is_integral_v<T> && std::is_floating_point_v<Args>) && ...)
+            )
+            constexpr explicit Matrix(Args... args) noexcept {
+                const std::array<T, Rows * Cols> values = { static_cast<T>(args)... };
+                for (std::size_t row = 0; row < Rows; row++) {
+                    for (std::size_t col = 0; col < Cols; col++) {
+                        (*this)(row, col) = values[row * Cols + col];
+                    }
+                }
+            }
 
             /**
              * @brief Returns a mutable reference to the element at the specified position.
