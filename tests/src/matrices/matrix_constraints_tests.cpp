@@ -27,6 +27,14 @@ concept MatrixEqualityComparable = requires(const A& a, const B& b) {
     { a.strict_equal(b) } noexcept -> std::same_as<bool>;
 };
 
+template<typename A, typename B>
+concept MatrixAdditiveCompatible = requires(A& a, const A& const_a, const B& b) {
+    { const_a + b } noexcept -> std::same_as<A>;
+    { const_a - b } noexcept -> std::same_as<A>;
+    { a += b } noexcept -> std::same_as<A&>;
+    { a -= b } noexcept -> std::same_as<A&>;
+};
+
 static_assert(
     ValidMatrix<1, 1>
     && ValidMatrix<2, 2>
@@ -149,4 +157,30 @@ static_assert(
     && !MatrixEqualityComparable<Matrix2x2, Matrix<2, 2, int>>
     && !MatrixEqualityComparable<Matrix2x2, int>,
     "Incompatible matrices must not support equality comparisons"
+);
+
+static_assert(
+    MatrixAdditiveCompatible<Matrix2x2, Matrix2x2>
+    && MatrixAdditiveCompatible<Matrix3x3, Matrix3x3>
+    && MatrixAdditiveCompatible<Matrix4x4, Matrix4x4>
+    && MatrixAdditiveCompatible<Matrix<2, 3>, Matrix<2, 3>>
+    && MatrixAdditiveCompatible<Matrix<3, 2>, Matrix<3, 2>>
+    && MatrixAdditiveCompatible<Matrix<1, 1>, Matrix<1, 1>>
+    && MatrixAdditiveCompatible<Matrix<2, 2, int>, Matrix<2, 2, int>>
+    && MatrixAdditiveCompatible<Matrix<2, 2, double>, Matrix<2, 2, double>>
+    && MatrixAdditiveCompatible<Matrix<2, 3, float, MatrixLayout::RowMajor>, Matrix<2, 3>>
+    && MatrixAdditiveCompatible<Matrix<2, 3>, Matrix<2, 3, float, MatrixLayout::RowMajor>>,
+    "Matrix additive operators must support matching dimensions and component types regardless of storage layout"
+);
+
+static_assert(
+    !MatrixAdditiveCompatible<Matrix2x2, Matrix3x3>
+    && !MatrixAdditiveCompatible<Matrix<2, 3>, Matrix<3, 2>>
+    && !MatrixAdditiveCompatible<Matrix<2, 3>, Matrix<2, 4>>
+    && !MatrixAdditiveCompatible<Matrix<2, 3>, Matrix<3, 3>>
+    && !MatrixAdditiveCompatible<Matrix2x2, Matrix<2, 2, double>>
+    && !MatrixAdditiveCompatible<Matrix2x2, Matrix<2, 2, int>>
+    && !MatrixAdditiveCompatible<Matrix<2, 2, int>, Matrix<2, 2, unsigned int>>
+    && !MatrixAdditiveCompatible<Matrix2x2, float>,
+    "Matrix additive operators must reject incompatible dimensions and component types"
 );

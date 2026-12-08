@@ -180,6 +180,42 @@ namespace genesis::math {
                 return m_data[index(row, col)];
             }
 
+            template<MatrixLayout OtherLayout>
+            constexpr Matrix& operator+=(const Matrix<Rows, Cols, T, OtherLayout>& other) noexcept {
+                for (std::size_t row = 0; row < Rows; row++) {
+                    for (std::size_t col = 0; col < Cols; col++) {
+                        (*this)(row, col) += other(row, col);
+                    }
+                }
+
+                return *this;
+            }
+
+            template<MatrixLayout OtherLayout>
+            constexpr Matrix operator+(const Matrix<Rows, Cols, T, OtherLayout>& other) const noexcept {
+                Matrix result = *this;
+                result += other;
+                return result;
+            }
+
+            template<MatrixLayout OtherLayout>
+            constexpr Matrix& operator-=(const Matrix<Rows, Cols, T, OtherLayout>& other) noexcept {
+                for (std::size_t row = 0; row < Rows; row++) {
+                    for (std::size_t col = 0; col < Cols; col++) {
+                        (*this)(row, col) -= other(row, col);
+                    }
+                }
+
+                return *this;
+            }
+
+            template<MatrixLayout OtherLayout>
+            constexpr Matrix operator-(const Matrix<Rows, Cols, T, OtherLayout>& other) const noexcept {
+                Matrix result = *this;
+                result -= other;
+                return result;
+            }
+
             /**
              * @brief Returns a mutable pointer to the underlying storage.
              *
