@@ -43,7 +43,7 @@ jobs:
               if: matrix.compiler == 'msvc'
               uses: ilammy/msvc-dev-cmd@v1
             - name: Checkout repository
-              uses: actions/checkout@v4
+              uses: actions/checkout@v7
             - name: Check GCC/Clang version
               if: matrix.compiler != 'msvc'
               run: $CXX --version
