@@ -35,6 +35,15 @@ concept MatrixAdditiveCompatible = requires(A& a, const A& const_a, const B& b) 
     { a -= b } noexcept -> std::same_as<A&>;
 };
 
+template<typename M, typename S>
+concept MatrixScalarCompatible = requires(M& m, const M& const_m, S scalar) {
+    { const_m * scalar } noexcept -> std::same_as<M>;
+    { scalar * const_m } noexcept -> std::same_as<M>;
+    { const_m / scalar } noexcept -> std::same_as<M>;
+    { m *= scalar } noexcept -> std::same_as<M&>;
+    { m /= scalar } noexcept -> std::same_as<M&>;
+};
+
 static_assert(
     ValidMatrix<1, 1>
     && ValidMatrix<2, 2>
@@ -183,4 +192,26 @@ static_assert(
     && !MatrixAdditiveCompatible<Matrix<2, 2, int>, Matrix<2, 2, unsigned int>>
     && !MatrixAdditiveCompatible<Matrix2x2, float>,
     "Matrix additive operators must reject incompatible dimensions and component types"
+);
+
+static_assert(
+    MatrixScalarCompatible<Matrix2x2, float>
+    && MatrixScalarCompatible<Matrix3x3, int>
+    && MatrixScalarCompatible<Matrix4x4, double>
+    && MatrixScalarCompatible<Matrix<2, 3>, float>
+    && MatrixScalarCompatible<Matrix<3, 2, float, MatrixLayout::RowMajor>, int>
+    && MatrixScalarCompatible<Matrix<2, 2, int>, int>
+    && MatrixScalarCompatible<Matrix<2, 2, unsigned int>, unsigned int>
+    && MatrixScalarCompatible<Matrix<3, 3, double>, long double>,
+    "Matrix scalar operators must support compatible numeric types"
+);
+
+static_assert(
+    !MatrixScalarCompatible<Matrix2x2, bool>
+    && !MatrixScalarCompatible<Matrix2x2, char>
+    && !MatrixScalarCompatible<Matrix2x2, float*>
+    && !MatrixScalarCompatible<Matrix<2, 2, int>, float>
+    && !MatrixScalarCompatible<Matrix<2, 2, int>, double>
+    && !MatrixScalarCompatible<Matrix<2, 2, unsigned int>, long double>,
+    "Matrix scalar operators must reject incompatible scalar types"
 );

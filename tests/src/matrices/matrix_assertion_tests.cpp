@@ -27,4 +27,10 @@ TYPED_TEST(MatrixDeathTest, ConstOutOfRangeAccess) {
     EXPECT_DEATH(matrix(TypeParam::rows(), TypeParam::cols()), ".*");
 }
 
+TYPED_TEST(MatrixDeathTest, DivisionByZero) {
+    TypeParam matrix;
+    EXPECT_DEATH(matrix / 0, ".*");
+    EXPECT_DEATH(matrix /= 0, ".*");
+}
+
 #endif

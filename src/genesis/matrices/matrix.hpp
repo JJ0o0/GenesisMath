@@ -275,6 +275,111 @@ namespace genesis::math {
             }
 
             /**
+             * @brief Multiplies all matrix elements by a scalar.
+             *
+             * @tparam S Numeric type of the scalar.
+             * @param scalar Scalar multiplier.
+             * @return Reference to this matrix.
+             *
+             * @note The scalar is converted to the matrix component type before multiplication.
+             * @note Floating-point scalars are not accepted for integral matrices.
+             * @note The storage layout is preserved.
+             *
+             * @warning Numeric conversions may result in precision loss or changes in value.
+             * @warning Signed integer arithmetic overflow results in undefined behavior.
+             *
+             * @since 0.3.0
+             */
+            template<Numeric S>
+            requires(!(std::is_integral_v<T> && std::is_floating_point_v<S>))
+            constexpr Matrix& operator*=(const S scalar) noexcept {
+                const T value = static_cast<T>(scalar);
+                for (T& element : m_data) {
+                    element *= value;
+                }
+
+                return *this;
+            }
+
+            /**
+             * @brief Returns the product of this matrix and a scalar.
+             *
+             * @tparam S Numeric type of the scalar.
+             * @param scalar Scalar multiplier.
+             * @return A new matrix containing the scaled elements.
+             *
+             * @note The original matrix is not modified.
+             * @note The result preserves the component type and storage layout.
+             * @see operator*=
+             *
+             * @since 0.3.0
+             */
+            template<Numeric S>
+            requires(!(std::is_integral_v<T> && std::is_floating_point_v<S>))
+            constexpr Matrix operator*(const S scalar) const noexcept {
+                Matrix result = *this;
+                result *= scalar;
+                return result;
+            }
+
+            /**
+             * @brief Divides all matrix elements by a scalar.
+             *
+             * @tparam S Numeric type of the scalar.
+             * @param scalar Scalar divisor.
+             * @return Reference to this matrix.
+             *
+             * @pre The scalar must be nonzero after conversion to the component type.
+             *
+             * @note The scalar is converted to the matrix component type before division.
+             * @note Floating-point scalars are not accepted for integral matrices.
+             * @note Integral division truncates toward zero.
+             * @note The storage layout is preserved.
+             *
+             * @warning Division by zero violates the precondition.
+             * @warning The divisor is checked only when assertions are enabled.
+             * @warning Signed integer division overflow results in undefined behavior.
+             * @warning Numeric conversions may result in precision loss or changes in value.
+             *
+             * @since 0.3.0
+             */
+            template<Numeric S>
+            requires(!(std::is_integral_v<T> && std::is_floating_point_v<S>))
+            constexpr Matrix& operator/=(const S scalar) noexcept {
+                const T value = static_cast<T>(scalar);
+
+                assert(value != T{});
+                for (T& element : m_data) {
+                    element /= value;
+                }
+
+                return *this;
+            }
+
+            /**
+             * @brief Returns the result of dividing this matrix by a scalar.
+             *
+             * @tparam S Numeric type of the scalar.
+             * @param scalar Scalar divisor.
+             * @return A new matrix containing the divided elements.
+             *
+             * @pre The scalar must be nonzero after conversion to the component type.
+             *
+             * @note The original matrix is not modified.
+             * @note The result preserves the component type and storage layout.
+             * @see operator/=
+             *
+             * @since 0.3.0
+             */
+            template<Numeric S>
+            requires(!(std::is_integral_v<T> && std::is_floating_point_v<S>))
+            constexpr Matrix operator/(const S scalar) const noexcept {
+                Matrix result = *this;
+                result /= scalar;
+                return result;
+            }
+
+            /**
              * @brief Returns a mutable pointer to the underlying storage.
              *
              * @return Pointer to the first element of the contiguous storage.
@@ -425,6 +530,31 @@ namespace genesis::math {
                 }
             }
     };
+
+    /**
+     * @brief Returns the product of a scalar and a matrix.
+     *
+     * @tparam Rows Number of matrix rows.
+     * @tparam Cols Number of matrix columns.
+     * @tparam T Numeric component type of the matrix.
+     * @tparam Layout Matrix storage layout.
+     * @tparam S Numeric type of the scalar.
+     *
+     * @param scalar Scalar multiplier.
+     * @param other Matrix to multiply.
+     * @return A new matrix containing the scaled elements.
+     *
+     * @note Equivalent to multiplying the matrix by the scalar.
+     * @note The original matrix is not modified.
+     * @note The result preserves the component type and storage layout.
+     *
+     * @since 0.3.0
+     */
+    template<std::size_t Rows, std::size_t Cols, Numeric T, MatrixLayout Layout, Numeric S>
+    requires(!(std::is_integral_v<T> && std::is_floating_point_v<S>))
+    constexpr Matrix<Rows, Cols, T, Layout> operator*(const S scalar, const Matrix<Rows, Cols, T, Layout>& other) noexcept {
+        return other * scalar;
+    }
 
     /// @brief 2x2 matrix with float components and column-major storage.
     using Matrix2x2 = Matrix<2, 2>;
