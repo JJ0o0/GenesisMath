@@ -25,4 +25,8 @@ target_include_directories(GenesisMathTests
         include
 )
 
+if(MSVC)
+    target_compile_options(GenesisMathTests PRIVATE /bigobj)
+endif()
+
 gtest_discover_tests(GenesisMathTests)
