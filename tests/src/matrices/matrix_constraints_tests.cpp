@@ -20,6 +20,16 @@ concept HasIdentity = requires {
     { M::identity() } -> std::same_as<M>;
 };
 
+template<typename M>
+concept HasTranspose = requires(M& m) {
+    { m.transpose() } noexcept -> std::same_as<M&>;
+};
+
+template<typename M>
+concept HasTransposed = requires(const M& m) {
+    { m.transposed() } noexcept -> std::same_as<Matrix<M::cols(), M::rows(), typename M::value_type, M::layout()>>;
+};
+
 template<typename A, typename B>
 concept MatrixEqualityComparable = requires(const A& a, const B& b) {
     { a == b } noexcept -> std::same_as<bool>;
@@ -214,4 +224,37 @@ static_assert(
     && !MatrixScalarCompatible<Matrix<2, 2, int>, double>
     && !MatrixScalarCompatible<Matrix<2, 2, unsigned int>, long double>,
     "Matrix scalar operators must reject incompatible scalar types"
+);
+
+static_assert(
+    HasTranspose<Matrix<1, 1>>
+    && HasTranspose<Matrix2x2>
+    && HasTranspose<Matrix3x3>
+    && HasTranspose<Matrix4x4>
+    && HasTranspose<Matrix<3, 3, int>>
+    && HasTranspose<Matrix<3, 3, double, MatrixLayout::RowMajor>>,
+    "Square matrices must support in-place transposition"
+);
+
+static_assert(
+    !HasTranspose<Matrix<2, 3>>
+    && !HasTranspose<Matrix<3, 2>>
+    && !HasTranspose<Matrix<1, 4>>
+    && !HasTranspose<Matrix<4, 1>>
+    && !HasTranspose<Matrix<2, 3, float, MatrixLayout::RowMajor>>,
+    "Non-square matrices must not support in-place transposition"
+);
+
+static_assert(
+    HasTransposed<Matrix<1, 1>>
+    && HasTransposed<Matrix2x2>
+    && HasTransposed<Matrix4x4>
+    && HasTransposed<Matrix<2, 3>>
+    && HasTransposed<Matrix<3, 2>>
+    && HasTransposed<Matrix<1, 4>>
+    && HasTransposed<Matrix<4, 1>>
+    && HasTransposed<Matrix<2, 3, float, MatrixLayout::RowMajor>>
+    && HasTransposed<Matrix<3, 2, double>>
+    && HasTransposed<Matrix<2, 2, int>>,
+    "Matrix transposition must preserve component type and storage layout while swapping dimensions"
 );

@@ -5,6 +5,7 @@
 
 #include <type_traits>
 #include <stdexcept>
+#include <utility>
 #include <cstddef>
 #include <cassert>
 #include <limits>
@@ -377,6 +378,54 @@ namespace genesis::math {
                 Matrix result = *this;
                 result /= scalar;
                 return result;
+            }
+
+            /**
+             * @brief Returns the transpose of this matrix.
+             *
+             * The rows and columns of the original matrix are exchanged.
+             *
+             * @return A new matrix with swapped dimensions.
+             *
+             * @note The original matrix is not modified.
+             * @note The component type and storage layout are preserved.
+             * @note Supports both square and rectangular matrices.
+             *
+             * @since 0.3.0
+             */
+            constexpr Matrix<Cols, Rows, T, Layout> transposed() const noexcept {
+                Matrix<Cols, Rows, T, Layout> result;
+
+                for (std::size_t row = 0; row < Rows; row++) {
+                    for (std::size_t col = 0; col < Cols; col++) {
+                        result(col, row) = (*this)(row, col);
+                    }
+                }
+
+                return result;
+            }
+
+            /**
+             * @brief Transposes this matrix in-place.
+             *
+             * Exchanges corresponding elements across the main diagonal
+             * without allocating an additional matrix.
+             *
+             * @return Reference to this matrix.
+             *
+             * @note Available only for square matrices.
+             * @note The component type and storage layout are preserved.
+             *
+             * @since 0.3.0
+             */
+            constexpr Matrix& transpose() noexcept requires(Rows == Cols) {
+                for (std::size_t row = 0; row < Rows; row++) {
+                    for (std::size_t col = row + 1; col < Cols; col++) {
+                        std::swap((*this)(row, col), (*this)(col, row));
+                    }
+                }
+
+                return *this;
             }
 
             /**
