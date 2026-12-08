@@ -180,6 +180,20 @@ namespace genesis::math {
                 return m_data[index(row, col)];
             }
 
+            /**
+             * @brief Adds another matrix to this matrix element-wise.
+             *
+             * @tparam OtherLayout Storage layout of the other matrix.
+             * @param other Matrix to add.
+             * @return Reference to this matrix.
+             *
+             * @note Both matrices must have the same dimensions and component type.
+             * @note The storage layout of this matrix is preserved.
+             *
+             * @warning Signed integer arithmetic overflow results in undefined behavior.
+             *
+             * @since 0.3.0
+             */
             template<MatrixLayout OtherLayout>
             constexpr Matrix& operator+=(const Matrix<Rows, Cols, T, OtherLayout>& other) noexcept {
                 for (std::size_t row = 0; row < Rows; row++) {
@@ -191,6 +205,21 @@ namespace genesis::math {
                 return *this;
             }
 
+            /**
+             * @brief Returns the element-wise sum of two matrices.
+             *
+             * @tparam OtherLayout Storage layout of the other matrix.
+             * @param other Matrix to add.
+             * @return A new matrix containing the sum.
+             *
+             * @note Both matrices must have the same dimensions and component type.
+             * @note The result preserves the storage layout of the left-hand operand.
+             * @note Neither operand is modified.
+             *
+             * @warning Signed integer arithmetic overflow results in undefined behavior.
+             *
+             * @since 0.3.0
+             */
             template<MatrixLayout OtherLayout>
             constexpr Matrix operator+(const Matrix<Rows, Cols, T, OtherLayout>& other) const noexcept {
                 Matrix result = *this;
@@ -198,6 +227,20 @@ namespace genesis::math {
                 return result;
             }
 
+            /**
+             * @brief Subtracts another matrix from this matrix element-wise.
+             *
+             * @tparam OtherLayout Storage layout of the other matrix.
+             * @param other Matrix to subtract.
+             * @return Reference to this matrix.
+             *
+             * @note Both matrices must have the same dimensions and component type.
+             * @note The storage layout of this matrix is preserved.
+             *
+             * @warning Signed integer arithmetic overflow results in undefined behavior.
+             *
+             * @since 0.3.0
+             */            
             template<MatrixLayout OtherLayout>
             constexpr Matrix& operator-=(const Matrix<Rows, Cols, T, OtherLayout>& other) noexcept {
                 for (std::size_t row = 0; row < Rows; row++) {
@@ -209,6 +252,21 @@ namespace genesis::math {
                 return *this;
             }
 
+            /**
+             * @brief Returns the element-wise difference between two matrices.
+             *
+             * @tparam OtherLayout Storage layout of the other matrix.
+             * @param other Matrix to subtract.
+             * @return A new matrix containing the difference.
+             *
+             * @note Both matrices must have the same dimensions and component type.
+             * @note The result preserves the storage layout of the left-hand operand.
+             * @note Neither operand is modified.
+             *
+             * @warning Signed integer arithmetic overflow results in undefined behavior.
+             *
+             * @since 0.3.0
+             */
             template<MatrixLayout OtherLayout>
             constexpr Matrix operator-(const Matrix<Rows, Cols, T, OtherLayout>& other) const noexcept {
                 Matrix result = *this;

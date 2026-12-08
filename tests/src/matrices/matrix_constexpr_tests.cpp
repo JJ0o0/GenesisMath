@@ -112,6 +112,70 @@ constexpr bool check_constexpr_equality() {
     return true;
 }
 
+template<typename M>
+constexpr bool check_constexpr_arithmetic() {
+    using Component = typename M::value_type;
+    using OtherMatrix = tests::OppositeLayoutMatrix<M>;
+
+    M a = make_sequential_matrix<M>(std::make_index_sequence<M::size()>());
+    OtherMatrix b = make_sequential_matrix<OtherMatrix>(std::make_index_sequence<OtherMatrix::size()>());
+
+    auto sum = a + b;
+    auto sub = a - b;
+    for (std::size_t row = 0; row < M::rows(); row++) {
+        for (std::size_t col = 0; col < M::cols(); col++) {
+            const Component expected = static_cast<Component>(row * M::cols() + col + 1);
+            
+            if (
+                sum(row, col) != static_cast<Component>(2 * expected)
+                || sub(row, col) != Component{}
+                || a(row, col) != expected
+                || b(row, col) != expected
+            ) {
+                return false;
+            }
+        }
+    }
+
+    M& sum_result = (a += b);
+    if (&sum_result != &a) {
+        return false;
+    }
+
+    for (std::size_t row = 0; row < M::rows(); row++) {
+        for (std::size_t col = 0; col < M::cols(); col++) {
+            const Component expected = static_cast<Component>(row * M::cols() + col + 1);
+            
+            if (
+                a(row, col) != static_cast<Component>(2 * expected)
+                || b(row, col) != expected
+            ) {
+                return false;
+            }
+        }
+    }
+
+    M& sub_result = (a -= b);
+    if (&sub_result != &a) {
+        return false;
+    }
+
+    for (std::size_t row = 0; row < M::rows(); row++) {
+        for (std::size_t col = 0; col < M::cols(); col++) {
+            const Component expected = static_cast<Component>(row * M::cols() + col + 1);
+            
+            if (
+                a(row, col) != expected
+                || b(row, col) != expected
+            ) {
+                return false;
+            }
+        }
+    }
+
+    return true;
+}
+
 static_assert(
     check_constexpr_access<Matrix<1, 1>>()
     && check_constexpr_access<Matrix4x4>()
@@ -160,4 +224,18 @@ static_assert(
     && check_constexpr_equality<Matrix<2, 2, int>>()
     && check_constexpr_equality<Matrix<2, 2, unsigned int>>(),
     "Matrix equality comparisons must support constant evaluation"
+);
+
+static_assert(
+    check_constexpr_arithmetic<Matrix<1, 1>>()
+    && check_constexpr_arithmetic<Matrix2x2>()
+    && check_constexpr_arithmetic<Matrix3x3>()
+    && check_constexpr_arithmetic<Matrix4x4>()
+    && check_constexpr_arithmetic<Matrix<2, 3>>()
+    && check_constexpr_arithmetic<Matrix<3, 2, float, MatrixLayout::RowMajor>>()
+    && check_constexpr_arithmetic<Matrix<3, 3, double>>()
+    && check_constexpr_arithmetic<Matrix<3, 3, long double>>()
+    && check_constexpr_arithmetic<Matrix<2, 2, int>>()
+    && check_constexpr_arithmetic<Matrix<2, 2, unsigned int>>(),
+    "Matrix additive operators must support constant evaluation"
 );
