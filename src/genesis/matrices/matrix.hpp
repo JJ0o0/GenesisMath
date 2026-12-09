@@ -530,6 +530,34 @@ namespace genesis::math {
             }
 
             /**
+             * @brief Computes the trace of this matrix.
+             *
+             * The trace is the sum of the elements on the main diagonal.
+             *
+             * \f[
+             * \mathrm{tr}(A) = \sum_{i=0}^{Rows-1} A_{ii}
+             * \f]
+             *
+             * @return The sum of the diagonal elements.
+             *
+             * @note Available only for square matrices.
+             * @note Independent of the storage layout.
+             * @note Time complexity is O(Rows).
+             *
+             * @warning Signed integer arithmetic overflow results in undefined behavior.
+             *
+             * @since 0.3.0
+             */
+            constexpr T trace() const noexcept requires(Rows == Cols) {
+                T result {};
+                for (std::size_t i = 0; i < Rows; i++) {
+                    result += (*this)(i, i);
+                }
+
+                return result;
+            }
+
+            /**
              * @brief Returns a mutable pointer to the underlying storage.
              *
              * @return Pointer to the first element of the contiguous storage.

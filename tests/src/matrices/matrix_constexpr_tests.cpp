@@ -407,3 +407,8 @@ static_assert(
     check_constexpr_vector_multiplication(),
     "Matrix-vector multiplication must support constant evaluation"
 );
+
+static_assert(
+    Matrix2x2{1, 2, 3, 4}.trace() == 5.0f,
+    "Matrix trace must support constant evaluation"
+);

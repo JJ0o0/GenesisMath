@@ -5,7 +5,6 @@
 #include <genesis/matrices/matrix_layout.hpp>
 
 namespace genesis::math::tests {
-
     using MatrixTypes = testing::Types<
         Matrix<1, 1>,
         Matrix2x2, Matrix3x3, Matrix4x4,

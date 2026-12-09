@@ -70,6 +70,11 @@ concept MatrixScalarCompatible = requires(M& m, const M& const_m, S scalar) {
     { m /= scalar } noexcept -> std::same_as<M&>;
 };
 
+template<typename M>
+concept HasTrace = requires (const M& m) {
+    { m.trace() } noexcept -> std::same_as<typename M::value_type>;
+};
+
 static_assert(
     ValidMatrix<1, 1>
     && ValidMatrix<2, 2>
@@ -334,4 +339,22 @@ static_assert(
     && !MatrixVectorMultiplicativeCompatible<Matrix<3, 3, double>, Vector3>
     && !MatrixVectorMultiplicativeCompatible<Matrix<3, 3, int>, Vector3>,
     "Matrix-vector multiplication must reject incompatible dimensions and component types"
+);
+
+static_assert(
+    HasTrace<Matrix<1, 1>>
+    && HasTrace<Matrix2x2>
+    && HasTrace<Matrix3x3>
+    && HasTrace<Matrix4x4>
+    && HasTrace<Matrix<3, 3, int>>
+    && HasTrace<Matrix<3, 3, double, MatrixLayout::RowMajor>>,
+    "Square matrices must support trace computation"
+);
+
+static_assert(
+    !HasTrace<Matrix<2, 3>>
+    && !HasTrace<Matrix<3, 2>>
+    && !HasTrace<Matrix<1, 4>>
+    && !HasTrace<Matrix<4, 1>>,
+    "Non-square matrices must not support trace computation"
 );
