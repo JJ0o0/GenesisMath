@@ -29,6 +29,8 @@ add_executable(GenesisMathTests
     "src/matrices/matrix_trace_tests.cpp"
 
     "src/concepts/numeric_tests.cpp"
+
+    "src/utilities/approx_equal_tests.cpp"
 )
 
 target_link_libraries(GenesisMathTests

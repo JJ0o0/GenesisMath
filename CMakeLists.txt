@@ -63,6 +63,8 @@ target_sources(genesismath PUBLIC
             "src/genesis/matrices/matrix.hpp"
             
             "src/genesis/concepts/numeric.hpp"
+
+            "src/genesis/utilities/approx_equal.hpp"
 )
 
 if(GENESIS_MATH_BUILD_TESTS)

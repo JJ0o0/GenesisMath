@@ -36,3 +36,5 @@
 #include <genesis/matrices/matrix.hpp>
 
 #include <genesis/concepts/numeric.hpp>
+
+#include <genesis/utilities/approx_equal.hpp>
