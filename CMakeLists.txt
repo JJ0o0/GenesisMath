@@ -46,6 +46,7 @@ endif()
 
 add_library(genesismath INTERFACE)
 add_library(genesis::math ALIAS genesismath)
+target_compile_features(genesismath INTERFACE cxx_std_20)
 
 target_sources(genesismath PUBLIC
     FILE_SET HEADERS
@@ -63,18 +64,6 @@ target_sources(genesismath PUBLIC
             
             "src/genesis/concepts/numeric.hpp"
 )
-
-if (MSVC)
-    target_compile_options(genesismath
-        INTERFACE
-            /W4 /permissive-
-    )
-else()
-    target_compile_options(genesismath
-        INTERFACE
-            -Wall -Wextra
-    )
-endif()
 
 if(GENESIS_MATH_BUILD_TESTS)
     message(STATUS "Building Tests")

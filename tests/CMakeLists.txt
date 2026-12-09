@@ -37,7 +37,13 @@ target_include_directories(GenesisMathTests
 )
 
 if(MSVC)
-    target_compile_options(GenesisMathTests PRIVATE /bigobj)
+    target_compile_options(GenesisMathTests PRIVATE
+        /W4 /permissive- /bigobj
+    )
+elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(GenesisMathTests PRIVATE
+        -Wall -Wextra
+    )
 endif()
 
 gtest_discover_tests(GenesisMathTests)
