@@ -334,6 +334,24 @@ constexpr bool check_constexpr_inverse() {
     return true;
 }
 
+constexpr bool check_constexpr_approx_equal() {
+    const Matrix<2, 2, float, MatrixLayout::ColumnMajor> a {
+        1, 2,
+        3, 4
+    };
+
+    const Matrix<2, 2, float, MatrixLayout::RowMajor> b {
+        1.0625f, 2.0625f,
+        3.0625f, 4.0625f
+    };
+
+    return (
+        a.approx_equal(a)
+        && a.approx_equal(b, 0.125f, 0.0f)
+        && !a.approx_equal(b, 0.03125f, 0.0f)
+    );
+}
+
 static_assert(
     check_constexpr_access<Matrix<1, 1>>()
     && check_constexpr_access<Matrix4x4>()
@@ -449,4 +467,9 @@ static_assert(
 static_assert(
     check_constexpr_inverse(),
     "Matrix inversion must support constant evaluation"
+);
+
+static_assert(
+    check_constexpr_approx_equal(),
+    "Matrix approximate equality must support constant evaluation"
 );

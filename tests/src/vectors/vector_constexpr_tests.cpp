@@ -132,6 +132,25 @@ constexpr bool check_constexpr_at_access() {
     return true;
 }
 
+template<typename V>
+constexpr bool check_constexpr_approx_equal() {
+    V a{};
+    V b{};
+
+    for (std::size_t i = 0; i < V::size(); i++) {
+        a[i] = static_cast<float>(i + 1);
+        b[i] = a[i] + 0.0625f;
+    }
+
+    return (
+        a != b
+        && a.approx_equal(a)
+        && a.approx_equal(b, 0.125f, 0.0f)
+        && !a.approx_equal(b, 0.03125f, 0.0f)
+        && noexcept(a.approx_equal(b))
+    );
+}
+
 static_assert(
     check_constexpr_arithmetic<Vector2>(),
     "Vector2 arithmetic must support constant evaluation"
@@ -200,4 +219,19 @@ static_assert(
 static_assert(
     check_constexpr_at_access<Vector4>(),
     "Vector4 at() must support constant evaluation"
+);
+
+static_assert(
+    check_constexpr_approx_equal<Vector2>(),
+    "Vector2 approximate equality must support constant evaluation"
+);
+
+static_assert(
+    check_constexpr_approx_equal<Vector3>(),
+    "Vector3 approximate equality must support constant evaluation"
+);
+
+static_assert(
+    check_constexpr_approx_equal<Vector4>(),
+    "Vector4 approximate equality must support constant evaluation"
 );

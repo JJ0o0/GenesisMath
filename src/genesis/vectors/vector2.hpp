@@ -1,9 +1,12 @@
 #pragma once
 
+#include <genesis/utilities/approx_equal.hpp>
+
 #include <stdexcept>
 #include <cassert>
 #include <cstddef>
 #include <cstdlib>
+#include <limits>
 #include <cmath>
 
 /**
@@ -315,6 +318,37 @@ namespace genesis::math {
          */
         static constexpr std::size_t size() noexcept {
             return 2;
+        }
+
+        /**
+         * @brief Checks whether this vector is approximately equal to another.
+         *
+         * Compares corresponding components using absolute and relative
+         * floating-point tolerances.
+         *
+         * @param other The vector to compare with.
+         * @param abs_tol Absolute tolerance.
+         * @param rel_tol Relative tolerance.
+         * @return True if all corresponding components are approximately equal.
+         *
+         * @see genesis::math::approx_equal
+         *
+         * @since 0.3.1
+         */
+        constexpr bool approx_equal(
+            const Vector2& other,
+            float abs_tol = 8.0f * std::numeric_limits<float>::epsilon(),
+            float rel_tol = 8.0f * std::numeric_limits<float>::epsilon()
+        ) const noexcept {
+            for (std::size_t i = 0; i < size(); i++) {
+                if (!genesis::math::approx_equal(
+                    (*this)[i], other[i], abs_tol, rel_tol
+                )) {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         /**

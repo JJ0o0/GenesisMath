@@ -31,3 +31,25 @@ TYPED_TEST(VectorTest, Inequality) {
         index++;
     }
 }
+
+TYPED_TEST(VectorTest, ApproximateEquality) {
+    TypeParam a{};
+    TypeParam b{};
+
+    for (std::size_t i = 0; i < TypeParam::size(); i++) {
+        a[i] = static_cast<float>(i + 1);
+        b[i] = a[i] + 0.0625f;
+    }
+
+    EXPECT_NE(a, b);
+    EXPECT_TRUE(a.approx_equal(a));
+
+    EXPECT_TRUE(a.approx_equal(b, 0.125f, 0.0f));
+    EXPECT_TRUE(b.approx_equal(a, 0.125f, 0.0f));
+
+    EXPECT_FALSE(a.approx_equal(b, 0.03125f, 0.0f));
+
+    b[TypeParam::size() - 1] = 100.0f;
+
+    EXPECT_FALSE(a.approx_equal(b, 0.125f, 0.0f));
+}

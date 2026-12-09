@@ -1,6 +1,7 @@
 #pragma once
 
 #include <genesis/matrices/matrix_layout.hpp>
+#include <genesis/utilities/approx_equal.hpp>
 #include <genesis/vectors/vector_traits.hpp>
 #include <genesis/concepts/numeric.hpp>
 
@@ -151,6 +152,45 @@ namespace genesis::math {
                 } else {
                     return (*this) == other;
                 }
+            }
+
+            /**
+             * @brief Checks whether this matrix is approximately equal to another.
+             *
+             * Compares corresponding elements using absolute and relative
+             * floating-point tolerances, independently of the storage layout.
+             *
+             * @tparam OtherLayout Storage layout of the other matrix.
+             * @param other The matrix to compare with.
+             * @param abs_tol Absolute tolerance.
+             * @param rel_tol Relative tolerance.
+             * @return True if all corresponding elements are approximately equal.
+             *
+             * @note Available only for floating-point component types.
+             * @note Time complexity is O(Rows * Cols).
+             *
+             * @see genesis::math::approx_equal
+             *
+             * @since 0.3.1
+             */
+            template<MatrixLayout OtherLayout>
+            constexpr bool approx_equal(
+                const Matrix<Rows, Cols, T, OtherLayout>& other,
+                T abs_tol = T{8} * std::numeric_limits<T>::epsilon(),
+                T rel_tol = T{8} * std::numeric_limits<T>::epsilon()
+            ) const noexcept requires(std::is_floating_point_v<T>) {
+                for (std::size_t row = 0; row < Rows; row++) {
+                    for (std::size_t col = 0; col < Cols; col++) {
+                        if (!genesis::math::approx_equal(
+                            (*this)(row, col), other(row, col),
+                            abs_tol, rel_tol
+                        )) {
+                            return false;
+                        }
+                    }
+                }
+            
+                return true;
             }
 
             /**
