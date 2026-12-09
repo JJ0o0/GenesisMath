@@ -62,7 +62,7 @@ namespace genesis::math {
          * @brief Provides read-only indexed access to a vector component.
          *
          * @param index Zero-based component index.
-         * @return Mutable reference to the selected component.
+         * @return Constant reference to the selected component.
          *
          * @pre The index must be less than size().
          *
@@ -91,7 +91,7 @@ namespace genesis::math {
          *
          * \f$-\vec{v} = (-x, -y, -z)\f$
          */
-        Vector3 operator-() const {
+        constexpr Vector3 operator-() const noexcept {
             return {-this->x, -this->y, -this->z};
         }
         
@@ -101,7 +101,7 @@ namespace genesis::math {
          * @param other The vector to add.
          * @return A reference to this vector.
          */
-        Vector3& operator+=(const Vector3& other) {
+        constexpr Vector3& operator+=(const Vector3& other) noexcept {
             this->x += other.x;
             this->y += other.y;
             this->z += other.z;
@@ -114,7 +114,7 @@ namespace genesis::math {
          * @param other The vector to subtract.
          * @return A reference to this vector.
          */
-        Vector3& operator-=(const Vector3& other) {
+        constexpr Vector3& operator-=(const Vector3& other) noexcept {
             this->x -= other.x;
             this->y -= other.y;
             this->z -= other.z;
@@ -127,7 +127,7 @@ namespace genesis::math {
          * @param scalar The multiplication factor.
          * @return A reference to this vector.
          */
-        Vector3& operator*=(float scalar) {
+        constexpr Vector3& operator*=(float scalar) noexcept {
             this->x *= scalar;
             this->y *= scalar;
             this->z *= scalar;
@@ -142,7 +142,7 @@ namespace genesis::math {
          *
          * @note This operation is not a dot product.
          */
-        Vector3& operator*=(const Vector3& other) {
+        constexpr Vector3& operator*=(const Vector3& other) noexcept {
             this->x *= other.x;
             this->y *= other.y;
             this->z *= other.z;
@@ -158,7 +158,7 @@ namespace genesis::math {
          * @warning Division by zero follows IEEE 754 floating-point behavior
          *          under standard floating-point settings.
          */
-        Vector3& operator/=(float scalar) {
+        constexpr Vector3& operator/=(float scalar) noexcept {
             this->x /= scalar;
             this->y /= scalar;
             this->z /= scalar;
@@ -174,7 +174,7 @@ namespace genesis::math {
          * @warning Division by a zero component may produce infinity or NaN
          *          under standard IEEE 754 floating-point behavior.
          */
-        Vector3& operator/=(const Vector3& other) {
+        constexpr Vector3& operator/=(const Vector3& other) noexcept {
             this->x /= other.x;
             this->y /= other.y;
             this->z /= other.z;
@@ -188,7 +188,7 @@ namespace genesis::math {
          * @param b The second vector.
          * @return A new vector representing the sum.
          */
-        friend Vector3 operator+(Vector3 a, const Vector3& b) {
+        friend constexpr Vector3 operator+(Vector3 a, const Vector3& b) noexcept {
             a += b;
             return a;
         }
@@ -200,7 +200,7 @@ namespace genesis::math {
          * @param b The vector to subtract.
          * @return A new vector representing the difference.
          */  
-        friend Vector3 operator-(Vector3 a, const Vector3& b) {
+        friend constexpr Vector3 operator-(Vector3 a, const Vector3& b) noexcept {
             a -= b;
             return a;
         }
@@ -214,7 +214,7 @@ namespace genesis::math {
          *
          * @note This operation is also known as the Hadamard product.
          */
-        friend Vector3 operator*(Vector3 a, const Vector3& b) {
+        friend constexpr Vector3 operator*(Vector3 a, const Vector3& b) noexcept {
             a *= b;
             return a;
         }
@@ -226,7 +226,7 @@ namespace genesis::math {
          * @param scalar The multiplication factor.
          * @return A new scaled vector.
          */
-        friend Vector3 operator*(Vector3 a, float scalar) {
+        friend constexpr Vector3 operator*(Vector3 a, float scalar) noexcept {
             a *= scalar;
             return a;
         }
@@ -238,7 +238,7 @@ namespace genesis::math {
          * @param a The vector to scale.
          * @return A new scaled vector.
          */
-        friend Vector3 operator*(float scalar, Vector3 a) {
+        friend constexpr Vector3 operator*(float scalar, Vector3 a) noexcept {
             a *= scalar;
             return a;
         }
@@ -253,7 +253,7 @@ namespace genesis::math {
          * @warning Division by a zero component may produce infinity or NaN
          *          under standard IEEE 754 floating-point behavior.
          */  
-        friend Vector3 operator/(Vector3 a, const Vector3& b) {
+        friend constexpr Vector3 operator/(Vector3 a, const Vector3& b) noexcept {
             a /= b;
             return a;
         }
@@ -268,7 +268,7 @@ namespace genesis::math {
          * @warning Division by zero follows IEEE 754 floating-point behavior
          *          under standard floating-point settings.
          */ 
-        friend Vector3 operator/(Vector3 a, float scalar) {
+        friend constexpr Vector3 operator/(Vector3 a, float scalar) noexcept {
             a /= scalar;
             return a;
         }
@@ -298,7 +298,7 @@ namespace genesis::math {
          *
          * @see magnitude()
          */
-        float magnitude_squared() const {
+        constexpr float magnitude_squared() const noexcept {
             return (x * x) + (y * y) + (z * z);
         }
 
@@ -313,7 +313,7 @@ namespace genesis::math {
          *
          * @see magnitude_squared()
          */
-        float magnitude() const {
+        float magnitude() const noexcept {
             return std::sqrt(magnitude_squared());
         }
 
@@ -333,7 +333,7 @@ namespace genesis::math {
          *
          * @see distance()
          */        
-        float distance_squared(const Vector3& other) const {
+        constexpr float distance_squared(const Vector3& other) const noexcept {
             Vector3 sub = other - *this;
             return sub.magnitude_squared();
         }
@@ -351,7 +351,7 @@ namespace genesis::math {
          *
          * @see distance_squared()
          */
-        float distance(const Vector3& other) const {
+        float distance(const Vector3& other) const noexcept {
             return std::sqrt(distance_squared(other));
         }
 
@@ -377,7 +377,7 @@ namespace genesis::math {
          *
          * @see cross()
          */
-        float dot(const Vector3& other) const {
+        constexpr float dot(const Vector3& other) const noexcept {
             return (this->x * other.x) + (this->y * other.y) + (this->z * other.z);
         }
 
@@ -410,7 +410,7 @@ namespace genesis::math {
          *
          * @see dot()
          */
-        Vector3 cross(const Vector3& other) const {
+        constexpr Vector3 cross(const Vector3& other) const noexcept {
             return {
                 (this->y * other.z) - (this->z * other.y),  
                 (this->z * other.x) - (this->x * other.z),  
@@ -432,7 +432,7 @@ namespace genesis::math {
          *
          * @see normalize()
          */
-        Vector3 normalized() const {
+        Vector3 normalized() const noexcept {
             float mag = magnitude();
             if (mag == 0) {
                 return *this;
@@ -455,7 +455,7 @@ namespace genesis::math {
          *
          * @see normalized()
          */
-        Vector3& normalize() {
+        Vector3& normalize() noexcept {
             *this = normalized();
             return *this;
         }
@@ -478,7 +478,7 @@ namespace genesis::math {
      * @warning Performs exact floating-point comparisons
      * without a tolerance.
      */
-    inline bool operator==(const Vector3& a, const Vector3& b) {
+    constexpr bool operator==(const Vector3& a, const Vector3& b) noexcept {
         return 
             (a.x == b.x) &&
             (a.y == b.y) &&

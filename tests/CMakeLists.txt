@@ -1,12 +1,13 @@
 include(GoogleTest)
 
 add_executable(GenesisMathTests
-    "src/vectors/vector_access_tests.cpp"
+    "src/vectors/vector_special_cases_tests.cpp"
+    "src/vectors/vector_normalization_tests.cpp"
     "src/vectors/vector_arithmetic_tests.cpp"
+    "src/vectors/vector_constexpr_tests.cpp"
     "src/vectors/vector_equality_tests.cpp"
     "src/vectors/vector_geometry_tests.cpp"
-    "src/vectors/vector_normalization_tests.cpp"
-    "src/vectors/vector_special_cases_tests.cpp"
+    "src/vectors/vector_access_tests.cpp"
     "src/vectors/vector3_tests.cpp"
 
     "src/matrices/matrix_vector_multiplication_tests.cpp"
