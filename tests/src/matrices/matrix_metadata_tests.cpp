@@ -1,7 +1,8 @@
-#include <cstddef>
 #include <genesis/matrices/matrix_layout.hpp>
 #include <genesis/matrices/matrix.hpp>
+
 #include <type_traits>
+#include <cstddef>
 
 using namespace genesis::math;
 

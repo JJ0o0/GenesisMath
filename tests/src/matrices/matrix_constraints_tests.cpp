@@ -45,6 +45,16 @@ concept MatrixAdditiveCompatible = requires(A& a, const A& const_a, const B& b) 
     { a -= b } noexcept -> std::same_as<A&>;
 };
 
+template<typename A, typename B>
+concept MatrixMultiplicativeCompatible = requires(const A& a, const B& b) {
+    { a * b } noexcept -> std::same_as<Matrix<A::rows(), B::cols(), typename A::value_type, A::layout()>>;
+};
+
+template<typename A, typename B>
+concept MatrixCompoundMultiplicativeCompatible = requires(A& a, const B& b) {
+    { a *= b } noexcept -> std::same_as<A&>;
+};
+
 template<typename M, typename S>
 concept MatrixScalarCompatible = requires(M& m, const M& const_m, S scalar) {
     { const_m * scalar } noexcept -> std::same_as<M>;
@@ -257,4 +267,45 @@ static_assert(
     && HasTransposed<Matrix<3, 2, double>>
     && HasTransposed<Matrix<2, 2, int>>,
     "Matrix transposition must preserve component type and storage layout while swapping dimensions"
+);
+
+static_assert(
+    MatrixMultiplicativeCompatible<Matrix2x2, Matrix2x2>
+    && MatrixMultiplicativeCompatible<Matrix4x4, Matrix4x4>
+    && MatrixMultiplicativeCompatible<Matrix<2, 3>, Matrix<3, 2>>
+    && MatrixMultiplicativeCompatible<Matrix<2, 3>, Matrix<3, 4>>
+    && MatrixMultiplicativeCompatible<Matrix<1, 4>, Matrix<4, 1>>
+    && MatrixMultiplicativeCompatible<Matrix<4, 1>, Matrix<1, 4>>
+    && MatrixMultiplicativeCompatible<Matrix<2, 2, int>, Matrix<2, 2, int>>
+    && MatrixMultiplicativeCompatible<Matrix<2, 3, float, MatrixLayout::RowMajor>, Matrix<3, 2>>,
+    "Matrix multiplication must support compatible dimensions and preserve the left-hand component type and storage layout"
+);
+
+static_assert(
+    !MatrixMultiplicativeCompatible<Matrix2x2, Matrix3x3>
+    && !MatrixMultiplicativeCompatible<Matrix<2, 3>, Matrix<2, 3>>
+    && !MatrixMultiplicativeCompatible<Matrix<2, 3>, Matrix<4, 2>>
+    && !MatrixMultiplicativeCompatible<Matrix2x2, Matrix<2, 2, double>>
+    && !MatrixMultiplicativeCompatible<Matrix2x2, Matrix<2, 2, int>>,
+    "Matrix multiplication must reject incompatible dimensions and component types"
+);
+
+static_assert(
+    MatrixCompoundMultiplicativeCompatible<Matrix2x2, Matrix2x2>
+    && MatrixCompoundMultiplicativeCompatible<Matrix4x4, Matrix4x4>
+    && MatrixCompoundMultiplicativeCompatible<Matrix<2, 3>, Matrix3x3>
+    && MatrixCompoundMultiplicativeCompatible<Matrix<3, 2>, Matrix2x2>
+    && MatrixCompoundMultiplicativeCompatible<Matrix<1, 4>, Matrix4x4>
+    && MatrixCompoundMultiplicativeCompatible<Matrix<4, 1>, Matrix<1, 1>>
+    && MatrixCompoundMultiplicativeCompatible<Matrix<2, 3, float, MatrixLayout::RowMajor>, Matrix3x3>,
+    "Matrix compound multiplication must preserve the dimensions of the left-hand operand"
+);
+
+static_assert(
+    !MatrixCompoundMultiplicativeCompatible<Matrix2x2, Matrix3x3>
+    && !MatrixCompoundMultiplicativeCompatible<Matrix<2, 3>, Matrix<3, 2>>
+    && !MatrixCompoundMultiplicativeCompatible<Matrix<2, 3>, Matrix<3, 4>>
+    && !MatrixCompoundMultiplicativeCompatible<Matrix2x2, Matrix<2, 2, double>>
+    && !MatrixCompoundMultiplicativeCompatible<const Matrix2x2, Matrix2x2>,
+    "Matrix compound multiplication must reject incompatible matrices and const left-hand operands"
 );

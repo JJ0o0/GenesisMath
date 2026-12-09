@@ -258,6 +258,40 @@ constexpr bool check_constexpr_transposition() {
     return true;
 }
 
+constexpr bool check_constexpr_multiplication() {
+    Matrix2x2 a {
+        1, 2,
+        3, 4
+    };
+
+    const Matrix2x2 b {
+        5, 6,
+        7, 8
+    };
+
+    const Matrix2x2 expected {
+        19, 22,
+        43, 50
+    };
+
+    const Matrix2x2 result = a * b;
+
+    if (result != expected) {
+        return false;
+    }
+
+    Matrix2x2& referenced = a *= b;
+    if (&referenced != &a) {
+        return false;
+    }
+
+    if (a != expected) {
+        return false;
+    }
+
+    return true;
+}
+
 static_assert(
     check_constexpr_access<Matrix<1, 1>>()
     && check_constexpr_access<Matrix4x4>()
@@ -347,4 +381,9 @@ static_assert(
     && check_constexpr_transposition<Matrix<3, 3, double>>()
     && check_constexpr_transposition<Matrix<2, 2, int>>(),
     "Matrix transposition must support constant evaluation"
+);
+
+static_assert(
+    check_constexpr_multiplication(),
+    "Matrix multiplication must support constant evaluation"
 );

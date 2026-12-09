@@ -322,6 +322,64 @@ namespace genesis::math {
                 result *= scalar;
                 return result;
             }
+            
+            /**
+             * @brief Returns the product of two matrices.
+             *
+             * @tparam OtherCols Number of columns of the other matrix.
+             * @tparam OtherLayout Storage layout of the other matrix.
+             * @param other Matrix to multiply by.
+             * @return A new matrix with Rows rows and OtherCols columns.
+             *
+             * @note The number of columns of this matrix must match
+             *       the number of rows of the other matrix.
+             * @note The result preserves the component type and storage
+             *       layout of the left-hand operand.
+             * @note Neither operand is modified.
+             *
+             * @warning Signed integer arithmetic overflow results in undefined behavior.
+             *
+             * @since 0.3.0
+             */
+            template<std::size_t OtherCols, MatrixLayout OtherLayout>
+            constexpr Matrix<Rows, OtherCols, T, Layout> operator*(
+                const Matrix<Cols, OtherCols, T, OtherLayout>& other
+            ) const noexcept {
+                Matrix<Rows, OtherCols, T, Layout> result;
+
+                for (std::size_t row = 0; row < Rows; row++) {
+                    for (std::size_t col = 0; col < OtherCols; col++) {
+                        for (std::size_t k = 0; k < Cols; k++) {
+                            result(row, col) += (*this)(row, k) * other(k, col);
+                        }
+                    }
+                }
+
+                return result;
+            }
+
+            /**
+             * @brief Multiplies this matrix by another matrix in-place.
+             *
+             * @tparam OtherLayout Storage layout of the other matrix.
+             * @param other Square matrix to multiply by.
+             * @return Reference to this matrix.
+             *
+             * @note The other matrix must have Cols rows and Cols columns.
+             * @note The dimensions, component type and storage layout
+             *       of this matrix are preserved.
+             * @note The product is computed before modifying this matrix.
+             * @note Self-multiplication is supported.
+             *
+             * @warning Signed integer arithmetic overflow results in undefined behavior.
+             *
+             * @since 0.3.0
+             */
+            template<MatrixLayout OtherLayout>
+            constexpr Matrix& operator*=(const Matrix<Cols, Cols, T, OtherLayout>& other) noexcept {
+                (*this) = (*this) * other;
+                return *this;
+            }
 
             /**
              * @brief Divides all matrix elements by a scalar.
