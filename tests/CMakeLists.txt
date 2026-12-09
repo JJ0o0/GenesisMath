@@ -9,6 +9,7 @@ add_executable(GenesisMathTests
     "src/matrices/matrix_multiplication_tests.cpp"
     "src/matrices/matrix_constructor_tests.cpp"
     "src/matrices/matrix_constraints_tests.cpp"
+    "src/matrices/matrix_determinant_tests.cpp"
     "src/matrices/matrix_assertion_tests.cpp"
     "src/matrices/matrix_constexpr_tests.cpp"
     "src/matrices/matrix_transpose_tests.cpp"

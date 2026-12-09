@@ -412,3 +412,9 @@ static_assert(
     Matrix2x2{1, 2, 3, 4}.trace() == 5.0f,
     "Matrix trace must support constant evaluation"
 );
+
+static_assert(
+    Matrix4x4{2, 1, 3, 4, 0, 3, 2, 1, 0, 0, 4, 2, 0, 0, 0, 5}.determinant() == 120.0f
+    && Matrix<4, 4, int>{2, 1, 3, 4, 0, 3, 2, 1, 0, 0, 4, 2, 0, 0, 0, 5}.determinant() == 120,
+    "Matrix determinant must support constant evaluation"
+);

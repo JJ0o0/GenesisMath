@@ -75,6 +75,11 @@ concept HasTrace = requires (const M& m) {
     { m.trace() } noexcept -> std::same_as<typename M::value_type>;
 };
 
+template<typename M>
+concept HasDeterminant = requires (const M& m) {
+    { m.determinant() } noexcept -> std::same_as<typename M::value_type>;
+};
+
 static_assert(
     ValidMatrix<1, 1>
     && ValidMatrix<2, 2>
@@ -357,4 +362,24 @@ static_assert(
     && !HasTrace<Matrix<1, 4>>
     && !HasTrace<Matrix<4, 1>>,
     "Non-square matrices must not support trace computation"
+);
+
+static_assert(
+    HasDeterminant<Matrix<1, 1>>
+    && HasDeterminant<Matrix2x2>
+    && HasDeterminant<Matrix3x3>
+    && HasDeterminant<Matrix4x4>
+    && HasDeterminant<Matrix<5, 5>>
+    && HasDeterminant<Matrix<4, 4, int>>
+    && HasDeterminant<Matrix<4, 4, double, MatrixLayout::RowMajor>>
+    && HasDeterminant<Matrix<4, 4, long double>>,
+    "Square matrices with signed component types must support determinant computation"
+);
+
+static_assert(
+    !HasDeterminant<Matrix<2, 3>>
+    && !HasDeterminant<Matrix<3, 2>>
+    && !HasDeterminant<Matrix<2, 2, unsigned int>>
+    && !HasDeterminant<Matrix<4, 4, unsigned int>>,
+    "Determinant must reject non-square matrices and unsigned component types"
 );

@@ -558,6 +558,96 @@ namespace genesis::math {
             }
 
             /**
+             * @brief Computes the determinant of this matrix.
+             *
+             * Uses direct formulas for matrices of dimensions 1, 2, and 3,
+             * and the Bareiss algorithm for larger matrices.
+             *
+             * @return The determinant of this matrix.
+             *
+             * @note Available only for square matrices with signed component types.
+             * @note The original matrix is not modified.
+             * @note Independent of the storage layout.
+             * @note Partial pivoting is used for floating-point component types.
+             * @note A zero determinant indicates a singular matrix in exact arithmetic.
+             * @note Time complexity is O(Rows^3) for the general algorithm.
+             * @note Auxiliary space complexity is O(Rows^2) for the general algorithm.
+             *
+             * @warning Signed integer arithmetic overflow results in undefined behavior.
+             * @warning Intermediate values may exceed the representable range
+             *          even when the final determinant is representable.
+             * @warning Floating-point computations are subject to rounding errors,
+             *          overflow, and underflow.
+             *
+             * @since 0.3.0
+             */
+            constexpr T determinant() const noexcept requires(Rows == Cols && std::is_signed_v<T>) {
+                if constexpr (Rows == 1) {
+                    return (*this)(0, 0);
+                } else if constexpr (Rows == 2) {
+                    return ((*this)(0, 0) * (*this)(1, 1)) - ((*this)(0, 1) * (*this)(1, 0));
+                } else if constexpr (Rows == 3) {
+                    const T a = (*this)(0, 0);
+                    const T b = (*this)(0, 1);
+                    const T c = (*this)(0, 2);
+                    const T d = (*this)(1, 0);
+                    const T e = (*this)(1, 1);
+                    const T f = (*this)(1, 2);
+                    const T g = (*this)(2, 0);
+                    const T h = (*this)(2, 1);
+                    const T i = (*this)(2, 2);
+
+                    return ((a * e * i) + (b * f * g) + (c * d * h)) - ((c * e * g) + (b * d * i) + (a * f * h));
+                } else {
+                    Matrix result = (*this);
+                    T previous_pivot = 1;
+                    T sign = 1;
+
+                    for (std::size_t k = 0; k < Rows - 1; k++) {
+                        std::size_t pivot_row = k;
+                        if constexpr (std::is_floating_point_v<T>) {
+                            for (std::size_t row = k + 1; row < Rows; row++) {
+                                const T rk_abs = result(row, k) < T{} ? -result(row, k) : result(row, k);
+                                const T pk_abs = result(pivot_row, k) < T{} ? -result(pivot_row, k) : result(pivot_row, k);
+                                if (rk_abs > pk_abs) {
+                                    pivot_row = row;
+                                }
+                            }
+                        } else {
+                            while (pivot_row < Rows && result(pivot_row, k) == T{}) {
+                                pivot_row++;
+                            }
+                        }
+
+                        if (pivot_row == Rows || result(pivot_row, k) == T{}) {
+                            return T{};
+                        }
+
+                        if (pivot_row != k) {
+                            for (std::size_t col = 0; col < Cols; col++) {
+                                std::swap(result(k, col), result(pivot_row, col));
+                            }
+
+                            sign = -sign;
+                        }
+
+                        const T pivot = result(k, k);
+                        for (std::size_t row = k + 1; row < Rows; row++) {
+                            for (std::size_t col = k + 1; col < Cols; col++) {
+                                result(row, col) = ((pivot * result(row, col)) - (result(row, k) * result(k, col))) / previous_pivot;
+                            }
+
+                            result(row, k) = 0;
+                        }
+
+                        previous_pivot = pivot;
+                    }
+
+                    return sign * result(Rows - 1, Cols - 1);
+                }
+            }
+
+            /**
              * @brief Returns a mutable pointer to the underlying storage.
              *
              * @return Pointer to the first element of the contiguous storage.
