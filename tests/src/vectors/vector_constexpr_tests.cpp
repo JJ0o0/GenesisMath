@@ -109,6 +109,29 @@ constexpr bool check_noexcept_operations() {
     );
 }
 
+template<typename V>
+constexpr bool check_constexpr_at_access() {
+    V v{};
+    for (std::size_t i = 0; i < V::size(); i++) {
+        v.at(i) = static_cast<float>(i + 1);
+    }
+
+    const V& const_v = v;
+    for (std::size_t i = 0; i < V::size(); i++) {
+        const float expected = static_cast<float>(i + 1);
+
+        if (
+            v.at(i) != expected
+            || const_v.at(i) != expected
+            || v[i] != expected
+        ) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
 static_assert(
     check_constexpr_arithmetic<Vector2>(),
     "Vector2 arithmetic must support constant evaluation"
@@ -162,4 +185,19 @@ static_assert(
 static_assert(
     noexcept(std::declval<const Vector3&>().cross(std::declval<const Vector3&>())),
     "Vector3 cross product must be noexcept"
+);
+
+static_assert(
+    check_constexpr_at_access<Vector2>(),
+    "Vector2 at() must support constant evaluation"
+);
+
+static_assert(
+    check_constexpr_at_access<Vector3>(),
+    "Vector3 at() must support constant evaluation"
+);
+
+static_assert(
+    check_constexpr_at_access<Vector4>(),
+    "Vector4 at() must support constant evaluation"
 );

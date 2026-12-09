@@ -1,5 +1,6 @@
 #pragma once
 
+#include <stdexcept>
 #include <cassert>
 #include <cstddef>
 #include <cstdlib>
@@ -257,6 +258,52 @@ namespace genesis::math {
         friend constexpr Vector2 operator/(Vector2 a, float scalar) noexcept {
             a /= scalar;
             return a;
+        }
+
+        /**
+         * @brief Provides checked access to a vector component.
+         *
+         * @param index Zero-based component index.
+         * @return Mutable reference to the selected component.
+         *
+         * @throws std::out_of_range If the index is greater than
+         *         or equal to size().
+         *
+         * @note Components are indexed in coordinate order.
+         *
+         * @see operator[]
+         *
+         * @since 0.3.1
+         */
+        constexpr float& at(std::size_t index) {
+            if (index >= size()) {
+                throw std::out_of_range("Vector2 index out of range");
+            }
+
+            return (*this)[index];
+        }
+
+        /**
+         * @brief Provides checked read-only access to a vector component.
+         *
+         * @param index Zero-based component index.
+         * @return Constant reference to the selected component.
+         *
+         * @throws std::out_of_range If the index is greater than
+         *         or equal to size().
+         *
+         * @note Components are indexed in coordinate order.
+         *
+         * @see operator[]
+         *
+         * @since 0.3.1
+         */
+        constexpr const float& at(std::size_t index) const {
+            if (index >= size()) {
+                throw std::out_of_range("Vector2 index out of range");
+            }
+
+            return (*this)[index];
         }
 
         /**

@@ -54,3 +54,32 @@ TYPED_TEST(VectorTest, IndexAccess) {
     static_assert(std::is_same_v<float&, decltype(v[0])>);
     static_assert(std::is_same_v<const float&, decltype(const_v[0])>);
 }
+
+TYPED_TEST(VectorTest, AtAccess) {
+    TypeParam v;
+
+    for (std::size_t i = 0; i < TypeParam::size(); i++) {
+        v.at(i) = static_cast<float>(i + 1);
+    }
+
+    const TypeParam& const_v = v;
+    for (std::size_t i = 0; i < TypeParam::size(); i++) {
+        const float expected = static_cast<float>(i + 1);
+        EXPECT_FLOAT_EQ(v[i], expected);
+        EXPECT_FLOAT_EQ(v.at(i), expected);
+        EXPECT_FLOAT_EQ(const_v.at(i), expected);
+    }
+
+    static_assert(std::is_same_v<float&, decltype(v.at(0))>);
+    static_assert(std::is_same_v<const float&, decltype(const_v.at(0))>);
+
+    EXPECT_THROW(v.at(TypeParam::size()), std::out_of_range);
+    EXPECT_THROW(const_v.at(TypeParam::size()), std::out_of_range);
+}
+
+TYPED_TEST(VectorTest, InvalidIndexAccess) {
+    TypeParam v;
+    const TypeParam& const_v = v;
+    EXPECT_DEATH(v[TypeParam::size()], ".*");
+    EXPECT_DEATH(const_v[TypeParam::size()], ".*");
+}

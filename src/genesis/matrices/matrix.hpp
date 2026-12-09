@@ -10,6 +10,7 @@
 #include <concepts>
 #include <utility>
 #include <cstddef>
+#include <cstdlib>
 #include <cassert>
 #include <limits>
 #include <array>
@@ -160,11 +161,20 @@ namespace genesis::math {
              * @return Reference to the requested element.
              *
              * @pre row < Rows and col < Cols.
-             * @warning Bounds are checked only when assertions are enabled.
-             *          Accessing an invalid position violates the precondition.
+             * @warning Invalid indices terminate the program in both
+             *          Debug and Release configurations.
+             *
+             * @see at()
+             *
+             * @since 0.3.0
              */
             constexpr T& operator()(std::size_t row, std::size_t col) noexcept {
                 assert(row < Rows && col < Cols);
+
+                if (row >= Rows || col >= Cols) {
+                    std::abort();
+                }
+
                 return m_data[index(row, col)];
             }
 
@@ -176,11 +186,20 @@ namespace genesis::math {
              * @return Const reference to the requested element.
              *
              * @pre row < Rows and col < Cols.
-             * @warning Bounds are checked only when assertions are enabled.
-             *          Accessing an invalid position violates the precondition.
+             * @warning Invalid indices terminate the program in both
+             *          Debug and Release configurations.
+             *
+             * @see at()
+             *
+             * @since 0.3.0
              */
             constexpr const T& operator()(std::size_t row, std::size_t col) const noexcept {
                 assert(row < Rows && col < Cols);
+
+                if (row >= Rows || col >= Cols) {
+                    std::abort();
+                }
+
                 return m_data[index(row, col)];
             }
 
