@@ -1,4 +1,5 @@
 #include <genesis/matrices/matrix_layout.hpp>
+#include <genesis/vectors/vector_traits.hpp>
 #include <genesis/matrices/matrix.hpp>
 
 #include <type_traits>
@@ -53,6 +54,11 @@ concept MatrixMultiplicativeCompatible = requires(const A& a, const B& b) {
 template<typename A, typename B>
 concept MatrixCompoundMultiplicativeCompatible = requires(A& a, const B& b) {
     { a *= b } noexcept -> std::same_as<A&>;
+};
+
+template<typename M, typename V>
+concept MatrixVectorMultiplicativeCompatible = requires(const M& m, const V& v) {
+    { m * v } noexcept -> std::same_as<VectorType_t<M::rows()>>;
 };
 
 template<typename M, typename S>
@@ -308,4 +314,24 @@ static_assert(
     && !MatrixCompoundMultiplicativeCompatible<Matrix2x2, Matrix<2, 2, double>>
     && !MatrixCompoundMultiplicativeCompatible<const Matrix2x2, Matrix2x2>,
     "Matrix compound multiplication must reject incompatible matrices and const left-hand operands"
+);
+
+static_assert(
+    MatrixVectorMultiplicativeCompatible<Matrix2x2, Vector2>
+    && MatrixVectorMultiplicativeCompatible<Matrix3x3, Vector3>
+    && MatrixVectorMultiplicativeCompatible<Matrix4x4, Vector4>
+    && MatrixVectorMultiplicativeCompatible<Matrix<2, 3>, Vector3>
+    && MatrixVectorMultiplicativeCompatible<Matrix<3, 4>, Vector4>
+    && MatrixVectorMultiplicativeCompatible<Matrix<3, 2, float, MatrixLayout::RowMajor>, Vector2>,
+    "Matrix-vector multiplication must support compatible dimensions"
+);
+
+static_assert(
+    !MatrixVectorMultiplicativeCompatible<Matrix2x2, Vector3>
+    && !MatrixVectorMultiplicativeCompatible<Matrix4x4, Vector2>
+    && !MatrixVectorMultiplicativeCompatible<Matrix<1, 3>, Vector3>
+    && !MatrixVectorMultiplicativeCompatible<Matrix<5, 3>, Vector3>
+    && !MatrixVectorMultiplicativeCompatible<Matrix<3, 3, double>, Vector3>
+    && !MatrixVectorMultiplicativeCompatible<Matrix<3, 3, int>, Vector3>,
+    "Matrix-vector multiplication must reject incompatible dimensions and component types"
 );

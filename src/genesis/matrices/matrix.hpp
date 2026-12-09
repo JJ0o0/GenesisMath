@@ -1,10 +1,12 @@
 #pragma once
 
 #include <genesis/matrices/matrix_layout.hpp>
+#include <genesis/vectors/vector_traits.hpp>
 #include <genesis/concepts/numeric.hpp>
 
 #include <type_traits>
 #include <stdexcept>
+#include <concepts>
 #include <utility>
 #include <cstddef>
 #include <cassert>
@@ -379,6 +381,47 @@ namespace genesis::math {
             constexpr Matrix& operator*=(const Matrix<Cols, Cols, T, OtherLayout>& other) noexcept {
                 (*this) = (*this) * other;
                 return *this;
+            }
+
+            /**
+             * @brief Returns the product of this matrix and a column vector.
+             *
+             * The resulting vector is computed as:
+             *
+             * \f[
+             * r_i = \sum_{k=0}^{Cols-1} A_{ik}v_k
+             * \f]
+             *
+             * @tparam V Type of the input vector.
+             * @param other Column vector to multiply by.
+             * @return A new vector with Rows components.
+             *
+             * @note The number of matrix columns must match the vector dimension.
+             * @note The matrix and vector must have the same component type.
+             * @note Only result dimensions 2, 3, and 4 are supported.
+             * @note The operation is independent of the matrix storage layout.
+             * @note Neither operand is modified.
+             *
+             * @see VectorType
+             * @see VectorType_t
+             *
+             * @since 0.3.0
+             */
+            template<Vector V>
+            requires (
+                Cols == V::size()
+                && std::same_as<T, typename V::value_type>
+                && (Rows >= 2 && Rows <= 4)
+            )
+            constexpr auto operator*(const V& other) const noexcept {
+                VectorType_t<Rows> result;
+                for (std::size_t row = 0; row < Rows; row++) {
+                    for (std::size_t k = 0; k < Cols; k++) {
+                        result[row] += (*this)(row, k) * other[k];
+                    }
+                }
+
+                return result;
             }
 
             /**

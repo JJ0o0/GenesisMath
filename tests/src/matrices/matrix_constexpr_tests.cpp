@@ -1,5 +1,7 @@
 #include <genesis/matrices/matrix_layout.hpp>
 #include <genesis/matrices/matrix.hpp>
+#include <genesis/vectors/vector2.hpp>
+#include <genesis/vectors/vector3.hpp>
 
 #include <matrices/matrix_helpers.hpp>
 
@@ -292,6 +294,19 @@ constexpr bool check_constexpr_multiplication() {
     return true;
 }
 
+constexpr bool check_constexpr_vector_multiplication() {
+    const Matrix<2, 3> matrix {
+        1, 2, 3,
+        4, 5, 6
+    };
+
+    const Vector3 vec3 { 1, 2, 3 };
+    const Vector2 expected { 14, 32 };
+    const Vector2 result = matrix * vec3;
+
+    return result.x == expected.x && result.y == expected.y;
+}
+
 static_assert(
     check_constexpr_access<Matrix<1, 1>>()
     && check_constexpr_access<Matrix4x4>()
@@ -386,4 +401,9 @@ static_assert(
 static_assert(
     check_constexpr_multiplication(),
     "Matrix multiplication must support constant evaluation"
+);
+
+static_assert(
+    check_constexpr_vector_multiplication(),
+    "Matrix-vector multiplication must support constant evaluation"
 );

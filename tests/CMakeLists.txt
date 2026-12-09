@@ -4,18 +4,20 @@ add_executable(GenesisMathTests
     "src/vectors/vector_tests.cpp"
     "src/vectors/vector3_tests.cpp"
 
+    "src/matrices/matrix_vector_multiplication_tests.cpp"
     "src/matrices/matrix_const_correctness_tests.cpp"
+    "src/matrices/matrix_multiplication_tests.cpp"
+    "src/matrices/matrix_constructor_tests.cpp"
     "src/matrices/matrix_constraints_tests.cpp"
     "src/matrices/matrix_assertion_tests.cpp"
     "src/matrices/matrix_constexpr_tests.cpp"
+    "src/matrices/matrix_transpose_tests.cpp"
     "src/matrices/matrix_metadata_tests.cpp"
-    "src/matrices/matrix_access_tests.cpp"
-    "src/matrices/matrix_constructor_tests.cpp"
     "src/matrices/matrix_identity_tests.cpp"
     "src/matrices/matrix_equality_tests.cpp"
     "src/matrices/matrix_additive_tests.cpp"
+    "src/matrices/matrix_access_tests.cpp"
     "src/matrices/matrix_scalar_tests.cpp"
-    "src/matrices/matrix_transpose_tests.cpp"
 
     "src/concepts/numeric_tests.cpp"
 )
