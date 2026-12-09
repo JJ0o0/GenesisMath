@@ -30,6 +30,7 @@
 #include <genesis/vectors/vector2.hpp>
 #include <genesis/vectors/vector3.hpp>
 #include <genesis/vectors/vector4.hpp>
+#include <genesis/vectors/vector_traits.hpp>
 
 #include <genesis/matrices/matrix_layout.hpp>
 #include <genesis/matrices/matrix.hpp>
