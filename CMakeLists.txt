@@ -56,6 +56,7 @@ target_sources(genesismath PUBLIC
             "src/genesis/vectors/vector2.hpp"
             "src/genesis/vectors/vector3.hpp"
             "src/genesis/vectors/vector4.hpp"
+            "src/genesis/vectors/vector_traits.hpp"
 
             "src/genesis/matrices/matrix_layout.hpp"
             "src/genesis/matrices/matrix.hpp"
