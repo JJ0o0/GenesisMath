@@ -12,29 +12,47 @@ on:
 
 jobs:
     build:
-        runs-on: ubuntu-latest
+        runs-on: ${{matrix.os}}
         strategy:
             fail-fast: false
             matrix:
                 preset: [debug, release]
-                compiler: [gcc, clang]
+                compiler: [gcc, clang, msvc, apple-clang]
                 include:
-                    - compiler: gcc
+                    - os: ubuntu-latest
+                      compiler: gcc
                       cc: gcc
                       cxx: g++
-                    - compiler: clang
+                    - os: ubuntu-latest
+                      compiler: clang
+                      cc: clang
+                      cxx: clang++
+                    - os: windows-latest
+                      compiler: msvc
+                      cc: cl
+                      cxx: cl
+                    - os: macos-latest
+                      compiler: apple-clang
                       cc: clang
                       cxx: clang++
         env:
             CC: ${{matrix.cc}}
             CXX: ${{matrix.cxx}}
         steps:
+            - name: Configure MSVC
+              if: matrix.compiler == 'msvc'
+              uses: ilammy/msvc-dev-cmd@v1
             - name: Checkout repository
-              uses: actions/checkout@v4
+              uses: actions/checkout@v7
+            - name: Check GCC/Clang version
+              if: matrix.compiler != 'msvc'
+              run: $CXX --version
+            - name: Check MSVC version
+              if: matrix.compiler == 'msvc'
+              run: cl
             - name: Check build tools
               run: |
                 cmake --version
                 ninja --version
-                $CXX --version
             - name: Build and test
               run: cmake --workflow --preset ${{matrix.preset}}

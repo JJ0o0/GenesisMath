@@ -7,13 +7,16 @@
          src="horizontal-dark.svg" alt="GenesisMath">
 </div>
 
-GenesisMath is a header-only C++20 math library developed
+GenesisMath is a header-only C++20 mathematics library developed
 for the Genesis Engine. It can be used independently of
 the engine and has no external runtime dependencies.
 
-The library currently provides 2D, 3D and 4D vector types.
+The library provides vector and matrix types designed for
+computer graphics, game development, and general linear algebra.
 
 ## Features
+
+### Vectors
 
 | Type | Header |
 | ---- | ------ |
@@ -29,12 +32,128 @@ All vector types use `float` components and support:
 - Dot product.
 - Normalization.
 - Exact component-wise equality.
+- Mutable and read-only indexed access.
+- Compile-time dimension and component type information.
 
 Vector3 also implements the cross product.
 
 Vector multiplication and division are performed component-wise.
-Use `dot()` for the dot product and `cross()` (Vector3 only) 
+Use `dot()` for the dot product and `cross()` (Vector3 only)
 for the cross product.
+
+### Matrices
+
+| Type | Header |
+| ---- | ------ |
+| @ref genesis::math::Matrix | `genesis/matrices/matrix.hpp` |
+| @ref genesis::math::MatrixLayout | `genesis/matrices/matrix_layout.hpp` |
+
+The generic matrix type is defined as:
+
+\code{.cpp}
+Matrix<Rows, Cols, T, Layout>
+\endcode
+
+Matrix dimensions, component types, and storage layouts
+are determined at compile time.
+
+Common matrix types are available through the following aliases:
+
+- `Matrix2x2`
+- `Matrix3x3`
+- `Matrix4x4`
+
+Matrices support:
+
+- Default and variadic initialization.
+- Checked and unchecked element access.
+- Direct access to underlying storage.
+- Row-major and column-major storage layouts.
+- Identity matrix construction.
+- Equality and strict equality.
+- Matrix addition and subtraction.
+- Scalar multiplication and division.
+- Matrix multiplication.
+- Matrix-vector multiplication.
+- Transposition and in-place transposition.
+- Trace computation.
+- Determinant computation.
+- Matrix inversion.
+
+### Storage layouts
+
+The matrix storage layout determines how elements are
+arranged in memory.
+
+| Layout | Description |
+| ------ | ----------- |
+| `MatrixLayout::RowMajor` | Elements are stored row by row |
+| `MatrixLayout::ColumnMajor` | Elements are stored column by column |
+
+Column-major is the default storage layout.
+
+Matrix elements are initialized in row order regardless
+of the selected storage layout.
+
+Compatible matrices with different storage layouts can
+participate in arithmetic operations.
+
+### Operation constraints
+
+C++20 concepts and constraints enforce type and dimension
+compatibility at compile time.
+
+| Operation | Requirements |
+| --------- | ------------ |
+| `identity()` | Square matrix |
+| `transpose()` | Square matrix |
+| `transposed()` | Any supported matrix dimensions |
+| `trace()` | Square matrix |
+| `determinant()` | Square matrix with signed components |
+| `inverse()` | Square floating-point matrix |
+| Matrix multiplication | Compatible dimensions and component types |
+| Matrix-vector multiplication | Compatible dimensions from 2 to 4 and matching component types |
+
+### Matrix algorithms
+
+Determinants are computed using direct formulas for matrices
+of dimensions 1, 2, and 3.
+
+For larger matrices, the Bareiss algorithm is used.
+Partial pivoting is applied when working with floating-point
+component types.
+
+Matrix inversion uses Gauss-Jordan elimination with
+partial pivoting.
+
+The `inverse()` method returns `std::optional<Matrix>`.
+An empty optional indicates that a zero pivot was encountered
+and the inversion could not be completed.
+
+Floating-point computations are subject to rounding errors,
+overflow, and underflow. Nearly singular matrices may produce
+numerically inaccurate results.
+
+Integer determinant computations are also subject to
+the representable range of the component type.
+
+### Compile-time evaluation
+
+Matrix operations support constant evaluation where applicable.
+
+C++20 concepts, constraints, and type traits are used to
+enforce compatibility without requiring runtime type checks.
+
+## Supported platforms
+
+GenesisMath is tested in Debug and Release configurations
+on the following platforms:
+
+| Platform | Compiler |
+|----------|----------|
+| Linux | GCC, Clang |
+| Windows | MSVC |
+| macOS | Apple Clang |
 
 ## Usage
 
@@ -63,10 +182,186 @@ target_link_libraries(my_target PRIVATE genesis::math)
 The library requires a C++20 compiler. CMake 3.25 or later
 is required when using the provided CMake configuration.
 
+## Examples
+
+### Vector arithmetic
+
+\code{.cpp}
+#include <genesis/math.hpp>
+
+using namespace genesis::math;
+
+Vector3 a{1.0f, 0.0f, 0.0f};
+Vector3 b{0.0f, 1.0f, 0.0f};
+
+auto sum = a + b;
+auto dot = a.dot(b);
+auto cross = a.cross(b);
+auto direction = sum.normalized();
+\endcode
+
+### Indexed vector access
+
+\code{.cpp}
+Vector3 vector{1, 2, 3};
+
+vector[0] = 5.0f;
+
+const Vector3& const_vector = vector;
+float x = const_vector[0];
+
+static_assert(Vector3::size() == 3);
+\endcode
+
+### Matrix initialization
+
+\code{.cpp}
+#include <genesis/matrices/matrix.hpp>
+
+using namespace genesis::math;
+
+Matrix<2, 3> matrix{
+    1, 2, 3,
+    4, 5, 6
+};
+
+Matrix<3, 3, double, MatrixLayout::RowMajor> row_major;
+\endcode
+
+### Matrix multiplication
+
+\code{.cpp}
+const Matrix<2, 3> a{
+    1, 2, 3,
+    4, 5, 6
+};
+
+const Matrix<3, 2> b{
+    1, 2,
+    3, 4,
+    5, 6
+};
+
+auto result = a * b;
+\endcode
+
+The resulting matrix has dimensions 2x2:
+
+\f[
+AB =
+\begin{pmatrix}
+22 & 28 \\
+49 & 64
+\end{pmatrix}
+\f]
+
+### Matrix-vector multiplication
+
+\code{.cpp}
+const Matrix4x4 translation{
+    1, 0, 0, 5,
+    0, 1, 0, 10,
+    0, 0, 1, 15,
+    0, 0, 0, 1
+};
+
+const Vector4 position{1, 2, 3, 1};
+
+auto transformed = translation * position;
+
+// transformed = {6, 12, 18, 1}
+\endcode
+
+### Transposition
+
+\code{.cpp}
+const Matrix<2, 3> matrix{
+    1, 2, 3,
+    4, 5, 6
+};
+
+auto transposed = matrix.transposed();
+\endcode
+
+The resulting matrix has dimensions 3x2:
+
+\f[
+A^T =
+\begin{pmatrix}
+1 & 4 \\
+2 & 5 \\
+3 & 6
+\end{pmatrix}
+\f]
+
+Square matrices can also be transposed in-place using
+`transpose()`.
+
+### Trace and determinant
+
+\code{.cpp}
+constexpr Matrix2x2 matrix{
+    1, 2,
+    3, 4
+};
+
+static_assert(matrix.trace() == 5.0f);
+static_assert(matrix.determinant() == -2.0f);
+\endcode
+
+The trace is the sum of the elements on the main diagonal:
+
+\f[
+\mathrm{tr}(A) = \sum_{i=0}^{n-1} A_{ii}
+\f]
+
+The determinant of a 2x2 matrix is:
+
+\f[
+\det(A) = A_{00}A_{11} - A_{01}A_{10}
+\f]
+
+### Matrix inversion
+
+\code{.cpp}
+const Matrix2x2 matrix{
+    4, 7,
+    2, 6
+};
+
+const auto inverse = matrix.inverse();
+
+if (inverse.has_value()) {
+    const Matrix2x2& inverted = inverse.value();
+
+    auto identity = matrix * inverted;
+}
+\endcode
+
+The inverse satisfies the following mathematical property:
+
+\f[
+AA^{-1} = A^{-1}A = I
+\f]
+
+Due to floating-point rounding errors, the computed
+product may only approximate the identity matrix.
+
 ## Tests
 
 The test suite uses GoogleTest. Debug and Release presets
 are provided in `CMakePresets.json`.
+
+The test suite covers:
+
+- Vector and matrix arithmetic.
+- Geometric operations.
+- Storage layout compatibility.
+- Element access and const-correctness.
+- Compile-time type constraints.
+- Constant evaluation.
+- Mathematical properties.
+- Assertion and boundary behavior.
 
 To build and run the tests:
 
@@ -79,6 +374,10 @@ For a Release build:
 \code{.sh}
 cmake --workflow --preset release
 \endcode
+
+Tests are disabled by default when configuring the library
+without presets. They can be enabled through the
+`GENESIS_MATH_BUILD_TESTS` CMake option.
 
 ## Documentation
 
@@ -101,10 +400,10 @@ The generated HTML files are located in
 - [x] Vector2
 - [x] Vector3
 - [x] Vector4
-- [ ] Matrices
+- [x] Matrices
 - [ ] Quaternions
-- [ ] Transformations
-- [ ] Math utilities
+- [ ] Geometric transformations
+- [ ] Mathematical utilities
 
 The library is under development. The API may change
 between releases.

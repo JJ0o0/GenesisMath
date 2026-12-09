@@ -1,6 +1,14 @@
 #pragma once
 
+#include <cassert>
+#include <cstddef>
+#include <cstdlib>
 #include <cmath>
+
+/**
+ * @file vector3.hpp
+ * @brief Defines the three-dimensional vector type.
+ */
 
 namespace genesis::math {
     /**
@@ -12,11 +20,67 @@ namespace genesis::math {
      * normalization, dot products, and cross products.
      *
      * @note Vector multiplication and division are performed component-wise.
+     * @since 0.1.0
      */
     struct Vector3 {
+        /**
+         * @brief Numeric component type of the vector.
+         *
+         * @since 0.3.0
+         */
+        using value_type = float;
+
         float x = 0.0f; ///< The X component of the vector.
         float y = 0.0f; ///< The Y component of the vector.
         float z = 0.0f; ///< The Z component of the vector.
+
+        /**
+         * @brief Provides indexed access to a vector component.
+         *
+         * @param index Zero-based component index.
+         * @return Mutable reference to the selected component.
+         *
+         * @pre The index must be less than size().
+         *
+         * @note Components are indexed in coordinate order.
+         * @warning An invalid index terminates the program.
+         *
+         * @since 0.3.0
+         */
+        constexpr float& operator[](std::size_t index) noexcept {
+            assert(index < size());
+
+            switch (index) {
+                case 0: return x;
+                case 1: return y;
+                case 2: return z;
+                default: std::abort();
+            }
+        }
+
+        /**
+         * @brief Provides read-only indexed access to a vector component.
+         *
+         * @param index Zero-based component index.
+         * @return Mutable reference to the selected component.
+         *
+         * @pre The index must be less than size().
+         *
+         * @note Components are indexed in coordinate order.
+         * @warning An invalid index terminates the program.
+         *
+         * @since 0.3.0
+         */
+        constexpr const float& operator[](std::size_t index) const noexcept {
+            assert(index < size());
+
+            switch (index) {
+                case 0: return x;
+                case 1: return y;
+                case 2: return z;
+                default: std::abort();
+            }
+        }
 
         /**
          * @brief Returns the negation of this vector.
@@ -207,6 +271,17 @@ namespace genesis::math {
         friend Vector3 operator/(Vector3 a, float scalar) {
             a /= scalar;
             return a;
+        }
+
+        /**
+         * @brief Returns the number of components in this vector type.
+         *
+         * @return The number of vector components.
+         *
+         * @since 0.3.0
+         */
+        static constexpr std::size_t size() noexcept {
+            return 3;
         }
 
         /**
