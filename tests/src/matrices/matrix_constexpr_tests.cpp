@@ -307,6 +307,33 @@ constexpr bool check_constexpr_vector_multiplication() {
     return result.x == expected.x && result.y == expected.y;
 }
 
+constexpr bool check_constexpr_inverse() {
+    const Matrix2x2 matrix {
+        0, 2,
+        1, 3
+    };
+
+    const Matrix2x2 expected {
+        -1.5f, 1.0f,
+        0.5f, 0.0f
+    };
+
+    const auto inversed = matrix.inverse();
+    if (!inversed.has_value()) {
+        return false;
+    }
+
+    if (inversed.value() != expected) {
+        return false;
+    }
+
+    if ((inversed.value() * matrix) != Matrix2x2::identity()) {
+        return false;
+    }
+
+    return true;
+}
+
 static_assert(
     check_constexpr_access<Matrix<1, 1>>()
     && check_constexpr_access<Matrix4x4>()
@@ -417,4 +444,9 @@ static_assert(
     Matrix4x4{2, 1, 3, 4, 0, 3, 2, 1, 0, 0, 4, 2, 0, 0, 0, 5}.determinant() == 120.0f
     && Matrix<4, 4, int>{2, 1, 3, 4, 0, 3, 2, 1, 0, 0, 4, 2, 0, 0, 0, 5}.determinant() == 120,
     "Matrix determinant must support constant evaluation"
+);
+
+static_assert(
+    check_constexpr_inverse(),
+    "Matrix inversion must support constant evaluation"
 );

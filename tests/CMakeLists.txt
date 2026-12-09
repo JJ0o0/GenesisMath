@@ -17,6 +17,7 @@ add_executable(GenesisMathTests
     "src/matrices/matrix_identity_tests.cpp"
     "src/matrices/matrix_equality_tests.cpp"
     "src/matrices/matrix_additive_tests.cpp"
+    "src/matrices/matrix_inverse_tests.cpp"
     "src/matrices/matrix_access_tests.cpp"
     "src/matrices/matrix_scalar_tests.cpp"
     "src/matrices/matrix_trace_tests.cpp"

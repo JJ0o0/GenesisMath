@@ -6,6 +6,7 @@
 
 #include <type_traits>
 #include <stdexcept>
+#include <optional>
 #include <concepts>
 #include <utility>
 #include <cstddef>
@@ -646,6 +647,81 @@ namespace genesis::math {
                     return sign * result(Rows - 1, Cols - 1);
                 }
             }
+
+            /**
+             * @brief Computes the inverse of this matrix.
+             *
+             * Uses Gauss-Jordan elimination with partial pivoting.
+             *
+             * The inverse satisfies:
+             *
+             * \f[
+             * AA^{-1} = A^{-1}A = I
+             * \f]
+             *
+             * @return The inverse matrix, or std::nullopt if a zero pivot
+             *         is encountered.
+             *
+             * @note Available only for square floating-point matrices.
+             * @note The original matrix is not modified.
+             * @note The component type and storage layout are preserved.
+             * @note Time complexity is O(Rows^3).
+             * @note Auxiliary space complexity is O(Rows^2).
+             *
+             * @warning Floating-point computations are subject to rounding errors,
+             *          overflow, and underflow.
+             * @warning Nearly singular matrices may produce numerically
+             *          inaccurate results.
+             * @warning Non-finite input values are not explicitly handled.
+             *
+             * @since 0.3.0
+             */
+            constexpr std::optional<Matrix> inverse() const noexcept requires(Rows == Cols && std::is_floating_point_v<T>) {
+                Matrix working = (*this);
+                Matrix result = identity();
+
+                for (std::size_t k = 0; k < Rows; k++) {
+                    std::size_t pivot_row = k;
+                    for (std::size_t row = k + 1; row < Rows; row++) {
+                        const T rk_abs = working(row, k) < T{} ? -working(row, k) : working(row, k);
+                        const T pk_abs = working(pivot_row, k) < T{} ? -working(pivot_row, k) : working(pivot_row, k);
+                        if (rk_abs > pk_abs) {
+                            pivot_row = row;
+                        }
+                    }
+
+                    if (working(pivot_row, k) == T{}) {
+                        return std::nullopt;
+                    }
+
+                    if (pivot_row != k) {
+                        for (std::size_t col = 0; col < Cols; col++) {
+                            std::swap(working(k, col), working(pivot_row, col));
+                            std::swap(result(k, col), result(pivot_row, col));
+                        }
+                    }
+
+                    const T pivot = working(k, k);
+                    for (std::size_t col = 0; col < Cols; col++) {
+                        working(k, col) /= pivot;
+                        result(k, col) /= pivot;
+                    }
+
+                    for (std::size_t row = 0; row < Rows; row++) {
+                        if (row == k) {
+                            continue;
+                        }
+
+                        const T factor = working(row, k);
+                        for (std::size_t col = 0; col < Cols; col++) {
+                            working(row, col) -= factor * working(k, col);
+                            result(row, col) -= factor * result(k, col);
+                        }
+                    }
+                }
+
+                return result;
+            } 
 
             /**
              * @brief Returns a mutable pointer to the underlying storage.

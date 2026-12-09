@@ -4,6 +4,7 @@
 
 #include <type_traits>
 #include <concepts>
+#include <optional>
 #include <cstddef>
 #include <limits>
 
@@ -78,6 +79,11 @@ concept HasTrace = requires (const M& m) {
 template<typename M>
 concept HasDeterminant = requires (const M& m) {
     { m.determinant() } noexcept -> std::same_as<typename M::value_type>;
+};
+
+template<typename M>
+concept HasInverse = requires (const M& m) {
+    { m.inverse() } noexcept -> std::same_as<std::optional<M>>;
 };
 
 static_assert(
@@ -382,4 +388,23 @@ static_assert(
     && !HasDeterminant<Matrix<2, 2, unsigned int>>
     && !HasDeterminant<Matrix<4, 4, unsigned int>>,
     "Determinant must reject non-square matrices and unsigned component types"
+);
+
+static_assert(
+    HasInverse<Matrix<1, 1>>
+    && HasInverse<Matrix2x2>
+    && HasInverse<Matrix3x3>
+    && HasInverse<Matrix4x4>
+    && HasInverse<Matrix<5, 5>>
+    && HasInverse<Matrix<3, 3, double, MatrixLayout::RowMajor>>
+    && HasInverse<Matrix<4, 4, long double>>,
+    "Square floating-point matrices must support inversion"
+);
+
+static_assert(
+    !HasInverse<Matrix<2, 3>>
+    && !HasInverse<Matrix<3, 2>>
+    && !HasInverse<Matrix<2, 2, int>>
+    && !HasInverse<Matrix<4, 4, unsigned int>>,
+    "Matrix inversion must reject non-square matrices and integral component types"
 );
