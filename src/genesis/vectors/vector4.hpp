@@ -1,8 +1,12 @@
 #pragma once
 
+#include <genesis/utilities/approx_equal.hpp>
+
+#include <stdexcept>
 #include <cassert>
 #include <cstddef>
 #include <cstdlib>
+#include <limits>
 #include <cmath>
 
 /**
@@ -64,7 +68,7 @@ namespace genesis::math {
          * @brief Provides read-only indexed access to a vector component.
          *
          * @param index Zero-based component index.
-         * @return Mutable reference to the selected component.
+         * @return Constant reference to the selected component.
          *
          * @pre The index must be less than size().
          *
@@ -94,7 +98,7 @@ namespace genesis::math {
          *
          * \f$-\vec{v} = (-x, -y, -z, -w)\f$
          */
-        Vector4 operator-() const {
+        constexpr Vector4 operator-() const noexcept {
             return {-this->x, -this->y, -this->z, -this->w};
         }
         
@@ -104,7 +108,7 @@ namespace genesis::math {
          * @param other The vector to add.
          * @return A reference to this vector.
          */
-        Vector4& operator+=(const Vector4& other) {
+        constexpr Vector4& operator+=(const Vector4& other) noexcept {
             this->x += other.x;
             this->y += other.y;
             this->z += other.z;
@@ -118,7 +122,7 @@ namespace genesis::math {
          * @param other The vector to subtract.
          * @return A reference to this vector.
          */
-        Vector4& operator-=(const Vector4& other) {
+        constexpr Vector4& operator-=(const Vector4& other) noexcept {
             this->x -= other.x;
             this->y -= other.y;
             this->z -= other.z;
@@ -132,7 +136,7 @@ namespace genesis::math {
          * @param scalar The multiplication factor.
          * @return A reference to this vector.
          */
-        Vector4& operator*=(float scalar) {
+        constexpr Vector4& operator*=(float scalar) noexcept {
             this->x *= scalar;
             this->y *= scalar;
             this->z *= scalar;
@@ -148,7 +152,7 @@ namespace genesis::math {
          *
          * @note This operation is not a dot product.
          */
-        Vector4& operator*=(const Vector4& other) {
+        constexpr Vector4& operator*=(const Vector4& other) noexcept {
             this->x *= other.x;
             this->y *= other.y;
             this->z *= other.z;
@@ -165,7 +169,7 @@ namespace genesis::math {
          * @warning Division by zero follows IEEE 754 floating-point behavior
          *          under standard floating-point settings.
          */
-        Vector4& operator/=(float scalar) {
+        constexpr Vector4& operator/=(float scalar) noexcept {
             this->x /= scalar;
             this->y /= scalar;
             this->z /= scalar;
@@ -182,7 +186,7 @@ namespace genesis::math {
          * @warning Division by a zero component may produce infinity or NaN
          *          under standard IEEE 754 floating-point behavior.
          */
-        Vector4& operator/=(const Vector4& other) {
+        constexpr Vector4& operator/=(const Vector4& other) noexcept {
             this->x /= other.x;
             this->y /= other.y;
             this->z /= other.z;
@@ -197,7 +201,7 @@ namespace genesis::math {
          * @param b The second vector.
          * @return A new vector representing the sum.
          */
-        friend Vector4 operator+(Vector4 a, const Vector4& b) {
+        friend constexpr Vector4 operator+(Vector4 a, const Vector4& b) noexcept {
             a += b;
             return a;
         }
@@ -209,7 +213,7 @@ namespace genesis::math {
          * @param b The vector to subtract.
          * @return A new vector representing the difference.
          */  
-        friend Vector4 operator-(Vector4 a, const Vector4& b) {
+        friend constexpr Vector4 operator-(Vector4 a, const Vector4& b) noexcept {
             a -= b;
             return a;
         }
@@ -223,7 +227,7 @@ namespace genesis::math {
          *
          * @note This operation is also known as the Hadamard product.
          */
-        friend Vector4 operator*(Vector4 a, const Vector4& b) {
+        friend constexpr Vector4 operator*(Vector4 a, const Vector4& b) noexcept {
             a *= b;
             return a;
         }
@@ -235,7 +239,7 @@ namespace genesis::math {
          * @param scalar The multiplication factor.
          * @return A new scaled vector.
          */
-        friend Vector4 operator*(Vector4 a, float scalar) {
+        friend constexpr Vector4 operator*(Vector4 a, float scalar) noexcept {
             a *= scalar;
             return a;
         }
@@ -247,7 +251,7 @@ namespace genesis::math {
          * @param a The vector to scale.
          * @return A new scaled vector.
          */
-        friend Vector4 operator*(float scalar, Vector4 a) {
+        friend constexpr Vector4 operator*(float scalar, Vector4 a) noexcept {
             a *= scalar;
             return a;
         }
@@ -262,7 +266,7 @@ namespace genesis::math {
          * @warning Division by a zero component may produce infinity or NaN
          *          under standard IEEE 754 floating-point behavior.
          */  
-        friend Vector4 operator/(Vector4 a, const Vector4& b) {
+        friend constexpr Vector4 operator/(Vector4 a, const Vector4& b) noexcept {
             a /= b;
             return a;
         }
@@ -277,9 +281,55 @@ namespace genesis::math {
          * @warning Division by zero follows IEEE 754 floating-point behavior
          *          under standard floating-point settings.
          */ 
-        friend Vector4 operator/(Vector4 a, float scalar) {
+        friend constexpr Vector4 operator/(Vector4 a, float scalar) noexcept {
             a /= scalar;
             return a;
+        }
+
+        /**
+         * @brief Provides checked access to a vector component.
+         *
+         * @param index Zero-based component index.
+         * @return Mutable reference to the selected component.
+         *
+         * @throws std::out_of_range If the index is greater than
+         *         or equal to size().
+         *
+         * @note Components are indexed in coordinate order.
+         *
+         * @see operator[]
+         *
+         * @since 0.3.1
+         */
+        constexpr float& at(std::size_t index) {
+            if (index >= size()) {
+                throw std::out_of_range("Vector4 index out of range");
+            }
+
+            return (*this)[index];
+        }
+
+        /**
+         * @brief Provides checked read-only access to a vector component.
+         *
+         * @param index Zero-based component index.
+         * @return Constant reference to the selected component.
+         *
+         * @throws std::out_of_range If the index is greater than
+         *         or equal to size().
+         *
+         * @note Components are indexed in coordinate order.
+         *
+         * @see operator[]
+         *
+         * @since 0.3.1
+         */
+        constexpr const float& at(std::size_t index) const {
+            if (index >= size()) {
+                throw std::out_of_range("Vector4 index out of range");
+            }
+
+            return (*this)[index];
         }
 
         /**
@@ -291,6 +341,37 @@ namespace genesis::math {
          */
         static constexpr std::size_t size() noexcept {
             return 4;
+        }
+
+        /**
+         * @brief Checks whether this vector is approximately equal to another.
+         *
+         * Compares corresponding components using absolute and relative
+         * floating-point tolerances.
+         *
+         * @param other The vector to compare with.
+         * @param abs_tol Absolute tolerance.
+         * @param rel_tol Relative tolerance.
+         * @return True if all corresponding components are approximately equal.
+         *
+         * @see genesis::math::approx_equal
+         *
+         * @since 0.3.1
+         */
+        constexpr bool approx_equal(
+            const Vector4& other,
+            float abs_tol = 8.0f * std::numeric_limits<float>::epsilon(),
+            float rel_tol = 8.0f * std::numeric_limits<float>::epsilon()
+        ) const noexcept {
+            for (std::size_t i = 0; i < size(); i++) {
+                if (!genesis::math::approx_equal(
+                    (*this)[i], other[i], abs_tol, rel_tol
+                )) {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         /**
@@ -307,7 +388,7 @@ namespace genesis::math {
          *
          * @see magnitude()
          */
-        float magnitude_squared() const {
+        constexpr float magnitude_squared() const noexcept {
             return (x * x) + (y * y) + (z * z) + (w * w);
         }
 
@@ -322,7 +403,7 @@ namespace genesis::math {
          *
          * @see magnitude_squared()
          */
-        float magnitude() const {
+        float magnitude() const noexcept {
             return std::sqrt(magnitude_squared());
         }
 
@@ -342,7 +423,7 @@ namespace genesis::math {
          *
          * @see distance()
          */        
-        float distance_squared(const Vector4& other) const {
+        constexpr float distance_squared(const Vector4& other) const noexcept {
             Vector4 sub = other - *this;
             return sub.magnitude_squared();
         }
@@ -360,7 +441,7 @@ namespace genesis::math {
          *
          * @see distance_squared()
          */
-        float distance(const Vector4& other) const {
+        float distance(const Vector4& other) const noexcept {
             return std::sqrt(distance_squared(other));
         }
 
@@ -384,7 +465,7 @@ namespace genesis::math {
          *
          * @note The dot product is commutative.
          */
-        float dot(const Vector4& other) const {
+        constexpr float dot(const Vector4& other) const noexcept {
             return (this->x * other.x) + (this->y * other.y) + (this->z * other.z) + (this->w * other.w);
         }
   
@@ -402,7 +483,7 @@ namespace genesis::math {
          *
          * @see normalize()
          */
-        Vector4 normalized() const {
+        Vector4 normalized() const noexcept {
             float mag = magnitude();
             if (mag == 0) {
                 return *this;
@@ -425,7 +506,7 @@ namespace genesis::math {
          *
          * @see normalized()
          */
-        Vector4& normalize() {
+        Vector4& normalize() noexcept {
             *this = normalized();
             return *this;
         }
@@ -449,7 +530,7 @@ namespace genesis::math {
      * @warning Performs exact floating-point comparisons
      * without a tolerance.
      */
-    inline bool operator==(const Vector4& a, const Vector4& b) {
+    constexpr bool operator==(const Vector4& a, const Vector4& b) noexcept {
         return 
             (a.x == b.x) &&
             (a.y == b.y) &&

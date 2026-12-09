@@ -1,7 +1,13 @@
 include(GoogleTest)
 
 add_executable(GenesisMathTests
-    "src/vectors/vector_tests.cpp"
+    "src/vectors/vector_special_cases_tests.cpp"
+    "src/vectors/vector_normalization_tests.cpp"
+    "src/vectors/vector_arithmetic_tests.cpp"
+    "src/vectors/vector_constexpr_tests.cpp"
+    "src/vectors/vector_equality_tests.cpp"
+    "src/vectors/vector_geometry_tests.cpp"
+    "src/vectors/vector_access_tests.cpp"
     "src/vectors/vector3_tests.cpp"
 
     "src/matrices/matrix_vector_multiplication_tests.cpp"
@@ -23,6 +29,8 @@ add_executable(GenesisMathTests
     "src/matrices/matrix_trace_tests.cpp"
 
     "src/concepts/numeric_tests.cpp"
+
+    "src/utilities/approx_equal_tests.cpp"
 )
 
 target_link_libraries(GenesisMathTests
@@ -37,7 +45,13 @@ target_include_directories(GenesisMathTests
 )
 
 if(MSVC)
-    target_compile_options(GenesisMathTests PRIVATE /bigobj)
+    target_compile_options(GenesisMathTests PRIVATE
+        /W4 /permissive- /bigobj
+    )
+elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(GenesisMathTests PRIVATE
+        -Wall -Wextra
+    )
 endif()
 
 gtest_discover_tests(GenesisMathTests)

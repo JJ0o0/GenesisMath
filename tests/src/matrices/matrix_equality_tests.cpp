@@ -178,3 +178,26 @@ TYPED_TEST(MatrixFloatingPointTest, SignedZeroEquality) {
     EXPECT_FALSE(a != b);
     EXPECT_TRUE(a.strict_equal(b));
 }
+
+TEST(MatrixApproximateEqualityTest, CrossLayout) {
+    const Matrix<2, 3, float, MatrixLayout::ColumnMajor> a {
+        1, 2, 3,
+        4, 5, 6
+    };
+
+    Matrix<2, 3, float, MatrixLayout::RowMajor> b {
+        1.0625f, 2.0625f, 3.0625f,
+        4.0625f, 5.0625f, 6.0625f
+    };
+
+    EXPECT_TRUE(a.approx_equal(a));
+
+    EXPECT_TRUE(a.approx_equal(b, 0.125f, 0.0f));
+    EXPECT_TRUE(b.approx_equal(a, 0.125f, 0.0f));
+
+    EXPECT_FALSE(a.approx_equal(b, 0.03125f, 0.0f));
+
+    b(1, 2) = 100.0f;
+
+    EXPECT_FALSE(a.approx_equal(b, 0.125f, 0.0f));
+}

@@ -86,6 +86,11 @@ concept HasInverse = requires (const M& m) {
     { m.inverse() } noexcept -> std::same_as<std::optional<M>>;
 };
 
+template<typename A, typename B>
+concept HasApproxEqual = requires(const A& a, const B& b) {
+    { a.approx_equal(b) } noexcept -> std::same_as<bool>;
+};
+
 static_assert(
     ValidMatrix<1, 1>
     && ValidMatrix<2, 2>
@@ -407,4 +412,23 @@ static_assert(
     && !HasInverse<Matrix<2, 2, int>>
     && !HasInverse<Matrix<4, 4, unsigned int>>,
     "Matrix inversion must reject non-square matrices and integral component types"
+);
+
+static_assert(
+    HasApproxEqual<Matrix2x2, Matrix2x2>
+    && HasApproxEqual<Matrix3x3, Matrix3x3>
+    && HasApproxEqual<Matrix4x4, Matrix4x4>
+    && HasApproxEqual<Matrix<2, 3>, Matrix<2, 3>>
+    && HasApproxEqual<Matrix<2, 3, float, MatrixLayout::RowMajor>, Matrix<2, 3, float, MatrixLayout::ColumnMajor>>
+    && HasApproxEqual<Matrix<3, 3, double>, Matrix<3, 3, double>>
+    && HasApproxEqual<Matrix<3, 3, long double>, Matrix<3, 3, long double>>,
+    "Approximate matrix equality must support compatible floating-point matrices"
+);
+
+static_assert(
+    !HasApproxEqual<Matrix<2, 3>, Matrix<3, 2>>
+    && !HasApproxEqual<Matrix<2, 2, int>, Matrix<2, 2, int>>
+    && !HasApproxEqual<Matrix<2, 2, unsigned int>, Matrix<2, 2, unsigned int>>
+    && !HasApproxEqual<Matrix<2, 2, float>, Matrix<2, 2, double>>,
+    "Approximate matrix equality must reject incompatible matrices"
 );

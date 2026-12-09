@@ -1,6 +1,7 @@
 #pragma once
 
 #include <genesis/matrices/matrix_layout.hpp>
+#include <genesis/utilities/approx_equal.hpp>
 #include <genesis/vectors/vector_traits.hpp>
 #include <genesis/concepts/numeric.hpp>
 
@@ -10,6 +11,7 @@
 #include <concepts>
 #include <utility>
 #include <cstddef>
+#include <cstdlib>
 #include <cassert>
 #include <limits>
 #include <array>
@@ -153,6 +155,45 @@ namespace genesis::math {
             }
 
             /**
+             * @brief Checks whether this matrix is approximately equal to another.
+             *
+             * Compares corresponding elements using absolute and relative
+             * floating-point tolerances, independently of the storage layout.
+             *
+             * @tparam OtherLayout Storage layout of the other matrix.
+             * @param other The matrix to compare with.
+             * @param abs_tol Absolute tolerance.
+             * @param rel_tol Relative tolerance.
+             * @return True if all corresponding elements are approximately equal.
+             *
+             * @note Available only for floating-point component types.
+             * @note Time complexity is O(Rows * Cols).
+             *
+             * @see genesis::math::approx_equal
+             *
+             * @since 0.3.1
+             */
+            template<MatrixLayout OtherLayout>
+            constexpr bool approx_equal(
+                const Matrix<Rows, Cols, T, OtherLayout>& other,
+                T abs_tol = T{8} * std::numeric_limits<T>::epsilon(),
+                T rel_tol = T{8} * std::numeric_limits<T>::epsilon()
+            ) const noexcept requires(std::is_floating_point_v<T>) {
+                for (std::size_t row = 0; row < Rows; row++) {
+                    for (std::size_t col = 0; col < Cols; col++) {
+                        if (!genesis::math::approx_equal(
+                            (*this)(row, col), other(row, col),
+                            abs_tol, rel_tol
+                        )) {
+                            return false;
+                        }
+                    }
+                }
+            
+                return true;
+            }
+
+            /**
              * @brief Returns a mutable reference to the element at the specified position.
              *
              * @param row Zero-based row index.
@@ -160,11 +201,20 @@ namespace genesis::math {
              * @return Reference to the requested element.
              *
              * @pre row < Rows and col < Cols.
-             * @warning Bounds are checked only when assertions are enabled.
-             *          Accessing an invalid position violates the precondition.
+             * @warning Invalid indices terminate the program in both
+             *          Debug and Release configurations.
+             *
+             * @see at()
+             *
+             * @since 0.3.0
              */
             constexpr T& operator()(std::size_t row, std::size_t col) noexcept {
                 assert(row < Rows && col < Cols);
+
+                if (row >= Rows || col >= Cols) {
+                    std::abort();
+                }
+
                 return m_data[index(row, col)];
             }
 
@@ -176,11 +226,20 @@ namespace genesis::math {
              * @return Const reference to the requested element.
              *
              * @pre row < Rows and col < Cols.
-             * @warning Bounds are checked only when assertions are enabled.
-             *          Accessing an invalid position violates the precondition.
+             * @warning Invalid indices terminate the program in both
+             *          Debug and Release configurations.
+             *
+             * @see at()
+             *
+             * @since 0.3.0
              */
             constexpr const T& operator()(std::size_t row, std::size_t col) const noexcept {
                 assert(row < Rows && col < Cols);
+
+                if (row >= Rows || col >= Cols) {
+                    std::abort();
+                }
+
                 return m_data[index(row, col)];
             }
 

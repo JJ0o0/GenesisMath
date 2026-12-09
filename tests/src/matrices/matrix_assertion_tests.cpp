@@ -3,8 +3,6 @@
 #include <genesis/matrices/matrix_layout.hpp>
 #include <genesis/matrices/matrix.hpp>
 
-#ifndef NDEBUG
-
 using namespace genesis::math;
 using MatrixAssertionTypes = testing::Types<Matrix<1, 1>, Matrix4x4, Matrix<2, 3>, Matrix<2, 3, float, MatrixLayout::RowMajor>>;
 
@@ -26,6 +24,8 @@ TYPED_TEST(MatrixDeathTest, ConstOutOfRangeAccess) {
     EXPECT_DEATH(matrix(0, TypeParam::cols()), ".*");
     EXPECT_DEATH(matrix(TypeParam::rows(), TypeParam::cols()), ".*");
 }
+
+#ifndef NDEBUG
 
 TYPED_TEST(MatrixDeathTest, DivisionByZero) {
     TypeParam matrix;

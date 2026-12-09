@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 project(
     GenesisMath
-    VERSION 0.3.0
+    VERSION 0.3.1
     LANGUAGES CXX
 )
 
@@ -46,6 +46,7 @@ endif()
 
 add_library(genesismath INTERFACE)
 add_library(genesis::math ALIAS genesismath)
+target_compile_features(genesismath INTERFACE cxx_std_20)
 
 target_sources(genesismath PUBLIC
     FILE_SET HEADERS
@@ -62,19 +63,9 @@ target_sources(genesismath PUBLIC
             "src/genesis/matrices/matrix.hpp"
             
             "src/genesis/concepts/numeric.hpp"
-)
 
-if (MSVC)
-    target_compile_options(genesismath
-        INTERFACE
-            /W4 /permissive-
-    )
-else()
-    target_compile_options(genesismath
-        INTERFACE
-            -Wall -Wextra
-    )
-endif()
+            "src/genesis/utilities/approx_equal.hpp"
+)
 
 if(GENESIS_MATH_BUILD_TESTS)
     message(STATUS "Building Tests")
