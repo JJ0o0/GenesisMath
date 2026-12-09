@@ -33,7 +33,10 @@ All vector types use `float` components and support:
 - Normalization.
 - Exact component-wise equality.
 - Mutable and read-only indexed access.
+- Checked component access through `at()`
+- Approximate component-wise equality
 - Compile-time dimension and component type information.
+- Compile-time evaluation of arithmetic and supported geometric operations
 
 Vector3 also implements the cross product.
 
@@ -79,6 +82,7 @@ Matrices support:
 - Trace computation.
 - Determinant computation.
 - Matrix inversion.
+- Approximate equality across compatible storage layouts
 
 ### Storage layouts
 
@@ -143,6 +147,69 @@ Matrix operations support constant evaluation where applicable.
 
 C++20 concepts, constraints, and type traits are used to
 enforce compatibility without requiring runtime type checks.
+
+### Approximate equality
+
+GenesisMath provides the @ref genesis::math::approx_equal
+utility for comparing floating-point values.
+
+The comparison combines absolute and relative tolerances:
+
+\f[
+|a-b| \leq
+\max(\epsilon_{abs},
+\epsilon_{rel}\max(|a|, |b|))
+\f]
+
+The absolute tolerance is useful when comparing values
+close to zero, while the relative tolerance accounts for
+differences in magnitude.
+
+Both tolerances default to eight times the machine epsilon
+of the corresponding floating-point type.
+
+The comparison follows these rules:
+
+- Negative and non-finite tolerances are rejected.
+- Exactly equal values are considered approximately equal
+  when the tolerances are valid.
+- NaN values are never considered equal.
+- Infinities are equal only when they have the same sign.
+- Finite values are compared using absolute and relative
+  tolerances.
+- Intermediate arithmetic avoids overflow.
+
+Vector and matrix types provide an `approx_equal()` member
+function that compares corresponding components using
+the scalar comparison utility.
+
+Matrix approximate equality supports compatible matrices
+with different storage layouts and is available only for
+floating-point component types.
+
+The comparison supports constant evaluation in C++20.
+
+The existing equality operators remain unchanged.
+
+Results remain subject to floating-point rounding.
+Default tolerances may not be suitable for every application.
+
+### Bounds checking
+
+Vector and matrix access operators enforce their index
+preconditions in both Debug and Release configurations.
+
+| Operation | Invalid index behavior |
+| --------- | ---------------------- |
+| Vector `operator[]` | Program termination |
+| Matrix `operator()` | Program termination |
+| Vector `at()` | Throws `std::out_of_range` |
+| Matrix `at()` | Throws `std::out_of_range` |
+
+The `at()` methods allow callers to handle invalid indices
+through exception handling.
+
+Valid indexed access supports constant evaluation.
 
 ## Supported platforms
 
@@ -346,6 +413,78 @@ AA^{-1} = A^{-1}A = I
 
 Due to floating-point rounding errors, the computed
 product may only approximate the identity matrix.
+
+### Approximate scalar comparison
+
+\code{.cpp}
+#include <genesis/utilities/approx_equal.hpp>
+
+using namespace genesis::math;
+
+constexpr bool equal = approx_equal(
+    1.0f, 1.0000001f
+);
+
+static_assert(equal);
+\endcode
+
+### Approximate vector equality
+
+\code{.cpp}
+constexpr Vector3 a{1.0f, 2.0f, 3.0f};
+constexpr Vector3 b{1.0f, 2.0f, 3.0000001f};
+
+static_assert(a.approx_equal(b));
+\endcode
+
+### Approximate matrix equality
+
+\code{.cpp}
+const Matrix2x2 matrix{
+    4, 7,
+    2, 6
+};
+
+const auto inverse = matrix.inverse();
+
+if (inverse.has_value()) {
+    const auto product = matrix * inverse.value();
+
+    bool valid = product.approx_equal(
+        Matrix2x2::identity()
+    );
+}
+\endcode
+
+### Checked vector access
+
+\code{.cpp}
+Vector3 vector{1, 2, 3};
+
+vector.at(0) = 5.0f;
+
+try {
+    vector.at(3);
+} catch (const std::out_of_range& error) {
+    // Handle the invalid index.
+}
+\endcode
+
+### Compile-time vector operations
+
+\code{.cpp}
+constexpr Vector3 a{1, 2, 3};
+constexpr Vector3 b{2, 4, 6};
+
+static_assert(a + b == Vector3{3, 6, 9});
+static_assert(a.dot(b) == 28.0f);
+static_assert(a.magnitude_squared() == 14.0f);
+static_assert(a.distance_squared(b) == 14.0f);
+\endcode
+
+Operations that depend on the standard square root function,
+such as magnitude, distance, and normalization, do not
+support portable constant evaluation in C++20.
 
 ## Tests
 

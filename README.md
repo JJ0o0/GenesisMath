@@ -59,7 +59,10 @@ Supported operations include:
 - Normalization
 - Exact component-wise equality
 - Mutable and read-only indexed access
+- Checked component access through `at()`
+- Approximate component-wise equality
 - Compile-time dimension and component type information
+- Compile-time evaluation of arithmetic and supported geometric operations
 
 ### Matrices
 
@@ -95,6 +98,7 @@ Supported operations include:
 - Trace computation
 - Determinant computation
 - Matrix inversion
+- Approximate equality across compatible storage layouts
 
 Matrix operations support compile-time evaluation where
 applicable. C++20 concepts and constraints enforce type
@@ -122,6 +126,47 @@ failure to be handled explicitly.
 
 Matrix-vector multiplication currently supports the
 floating-point vector types `Vector2`, `Vector3`, and `Vector4`.
+
+### Approximate equality
+
+GenesisMath provides approximate floating-point comparison
+using combined absolute and relative tolerances.
+
+Approximate equality is available for scalars, vectors,
+and floating-point matrices.
+
+```cpp
+approx_equal(1.0f, 1.0000001f);
+
+Vector3 a{1.0f, 2.0f, 3.0f};
+Vector3 b{1.0f, 2.0f, 3.0000001f};
+
+bool equal = a.approx_equal(b);
+```
+
+Custom absolute and relative tolerances can also be supplied:
+
+```cpp
+bool equal = a.approx_equal(b, 1e-5f, 1e-4f);
+```
+
+Both tolerances default to eight times the machine epsilon
+of the corresponding floating-point type.
+
+Approximate comparison does not change the behavior of
+the existing equality operators.
+
+### Bounds checking
+
+Vector and matrix access follows a consistent policy
+in both Debug and Release configurations.
+
+| Access | Invalid index behavior |
+| ------ | ---------------------- |
+| Vector `operator[]` | Program termination |
+| Matrix `operator()` | Program termination |
+| Vector `at()` | Throws `std::out_of_range` |
+| Matrix `at()` | Throws `std::out_of_range` |
 
 ## Requirements
 
