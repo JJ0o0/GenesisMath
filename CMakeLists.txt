@@ -38,6 +38,11 @@ if(GENESIS_MATH_BUILD_DOCS)
 
     add_custom_target(docs
         COMMAND Doxygen::doxygen Doxyfile
+        
+        COMMAND ${CMAKE_COMMAND}
+            "-DNAVTREE_FILE=${CMAKE_CURRENT_BINARY_DIR}/docs/html/navtree.js"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/docs/scripts/fix_navtree.cmake"
+
         WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
         COMMENT "Building Doxygen Documentation..."
         VERBATIM
