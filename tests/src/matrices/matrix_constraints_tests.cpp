@@ -348,8 +348,11 @@ static_assert(
     && MatrixVectorMultiplicativeCompatible<Matrix4x4, Vector4>
     && MatrixVectorMultiplicativeCompatible<Matrix<2, 3>, Vector3>
     && MatrixVectorMultiplicativeCompatible<Matrix<3, 4>, Vector4>
-    && MatrixVectorMultiplicativeCompatible<Matrix<3, 2, float, MatrixLayout::RowMajor>, Vector2>,
-    "Matrix-vector multiplication must support compatible dimensions"
+    && MatrixVectorMultiplicativeCompatible<Matrix<3, 2, float, MatrixLayout::RowMajor>, Vector2>
+    && MatrixVectorMultiplicativeCompatible<Matrix<3, 2, int>, Vector2i>
+    && MatrixVectorMultiplicativeCompatible<Matrix<2, 3, double>, Vector3d>
+    && MatrixVectorMultiplicativeCompatible<Matrix<4, 3, unsigned int>, Vector<3, unsigned int>>,
+    "Matrix-vector multiplication must support compatible dimensions and component types"
 );
 
 static_assert(
@@ -358,7 +361,9 @@ static_assert(
     && !MatrixVectorMultiplicativeCompatible<Matrix<1, 3>, Vector3>
     && !MatrixVectorMultiplicativeCompatible<Matrix<5, 3>, Vector3>
     && !MatrixVectorMultiplicativeCompatible<Matrix<3, 3, double>, Vector3>
-    && !MatrixVectorMultiplicativeCompatible<Matrix<3, 3, int>, Vector3>,
+    && !MatrixVectorMultiplicativeCompatible<Matrix<3, 3, int>, Vector3>
+    && !MatrixVectorMultiplicativeCompatible<Matrix<2, 3, double>, Vector3i>
+    && !MatrixVectorMultiplicativeCompatible<Matrix<5, 3, int>, Vector3i>,
     "Matrix-vector multiplication must reject incompatible dimensions and component types"
 );
 

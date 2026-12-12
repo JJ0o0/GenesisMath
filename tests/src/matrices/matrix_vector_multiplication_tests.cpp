@@ -64,3 +64,26 @@ TEST(MatrixVectorMultiplicationTest, Translation) {
     EXPECT_EQ(result.z, 18.0f);
     EXPECT_EQ(result.w, 1.0f);
 }
+
+TEST(MatrixVectorMultiplicationTest, IntegralComponents) {
+    const Matrix<3, 2, int> matrix {
+        1, 2,
+        3, 4,
+        5, 6
+    };
+
+    const Vector2i vector {2, 3};
+
+    EXPECT_EQ(matrix * vector, (Vector3i{8, 18, 28}));
+}
+
+TEST(MatrixVectorMultiplicationTest, DoubleComponents) {
+    const Matrix<2, 3, double> matrix {
+        1.5, 2.0, 0.5,
+        0.5, 1.0, 2.0
+    };
+
+    const Vector3d vector {2.0, 3.0, 4.0};
+
+    EXPECT_EQ(matrix * vector, (Vector2d{11.0, 12.0}));
+}

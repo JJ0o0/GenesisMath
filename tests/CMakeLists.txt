@@ -6,6 +6,7 @@ add_executable(GenesisMathTests
     "src/vectors/vector_constraints_tests.cpp"
     "src/vectors/vector_arithmetic_tests.cpp"
     "src/vectors/vector_constexpr_tests.cpp"
+    "src/vectors/vector_integral_tests.cpp"
     "src/vectors/vector_equality_tests.cpp"
     "src/vectors/vector_geometry_tests.cpp"
     "src/vectors/vector_access_tests.cpp"
