@@ -12,16 +12,81 @@
 #include <limits>
 #include <cmath>
 
+/**
+ * @file vector.hpp
+ * @brief Defines generic fixed-size vectors and their mathematical operations.
+ */
+
 namespace genesis::math {
+    /**
+     * @brief Represents a fixed-size vector with numeric components.
+     *
+     * Provides arithmetic, geometric operations, component access,
+     * and comparison for two-, three-, and four-dimensional vectors.
+     *
+     * Named components are provided through dimension-specific storage:
+     *
+     * - Two dimensions: x, y.
+     * - Three dimensions: x, y, z.
+     * - Four dimensions: x, y, z, w.
+     *
+     * @tparam N Number of vector components.
+     * @tparam T Numeric component type. Defaults to float.
+     *
+     * @note Only dimensions 2, 3, and 4 are supported.
+     * @note Components are initialized to zero by default.
+     * @note Binary vector arithmetic is performed component-wise.
+     * @note Integral geometry operations promote components to double.
+     * @note Floating-point geometry operations preserve the component type.
+     * @note Most arithmetic operations support constant evaluation in C++20.
+     *
+     * @warning Integral arithmetic is not generally checked for overflow.
+     * @warning Numeric conversions may lose precision or exceed the
+     *          representable range of the destination type.
+     * @warning Floating-point operations are subject to rounding,
+     *          overflow, and underflow.
+     *
+     * @since 0.4.0
+     */
     template<std::size_t N, Numeric T = float>
     requires (N >= 2 && N <= 4)
     struct Vector : public detail::VectorStorage<N, T> {
         public:
+            /**
+             * @brief Numeric type used to store vector components.
+             */
             using value_type = T;
+
+            /**
+             * @brief Floating-point type used by geometric operations.
+             *
+             * Preserves the component type for floating-point vectors
+             * and promotes integral component types to double.
+             *
+             * @note Conversion of large integral values may lose precision.
+             */
             using real_type = std::conditional_t<std::is_floating_point_v<T>, T, double>;
 
+            /**
+             * @brief Constructs a vector with all components initialized to zero.
+             */
             constexpr Vector() noexcept = default;
 
+            /**
+             * @brief Constructs a vector from individual component values.
+             *
+             * Initializes components in coordinate order.
+             *
+             * @tparam Args Numeric argument types.
+             * @param args Values used to initialize the vector components.
+             *
+             * @note The number of arguments must match the vector dimension.
+             * @note Each argument is explicitly converted to value_type.
+             *
+             * @warning Numeric conversions may lose precision.
+             * @warning Floating-point arguments converted to integral components
+             *          must have truncated values representable by the destination type.
+             */
             template<typename... Args>
             requires (
                 sizeof...(Args) == N
@@ -29,6 +94,19 @@ namespace genesis::math {
             )
             constexpr Vector(Args... args) noexcept : detail::VectorStorage<N, T>{static_cast<T>(args)...} {}
 
+            /**
+             * @brief Provides indexed access to a vector component.
+             *
+             * @param index Zero-based component index.
+             * @return Mutable reference to the selected component.
+             *
+             * @pre index must be less than N.
+             *
+             * @warning Invalid indices terminate the program in both
+             *          Debug and Release configurations.
+             *
+             * @see at()
+             */
             constexpr T& operator[](std::size_t index) noexcept {
                 assert(index < N);
 
@@ -52,6 +130,19 @@ namespace genesis::math {
                 std::abort();
             }
 
+            /**
+             * @brief Provides read-only indexed access to a vector component.
+             *
+             * @param index Zero-based component index.
+             * @return Constant reference to the selected component.
+             *
+             * @pre index must be less than N.
+             *
+             * @warning Invalid indices terminate the program in both
+             *          Debug and Release configurations.
+             *
+             * @see at()
+             */
             constexpr const T& operator[](std::size_t index) const noexcept {
                 assert(index < N);
 
@@ -75,6 +166,12 @@ namespace genesis::math {
                 std::abort();
             }
 
+            /**
+             * @brief Adds another vector component-wise to this vector.
+             *
+             * @param other Vector to add.
+             * @return Reference to this vector after addition.
+             */            
             constexpr Vector& operator+=(const Vector& other) noexcept {
                 for (std::size_t i = 0; i < N; i++) {
                     (*this)[i] += other[i];
@@ -83,6 +180,12 @@ namespace genesis::math {
                 return *this;
             }
 
+            /**
+             * @brief Subtracts another vector component-wise from this vector.
+             *
+             * @param other Vector to subtract.
+             * @return Reference to this vector after subtraction.
+             */            
             constexpr Vector& operator-=(const Vector& other) noexcept {
                 for (std::size_t i = 0; i < N; i++) {
                     (*this)[i] -= other[i];
@@ -91,6 +194,14 @@ namespace genesis::math {
                 return *this;
             }
 
+            /**
+             * @brief Multiplies this vector component-wise by another vector.
+             *
+             * @param other Vector to multiply by.
+             * @return Reference to this vector after multiplication.
+             *
+             * @note This operation is not a dot or cross product.
+             */
             constexpr Vector& operator*=(const Vector& other) noexcept {
                 for (std::size_t i = 0; i < N; i++) {
                     (*this)[i] *= other[i];
@@ -99,6 +210,12 @@ namespace genesis::math {
                 return *this;
             }
 
+            /**
+             * @brief Multiplies every component of this vector by a scalar.
+             *
+             * @param scalar Scalar multiplier.
+             * @return Reference to this vector after multiplication.
+             */
             constexpr Vector& operator*=(const T scalar) noexcept {
                 for (std::size_t i = 0; i < N; i++) {
                     (*this)[i] *= scalar;
@@ -107,6 +224,20 @@ namespace genesis::math {
                 return *this;
             }
 
+            /**
+             * @brief Divides this vector component-wise by another vector.
+             *
+             * @param other Vector containing the divisors.
+             * @return Reference to this vector after division.
+             *
+             * @note Integral division truncates toward zero.
+             * @note Floating-point division follows the underlying arithmetic
+             *       behavior of the component type.
+             *
+             * @warning Integral division by zero terminates the program.
+             * @warning Dividing the minimum signed integral value by -1
+             *          terminates the program.
+             */
             constexpr Vector& operator/=(const Vector& other) noexcept {
                 for (std::size_t i = 0; i < N; i++) {
                     validate_division((*this)[i], other[i]);
@@ -117,6 +248,20 @@ namespace genesis::math {
                 return *this;
             }
 
+            /**
+             * @brief Divides every component of this vector by a scalar.
+             *
+             * @param scalar Scalar divisor.
+             * @return Reference to this vector after division.
+             *
+             * @note Integral division truncates toward zero.
+             * @note Floating-point division follows the underlying arithmetic
+             *       behavior of the component type.
+             *
+             * @warning Integral division by zero terminates the program.
+             * @warning Dividing the minimum signed integral value by -1
+             *          terminates the program.
+             */
             constexpr Vector& operator/=(const T scalar) noexcept {
                 for (std::size_t i = 0; i < N; i++) {
                     validate_division((*this)[i], scalar);
@@ -127,42 +272,121 @@ namespace genesis::math {
                 return *this;
             }
 
+            /**
+             * @brief Returns the component-wise sum of two vectors.
+             *
+             * @param other Vector to add.
+             * @return A new vector containing the sum.
+             *
+             * @note Neither operand is modified.
+             */
             constexpr Vector operator+(const Vector& other) const noexcept {
                 Vector result = *this;
                 result += other;
                 return result;
             }
 
+            /**
+             * @brief Returns the component-wise difference of two vectors.
+             *
+             * @param other Vector to subtract.
+             * @return A new vector containing the difference.
+             *
+             * @note Neither operand is modified.
+             */
             constexpr Vector operator-(const Vector& other) const noexcept {
                 Vector result = *this;
                 result -= other;
                 return result;
             }
 
+            /**
+             * @brief Returns the component-wise product of two vectors.
+             *
+             * @param other Vector to multiply by.
+             * @return A new vector containing the component-wise product.
+             *
+             * @note Neither operand is modified.
+             * @note This operation is not a dot or cross product.
+             *
+             * @see dot()
+             * @see cross()
+             */
             constexpr Vector operator*(const Vector& other) const noexcept {
                 Vector result = *this;
                 result *= other;
                 return result;
             }
 
+            /**
+             * @brief Returns this vector multiplied by a scalar.
+             *
+             * @param scalar Scalar multiplier.
+             * @return A new vector containing the scaled components.
+             *
+             * @note This vector is not modified.
+             */
             constexpr Vector operator*(const T scalar) const noexcept {
                 Vector result = *this;
                 result *= scalar;
                 return result;
             }
 
+            /**
+             * @brief Returns the component-wise quotient of two vectors.
+             *
+             * @param other Vector containing the divisors.
+             * @return A new vector containing the component-wise quotient.
+             *
+             * @note Neither operand is modified.
+             * @note Integral division truncates toward zero.
+             *
+             * @warning Invalid integral division terminates the program.
+             *
+             * @see operator/=
+             */
             constexpr Vector operator/(const Vector& other) const noexcept {
                 Vector result = *this;
                 result /= other;
                 return result;
             }
 
+            /**
+             * @brief Returns this vector divided by a scalar.
+             *
+             * @param scalar Scalar divisor.
+             * @return A new vector containing the divided components.
+             *
+             * @note This vector is not modified.
+             * @note Integral division truncates toward zero.
+             *
+             * @warning Invalid integral division terminates the program.
+             *
+             * @see operator/=
+             */
             constexpr Vector operator/(const T scalar) const noexcept {
                 Vector result = *this;
                 result /= scalar;
                 return result;
             }
 
+            /**
+             * @brief Returns the additive inverse of this vector.
+             *
+             * The resulting components are computed as:
+             *
+             * \f[
+             * r_i = -v_i
+             * \f]
+             *
+             * @return A new vector with all components negated.
+             *
+             * @note Available only for signed component types.
+             * @note This vector is not modified.
+             *
+             * @warning Negating the minimum signed integral value
+             *          may produce an unrepresentable result.
+             */
             constexpr Vector operator-() const noexcept requires (std::is_signed_v<T>) {
                 Vector result = (*this);
                 for (std::size_t i = 0; i < N; i++) {
@@ -172,6 +396,19 @@ namespace genesis::math {
                 return result;
             }
 
+            /**
+             * @brief Checks whether two vectors are exactly equal.
+             *
+             * @param other Vector to compare with.
+             * @return True if all corresponding components are equal,
+             *         false otherwise.
+             *
+             * @note Floating-point components are compared exactly.
+             * @note The inequality operator is provided through
+             *       C++20 comparison rewriting.
+             *
+             * @see approx_equal()
+             */
             constexpr bool operator==(const Vector& other) const noexcept {
                 for (std::size_t i = 0; i < N; i++) {
                     if ((*this)[i] != other[i]) {
@@ -182,6 +419,29 @@ namespace genesis::math {
                 return true;
             }
 
+            /**
+             * @brief Checks whether two vectors are approximately equal.
+             *
+             * Compares corresponding components using combined absolute
+             * and relative floating-point tolerances.
+             *
+             * @param other Vector to compare with.
+             * @param abs_tol Absolute tolerance.
+             * @param rel_tol Relative tolerance.
+             * @return True if all corresponding components are approximately
+             *         equal, false otherwise.
+             *
+             * @note Available only for floating-point component types.
+             * @note Both tolerances default to eight times the machine epsilon.
+             * @note Negative and non-finite tolerances are rejected.
+             * @note NaN components are never considered equal.
+             * @note Infinite components are equal only when their signs match.
+             *
+             * @warning Default tolerances may not be suitable for every application.
+             *
+             * @see genesis::math::approx_equal
+             * @see operator==
+             */
             constexpr bool approx_equal(
                 const Vector& other, 
                 T abs_tol = T{8} * std::numeric_limits<T>::epsilon(), 
@@ -196,6 +456,16 @@ namespace genesis::math {
                 return true;
             }
 
+            /**
+             * @brief Provides checked access to a vector component.
+             *
+             * @param index Zero-based component index.
+             * @return Mutable reference to the selected component.
+             *
+             * @throws std::out_of_range If index is greater than or equal to N.
+             *
+             * @see operator[]
+             */
             constexpr T& at(std::size_t index) {
                 if (index >= N) {
                     throw std::out_of_range("Vector index out of range");
@@ -204,6 +474,16 @@ namespace genesis::math {
                 return (*this)[index];
             }
 
+            /**
+             * @brief Provides checked read-only access to a vector component.
+             *
+             * @param index Zero-based component index.
+             * @return Constant reference to the selected component.
+             *
+             * @throws std::out_of_range If index is greater than or equal to N.
+             *
+             * @see operator[]
+             */
             constexpr const T& at(std::size_t index) const {
                 if (index >= N) {
                     throw std::out_of_range("Vector index out of range");
@@ -212,14 +492,71 @@ namespace genesis::math {
                 return (*this)[index];
             }
 
+            /**
+             * @brief Returns the squared Euclidean magnitude of this vector.
+             *
+             * The squared magnitude is computed as:
+             *
+             * \f[
+             * \|\mathbf{v}\|^2 = \sum_{i=0}^{N-1} v_i^2
+             * \f]
+             *
+             * @return The squared magnitude as real_type.
+             *
+             * @note Integral components are converted to double before arithmetic.
+             * @note Does not require a square root operation.
+             *
+             * @see magnitude()
+             * @see dot()
+             */
             constexpr real_type magnitude_squared() const noexcept {
                 return dot(*this);
             }
 
+            /**
+             * @brief Returns the Euclidean magnitude of this vector.
+             *
+             * The magnitude is computed as:
+             *
+             * \f[
+             * \|\mathbf{v}\| = \sqrt{\sum_{i=0}^{N-1} v_i^2}
+             * \f]
+             *
+             * @return The magnitude as real_type.
+             *
+             * @note Does not support portable constant evaluation in C++20.
+             *
+             * @warning Extreme component values may cause overflow or underflow
+             *          during the squared magnitude calculation.
+             *
+             * @see magnitude_squared()
+             */
             real_type magnitude() const noexcept {
                 return std::sqrt(magnitude_squared());
             }
 
+            /**
+             * @brief Returns the squared Euclidean distance between two vectors.
+             *
+             * The squared distance is computed as:
+             *
+             * \f[
+             * d^2(\mathbf{a}, \mathbf{b}) =
+             * \sum_{i=0}^{N-1}(a_i-b_i)^2
+             * \f]
+             *
+             * @param other Vector representing the second point.
+             * @return The squared distance as real_type.
+             *
+             * @note Components are converted to real_type before subtraction.
+             * @note This avoids integral overflow and unsigned wraparound
+             *       during component subtraction.
+             * @note Does not require a square root operation.
+             *
+             * @warning Conversion of large integral components may lose precision.
+             *
+             * @see distance()
+             */
             constexpr real_type distance_squared(const Vector& other) const noexcept {
                 real_type acc{};
                 for (std::size_t i = 0; i < N; i++) {
@@ -232,10 +569,49 @@ namespace genesis::math {
                 return acc;
             }
 
+            /**
+             * @brief Returns the Euclidean distance between two vectors.
+             *
+             * The distance is computed as:
+             *
+             * \f[
+             * d(\mathbf{a}, \mathbf{b}) =
+             * \sqrt{\sum_{i=0}^{N-1}(a_i-b_i)^2}
+             * \f]
+             *
+             * @param other Vector representing the second point.
+             * @return The distance as real_type.
+             *
+             * @note Does not support portable constant evaluation in C++20.
+             *
+             * @warning Extreme component values may cause overflow or underflow
+             *          during the squared distance calculation.
+             *
+             * @see distance_squared()
+             */
             real_type distance(const Vector& other) const noexcept {
                 return std::sqrt(distance_squared(other));
             }
 
+            /**
+             * @brief Returns the dot product of two vectors.
+             *
+             * The dot product is computed as:
+             *
+             * \f[
+             * \mathbf{a}\cdot\mathbf{b} =
+             * \sum_{i=0}^{N-1} a_i b_i
+             * \f]
+             *
+             * @param other Vector to calculate the dot product with.
+             * @return The dot product as real_type.
+             *
+             * @note Integral components are converted to double before arithmetic.
+             * @note The result is a scalar rather than a vector.
+             *
+             * @see magnitude_squared()
+             * @see cross()
+             */
             constexpr real_type dot(const Vector& other) const noexcept {
                 real_type acc{};
                 for (std::size_t i = 0; i < N; i++) {
@@ -247,6 +623,32 @@ namespace genesis::math {
                 return acc;
             }
 
+            /**
+             * @brief Returns the cross product of two three-dimensional vectors.
+             *
+             * The cross product is computed as:
+             *
+             * \f[
+             * \mathbf{a}\times\mathbf{b} =
+             * \begin{pmatrix}
+             * a_y b_z - a_z b_y \\
+             * a_z b_x - a_x b_z \\
+             * a_x b_y - a_y b_x
+             * \end{pmatrix}
+             * \f]
+             *
+             * @param other Vector to calculate the cross product with.
+             * @return A three-dimensional vector with real_type components.
+             *
+             * @note Available only for three-dimensional vectors.
+             * @note The resulting vector is mathematically perpendicular
+             *       to both input vectors.
+             * @note Integral components are converted to double before arithmetic.
+             * @note Unsigned input vectors may produce negative result components.
+             * @note The cross product is not commutative.
+             *
+             * @see dot()
+             */
             constexpr Vector<3, real_type> cross(const Vector& other) const noexcept requires (N == 3) {
                 const real_type ax = static_cast<real_type>(this->x);
                 const real_type bx = static_cast<real_type>(other.x);
@@ -264,6 +666,30 @@ namespace genesis::math {
                 };
             }
 
+            /**
+             * @brief Returns a normalized copy of this vector.
+             *
+             * The normalized vector is computed as:
+             *
+             * \f[
+             * \hat{\mathbf{v}} =
+             * \frac{\mathbf{v}}{\|\mathbf{v}\|}
+             * \f]
+             *
+             * @return A vector with real_type components.
+             *
+             * @note If the computed magnitude is zero, the original
+             *       components are returned after conversion to real_type.
+             * @note Integral vectors produce a vector with double components.
+             * @note This vector is not modified.
+             * @note Does not support portable constant evaluation in C++20.
+             *
+             * @warning Overflow or underflow during magnitude calculation
+             *          may affect the normalization result.
+             *
+             * @see normalize()
+             * @see magnitude()
+             */
             Vector<N, real_type> normalized() const noexcept {
                 const real_type mag = magnitude();
 
@@ -277,15 +703,50 @@ namespace genesis::math {
                 return result;
             }
 
+            /**
+             * @brief Normalizes this vector in place.
+             *
+             * Replaces the current components with their normalized values.
+             *
+             * @return Reference to this vector after normalization.
+             *
+             * @note Available only for floating-point component types.
+             * @note If the computed magnitude is zero, the vector remains unchanged.
+             * @note Does not support portable constant evaluation in C++20.
+             *
+             * @warning Overflow or underflow during magnitude calculation
+             *          may affect the normalization result.
+             *
+             * @see normalized()
+             */
             Vector& normalize() noexcept requires(std::is_floating_point_v<T>) {
                 *this = normalized();
                 return *this;
             }
 
+            /**
+             * @brief Returns the number of vector components.
+             *
+             * @return The compile-time vector dimension N.
+             */
             static constexpr std::size_t size() noexcept {
                 return N;
             }
         private:
+            /**
+             * @brief Validates operands before integral division.
+             *
+             * @param dividend Value to be divided.
+             * @param divisor Value by which to divide.
+             *
+             * @note Floating-point operands are not checked.
+             *
+             * @warning Terminates the program if an integral divisor is zero.
+             * @warning Terminates the program if the minimum signed integral
+             *          value is divided by -1.
+             *
+             * @internal
+             */        
             static constexpr void validate_division(T dividend, T divisor) noexcept {
                 if constexpr (std::is_integral_v<T>) {
                     if (divisor == T{}) {
@@ -301,6 +762,25 @@ namespace genesis::math {
             }
     };
 
+    /**
+     * @brief Returns the product of a scalar and a vector.
+     *
+     * @tparam N Number of vector components.
+     * @tparam T Numeric component type.
+     *
+     * @param scalar Scalar multiplier.
+     * @param other Vector to multiply.
+     * @return A new vector containing the scaled components.
+     *
+     * @note The component type is deduced from the vector operand.
+     * @note The scalar is implicitly converted to the component type.
+     * @note Neither operand is modified.
+     *
+     * @warning Numeric conversions may lose precision or exceed
+     *          the representable range of the destination type.
+     *
+     * @since 0.4.0
+     */
     template<std::size_t N, Numeric T>
     requires (N >= 2 && N <= 4)
     constexpr Vector<N, T> operator*(const std::type_identity_t<T> scalar, const Vector<N, T>& other) noexcept {

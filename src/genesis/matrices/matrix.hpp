@@ -461,6 +461,9 @@ namespace genesis::math {
              * @note Only result dimensions 2, 3, and 4 are supported.
              * @note The operation is independent of the matrix storage layout.
              * @note Neither operand is modified.
+             * @note Supports both integral and floating-point component types.
+             *
+             * @warning Integral arithmetic is not checked for overflow.
              *
              * @see VectorLike
              * @see VectorType_t
