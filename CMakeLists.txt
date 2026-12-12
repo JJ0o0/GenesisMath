@@ -54,10 +54,12 @@ target_sources(genesismath PUBLIC
         FILES 
             "src/genesis/math.hpp"
 
+            "src/genesis/vectors/detail/vector_storage.hpp"
+            "src/genesis/vectors/vector_traits.hpp"
+            "src/genesis/vectors/vector.hpp"
             "src/genesis/vectors/vector2.hpp"
             "src/genesis/vectors/vector3.hpp"
             "src/genesis/vectors/vector4.hpp"
-            "src/genesis/vectors/vector_traits.hpp"
 
             "src/genesis/matrices/matrix_layout.hpp"
             "src/genesis/matrices/matrix.hpp"

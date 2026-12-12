@@ -1,6 +1,11 @@
 #include <genesis/matrices/matrix_layout.hpp>
-#include <genesis/vectors/vector_traits.hpp>
 #include <genesis/matrices/matrix.hpp>
+
+#include <genesis/vectors/vector_traits.hpp>
+#include <genesis/vectors/vector2.hpp>
+#include <genesis/vectors/vector3.hpp>
+#include <genesis/vectors/vector4.hpp>
+#include <genesis/vectors/vector.hpp>
 
 #include <type_traits>
 #include <concepts>
@@ -59,7 +64,7 @@ concept MatrixCompoundMultiplicativeCompatible = requires(A& a, const B& b) {
 
 template<typename M, typename V>
 concept MatrixVectorMultiplicativeCompatible = requires(const M& m, const V& v) {
-    { m * v } noexcept -> std::same_as<VectorType_t<M::rows()>>;
+    { m * v } noexcept -> std::same_as<VectorType_t<M::rows(), typename M::value_type>>;
 };
 
 template<typename M, typename S>

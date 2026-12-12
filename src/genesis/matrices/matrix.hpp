@@ -462,19 +462,19 @@ namespace genesis::math {
              * @note The operation is independent of the matrix storage layout.
              * @note Neither operand is modified.
              *
-             * @see VectorType
+             * @see VectorLike
              * @see VectorType_t
              *
              * @since 0.3.0
              */
-            template<Vector V>
+            template<VectorLike V>
             requires (
                 Cols == V::size()
                 && std::same_as<T, typename V::value_type>
                 && (Rows >= 2 && Rows <= 4)
             )
             constexpr auto operator*(const V& other) const noexcept {
-                VectorType_t<Rows> result;
+                VectorType_t<Rows, T> result{};
                 for (std::size_t row = 0; row < Rows; row++) {
                     for (std::size_t k = 0; k < Cols; k++) {
                         result[row] += (*this)(row, k) * other[k];
