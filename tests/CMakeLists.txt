@@ -30,6 +30,8 @@ add_executable(GenesisMathTests
     "src/matrices/matrix_scalar_tests.cpp"
     "src/matrices/matrix_trace_tests.cpp"
 
+    "src/quaternions/quaternion_constraints_tests.cpp"
+
     "src/concepts/numeric_tests.cpp"
 
     "src/utilities/approx_equal_tests.cpp"
