@@ -36,6 +36,8 @@
 #include <genesis/matrices/matrix_layout.hpp>
 #include <genesis/matrices/matrix.hpp>
 
+#include <genesis/quaternions/quaternion.hpp>
+
 #include <genesis/concepts/numeric.hpp>
 
 #include <genesis/utilities/approx_equal.hpp>

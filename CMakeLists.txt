@@ -68,6 +68,8 @@ target_sources(genesismath PUBLIC
 
             "src/genesis/matrices/matrix_layout.hpp"
             "src/genesis/matrices/matrix.hpp"
+
+            "src/genesis/quaternions/quaternion.hpp"
             
             "src/genesis/concepts/numeric.hpp"
 
