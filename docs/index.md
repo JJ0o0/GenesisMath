@@ -11,8 +11,9 @@ GenesisMath is a header-only C++20 mathematics library developed
 for the Genesis Engine. It can be used independently of
 the engine and has no external runtime dependencies.
 
-The library provides vector and matrix types designed for
-computer graphics, game development, and general linear algebra.
+The library provides generic vectors, matrices, quaternions,
+and mathematical utilities for computer graphics, game development,
+and general linear algebra.
 
 ## Features
 
@@ -20,29 +21,66 @@ computer graphics, game development, and general linear algebra.
 
 | Type | Header |
 | ---- | ------ |
+| @ref genesis::math::Vector | `genesis/vectors/vector.hpp` |
 | @ref genesis::math::Vector2 | `genesis/vectors/vector2.hpp` |
 | @ref genesis::math::Vector3 | `genesis/vectors/vector3.hpp` |
 | @ref genesis::math::Vector4 | `genesis/vectors/vector4.hpp` |
+| @ref genesis::math::VectorLike | `genesis/vectors/vector_traits.hpp` |
 
-All vector types use `float` components and support:
+The generic vector type is defined as:
 
-- Arithmetic operators with vectors and scalars.
-- Magnitude and squared magnitude.
-- Distance and squared distance.
-- Dot product.
-- Normalization.
-- Exact component-wise equality.
-- Mutable and read-only indexed access.
+\code{.cpp}
+Vector<N, T>
+\endcode
+
+The dimension `N` must be 2, 3, or 4, and `T` must satisfy the
+@ref genesis::math::Numeric concept. The component type defaults to `float`.
+Named components (`x`, `y`, `z`, and `w`) are available
+according to the vector dimension.
+
+| Dimension | Float | Signed integer | Double |
+| --------- | ----- | -------------- | ------ |
+| 2 | `Vector2` | `Vector2i` | `Vector2d` |
+| 3 | `Vector3` | `Vector3i` | `Vector3d` |
+| 4 | `Vector4` | `Vector4i` | `Vector4d` |
+
+Other supported numeric component types can be used directly
+with the generic vector template.
+
+Vectors support:
+
+- Component-wise arithmetic
+- Scalar multiplication and division
+- Magnitude and squared magnitude
+- Distance and squared distance
+- Dot product
+- Cross product (three-dimensional vectors)
+- Normalization
+- Exact component-wise equality
+- Mutable and read-only indexed access
 - Checked component access through `at()`
-- Approximate component-wise equality
-- Compile-time dimension and component type information.
+- Approximate component-wise equality for floating-point vectors
+- Compile-time dimension and component type information
 - Compile-time evaluation of arithmetic and supported geometric operations
 
-Vector3 also implements the cross product.
-
 Vector multiplication and division are performed component-wise.
-Use `dot()` for the dot product and `cross()` (Vector3 only)
-for the cross product.
+Use `dot()` for the dot product and `cross()` for the cross product.
+
+Geometry operations preserve the component type of floating-point
+vectors and promote integral components to `double` before computation.
+In-place normalization is available only for floating-point vectors.
+
+| Operation | Requirements |
+| --------- | ------------ |
+| `cross()` | Three-dimensional vector |
+| `normalize()` | Floating-point components |
+| `normalized()` | Any supported vector type |
+| Unary negation | Signed components |
+| `approx_equal()` | Floating-point components |
+
+Integral division by zero and division of the minimum signed
+component value by -1 terminate the program. Other integral
+arithmetic is not generally checked for overflow.
 
 ### Matrices
 
@@ -84,7 +122,7 @@ Matrices support:
 - Matrix inversion.
 - Approximate equality across compatible storage layouts
 
-### Storage layouts
+### Matrix storage layouts
 
 The matrix storage layout determines how elements are
 arranged in memory.
@@ -102,7 +140,7 @@ of the selected storage layout.
 Compatible matrices with different storage layouts can
 participate in arithmetic operations.
 
-### Operation constraints
+### Matrix operation constraints
 
 C++20 concepts and constraints enforce type and dimension
 compatibility at compile time.
@@ -116,7 +154,7 @@ compatibility at compile time.
 | `determinant()` | Square matrix with signed components |
 | `inverse()` | Square floating-point matrix |
 | Matrix multiplication | Compatible dimensions and component types |
-| Matrix-vector multiplication | Compatible dimensions from 2 to 4 and matching component types |
+| Matrix-vector multiplication | Vector dimension equal to matrix columns, 2–4 matrix rows, and matching component types |
 
 ### Matrix algorithms
 
@@ -147,6 +185,75 @@ Matrix operations support constant evaluation where applicable.
 
 C++20 concepts, constraints, and type traits are used to
 enforce compatibility without requiring runtime type checks.
+
+### Quaternions
+
+| Type | Header |
+| ---- | ------ |
+| @ref genesis::math::Quaternion | `genesis/quaternions/quaternion.hpp` |
+
+The generic quaternion type is defined as:
+
+\code{.cpp}
+Quaternion<T>
+\endcode
+
+Quaternions support floating-point component types (`float`,
+`double`, and `long double`). The default component type is
+`float`.
+
+Components are ordered as `(w, x, y, z)`, with `w` representing
+the real component and `x`, `y`, and `z` representing the
+imaginary components. Default construction produces the
+multiplicative identity `(1, 0, 0, 0)`.
+
+Supported operations include:
+
+- Component-wise addition and subtraction
+- Hamilton product (quaternion multiplication)
+- Scalar multiplication and division
+- Unary negation, exact equality, and approximate equality
+- Indexed component access and checked access through `at()`
+- Conjugation and inversion
+- Magnitude, squared magnitude, and dot product
+- Normalization
+- Axis-angle construction
+- Three-dimensional vector rotation
+- Conversion to and from 3x3 and 4x4 rotation matrices
+- Linear, normalized linear, and spherical linear interpolation
+  (`lerp()`, `nlerp()`, and `slerp()`)
+- Compile-time evaluation of supported operations
+
+Rotations use radians, the right-hand rule, and column vectors.
+When composing rotations with the Hamilton product, the right-hand
+rotation is applied first.
+
+A quaternion and its negation represent the same rotation, but
+component-wise equality and approximate equality do not consider
+them equivalent in general.
+
+Matrix conversions support row-major and column-major storage.
+Conversion from a matrix assumes a valid rotation block and
+does not validate or remove scaling or shear.
+
+`inverse()`, `rotate()`, and conversion to rotation matrices
+throw `std::domain_error` when the computed squared magnitude
+is zero. Axis-angle construction throws the same exception when
+the computed axis magnitude is zero.
+
+For rotation interpolation, `nlerp()` and `slerp()` expect unit
+quaternions and choose the shortest rotational path.
+Interpolation factors are not clamped.
+
+#### Quaternion interpolation
+
+- `lerp()` interpolates components directly without normalization.
+- `nlerp()` applies shortest-path correction and normalizes the result.
+- `slerp()` interpolates along the spherical path with constant angular
+  velocity, falling back to normalized linear interpolation for nearly
+  identical rotations.
+
+The interpolation factor normally lies in the interval [0, 1].
 
 ### Approximate equality
 
@@ -179,9 +286,9 @@ The comparison follows these rules:
   tolerances.
 - Intermediate arithmetic avoids overflow.
 
-Vector and matrix types provide an `approx_equal()` member
-function that compares corresponding components using
-the scalar comparison utility.
+Floating-point vectors, floating-point matrices, and quaternions
+provide an `approx_equal()` member function that compares corresponding
+components using the scalar comparison utility.
 
 Matrix approximate equality supports compatible matrices
 with different storage layouts and is available only for
@@ -196,15 +303,17 @@ Default tolerances may not be suitable for every application.
 
 ### Bounds checking
 
-Vector and matrix access operators enforce their index
+Vector, matrix, and quaternion access operators enforce their index
 preconditions in both Debug and Release configurations.
 
 | Operation | Invalid index behavior |
 | --------- | ---------------------- |
 | Vector `operator[]` | Program termination |
 | Matrix `operator()` | Program termination |
+| Quaternion `operator[]` | Program termination |
 | Vector `at()` | Throws `std::out_of_range` |
 | Matrix `at()` | Throws `std::out_of_range` |
+| Quaternion `at()` | Throws `std::out_of_range` |
 
 The `at()` methods allow callers to handle invalid indices
 through exception handling.
@@ -279,6 +388,22 @@ float x = const_vector[0];
 
 static_assert(Vector3::size() == 3);
 \endcode
+
+### Generic vector types
+
+\code{.cpp}
+constexpr Vector2i grid{3, 4};
+constexpr Vector<2, unsigned int> cell{2, 5};
+
+static_assert(grid.magnitude_squared() == 25.0);
+
+const Vector2d direction = grid.normalized();
+const Vector<3, long double> precise{1.0L, 2.0L, 3.0L};
+\endcode
+
+Integral vector geometry operations use `double` for their results.
+Normalization of an integral vector returns a floating-point vector
+without modifying the original vector.
 
 ### Matrix initialization
 
@@ -414,6 +539,81 @@ AA^{-1} = A^{-1}A = I
 Due to floating-point rounding errors, the computed
 product may only approximate the identity matrix.
 
+### Quaternion rotation
+
+\code{.cpp}
+#include <genesis/math.hpp>
+#include <numbers>
+
+using namespace genesis::math;
+
+const auto rotation = Quaternion<float>::from_axis_angle(
+    Vector3{0.0f, 0.0f, 1.0f},
+    std::numbers::pi_v<float> / 2.0f
+);
+
+const Vector3 direction{1.0f, 0.0f, 0.0f};
+
+const auto rotated = rotation.rotate(direction);
+// Approximately {0, 1, 0}.
+\endcode
+
+A positive rotation of 90 degrees around the Z axis maps the
+positive X direction to the positive Y direction.
+
+### Quaternion and matrix conversion
+
+\code{.cpp}
+const auto rotation = Quaternion<double>::from_axis_angle(
+    Vector3d{0.0, 1.0, 0.0},
+    std::numbers::pi_v<double> / 2.0
+);
+
+const auto matrix3 = rotation.to_matrix3();
+const auto matrix4 = rotation.to_matrix4<MatrixLayout::RowMajor>();
+
+const auto recovered = Quaternion<double>::from_matrix3(matrix3);
+const auto recovered4 = Quaternion<double>::from_matrix4(matrix4);
+
+const Vector3d direction{0.0, 0.0, 1.0};
+const auto rotated = matrix3 * direction;
+\endcode
+
+The recovered quaternion may differ in sign from the original,
+while representing the same rotation. The two storage layouts
+do not change the mathematical rotation.
+
+### Quaternion interpolation
+
+\code{.cpp}
+const auto start = Quaternion<float>::identity();
+
+const auto end = Quaternion<float>::from_axis_angle(
+    Vector3{0.0f, 0.0f, 1.0f},
+    std::numbers::pi_v<float> / 2.0f
+);
+
+const auto linear = start.lerp(end, 0.5f);
+const auto normalized = start.nlerp(end, 0.5f);
+const auto spherical = start.slerp(end, 0.5f);
+
+// spherical represents a 45-degree rotation around Z.
+\endcode
+
+### Compile-time quaternion operations
+
+\code{.cpp}
+constexpr Quaternion<float> i{0, 1, 0, 0};
+constexpr Quaternion<float> j{0, 0, 1, 0};
+
+static_assert(i * j == Quaternion<float>{0, 0, 0, 1});
+static_assert(i.magnitude_squared() == 1.0f);
+static_assert(i * i.inverse() == Quaternion<float>::identity());
+\endcode
+
+Operations that depend on standard trigonometric or square root
+functions do not support portable constant evaluation in C++20.
+
 ### Approximate scalar comparison
 
 \code{.cpp}
@@ -493,7 +693,9 @@ are provided in `CMakePresets.json`.
 
 The test suite covers:
 
-- Vector and matrix arithmetic.
+- Vector, matrix, and quaternion arithmetic.
+- Integral and floating-point vector component types.
+- Quaternion algebra, rotations, matrix conversions, and interpolation.
 - Geometric operations.
 - Storage layout compatibility.
 - Element access and const-correctness.
@@ -540,9 +742,12 @@ The generated HTML files are located in
 - [x] Vector3
 - [x] Vector4
 - [x] Matrices
-- [ ] Quaternions
+- [x] Generic vectors and numeric component types
+- [x] Quaternions
 - [ ] Geometric transformations
-- [ ] Mathematical utilities
+- [ ] Additional mathematical utilities
+- [ ] Performance benchmarks
+- [ ] Performance optimization
 
 The library is under development. The API may change
 between releases.

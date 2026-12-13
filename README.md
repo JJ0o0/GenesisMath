@@ -32,8 +32,9 @@ GenesisMath is a header-only C++20 mathematics library built
 from scratch for the Genesis Engine. It can also be used as
 a standalone library in other C++ projects.
 
-The library provides vector and matrix types designed for
-computer graphics, game development, and general linear algebra.
+The library provides generic vectors, matrices, quaternions,
+and mathematical utilities for computer graphics, game
+development, and general linear algebra.
 
 The library has no external runtime dependencies and is
 currently under development.
@@ -42,11 +43,25 @@ currently under development.
 
 ### Vectors
 
-| Type | Description |
-| ---- | ----------- |
-| `Vector2` | Two-dimensional floating-point vector |
-| `Vector3` | Three-dimensional floating-point vector |
-| `Vector4` | Four-dimensional floating-point vector |
+GenesisMath provides a generic, fixed-size vector type:
+
+```cpp
+Vector<N, T>
+```
+
+The dimension `N` must be 2, 3, or 4, and `T` must satisfy the
+`Numeric` concept. The component type defaults to `float`.
+Named components (`x`, `y`, `z`, and `w`) are available
+according to the vector dimension.
+
+| Dimension | Float | Signed integer | Double |
+| --------- | ----- | -------------- | ------ |
+| 2 | `Vector2` | `Vector2i` | `Vector2d` |
+| 3 | `Vector3` | `Vector3i` | `Vector3d` |
+| 4 | `Vector4` | `Vector4i` | `Vector4d` |
+
+Other supported numeric component types can be used directly
+with the generic vector template.
 
 Supported operations include:
 
@@ -55,14 +70,33 @@ Supported operations include:
 - Magnitude and squared magnitude
 - Distance and squared distance
 - Dot product
-- Cross product (Vector3)
+- Cross product (three-dimensional vectors)
 - Normalization
 - Exact component-wise equality
 - Mutable and read-only indexed access
 - Checked component access through `at()`
-- Approximate component-wise equality
+- Approximate component-wise equality for floating-point vectors
 - Compile-time dimension and component type information
 - Compile-time evaluation of arithmetic and supported geometric operations
+
+Vector multiplication and division are performed component-wise.
+Use `dot()` for the dot product and `cross()` for the cross product.
+
+Geometry operations preserve the component type of floating-point
+vectors and promote integral components to `double` before computation.
+In-place normalization is available only for floating-point vectors.
+
+| Operation | Requirements |
+| --------- | ------------ |
+| `cross()` | Three-dimensional vector |
+| `normalize()` | Floating-point components |
+| `normalized()` | Any supported vector type |
+| Unary negation | Signed components |
+| `approx_equal()` | Floating-point components |
+
+Integral division by zero and division of the minimum signed
+component value by -1 terminate the program. Other integral
+arithmetic is not generally checked for overflow.
 
 ### Matrices
 
@@ -85,7 +119,7 @@ are determined at compile time.
 Supported operations include:
 
 - Default and variadic initialization
-- Checked and unchecked element access
+- Indexed and checked element access
 - Direct access to underlying storage
 - Row-major and column-major storage layouts
 - Identity matrix construction
@@ -122,18 +156,73 @@ failure to be handled explicitly.
 | `determinant()` | Square matrix with signed components |
 | `inverse()` | Square floating-point matrix |
 | Matrix multiplication | Compatible dimensions and component types |
-| Matrix-vector multiplication | Compatible dimensions from 2 to 4 and matching component types |
+| Matrix-vector multiplication | Vector dimension equal to matrix columns, 2–4 matrix rows, and matching component types |
 
-Matrix-vector multiplication currently supports the
-floating-point vector types `Vector2`, `Vector3`, and `Vector4`.
+Matrix-vector multiplication supports integral and floating-point
+vectors with matching matrix component types.
+
+### Quaternions
+
+GenesisMath provides a generic quaternion type:
+
+```cpp
+Quaternion<T>
+```
+
+Quaternions support floating-point component types (`float`,
+`double`, and `long double`). The default component type is
+`float`.
+
+Components are ordered as `(w, x, y, z)`, with `w` representing
+the real component and `x`, `y`, and `z` representing the
+imaginary components. Default construction produces the
+multiplicative identity `(1, 0, 0, 0)`.
+
+Supported operations include:
+
+- Component-wise addition and subtraction
+- Hamilton product (quaternion multiplication)
+- Scalar multiplication and division
+- Unary negation, exact equality, and approximate equality
+- Indexed component access and checked access through `at()`
+- Conjugation and inversion
+- Magnitude, squared magnitude, and dot product
+- Normalization
+- Axis-angle construction
+- Three-dimensional vector rotation
+- Conversion to and from 3x3 and 4x4 rotation matrices
+- Linear, normalized linear, and spherical linear interpolation
+  (`lerp()`, `nlerp()`, and `slerp()`)
+- Compile-time evaluation of supported operations
+
+Rotations use radians, the right-hand rule, and column vectors.
+When composing rotations with the Hamilton product, the right-hand
+rotation is applied first.
+
+A quaternion and its negation represent the same rotation, but
+component-wise equality and approximate equality do not consider
+them equivalent in general.
+
+Matrix conversions support row-major and column-major storage.
+Conversion from a matrix assumes a valid rotation block and
+does not validate or remove scaling or shear.
+
+`inverse()`, `rotate()`, and conversion to rotation matrices
+throw `std::domain_error` when the computed squared magnitude
+is zero. Axis-angle construction throws the same exception when
+the computed axis magnitude is zero.
+
+For rotation interpolation, `nlerp()` and `slerp()` expect unit
+quaternions and choose the shortest rotational path.
+Interpolation factors are not clamped.
 
 ### Approximate equality
 
 GenesisMath provides approximate floating-point comparison
 using combined absolute and relative tolerances.
 
-Approximate equality is available for scalars, vectors,
-and floating-point matrices.
+Approximate equality is available for scalars, floating-point
+vectors, floating-point matrices, and quaternions.
 
 ```cpp
 approx_equal(1.0f, 1.0000001f);
@@ -147,7 +236,7 @@ bool equal = a.approx_equal(b);
 Custom absolute and relative tolerances can also be supplied:
 
 ```cpp
-bool equal = a.approx_equal(b, 1e-5f, 1e-4f);
+equal = a.approx_equal(b, 1e-5f, 1e-4f);
 ```
 
 Both tolerances default to eight times the machine epsilon
@@ -158,15 +247,17 @@ the existing equality operators.
 
 ### Bounds checking
 
-Vector and matrix access follows a consistent policy
+Vector, matrix, and quaternion access follows a consistent policy
 in both Debug and Release configurations.
 
 | Access | Invalid index behavior |
 | ------ | ---------------------- |
 | Vector `operator[]` | Program termination |
 | Matrix `operator()` | Program termination |
+| Quaternion `operator[]` | Program termination |
 | Vector `at()` | Throws `std::out_of_range` |
 | Matrix `at()` | Throws `std::out_of_range` |
+| Quaternion `at()` | Throws `std::out_of_range` |
 
 ## Requirements
 
@@ -206,7 +297,13 @@ target_link_libraries(my_target PRIVATE genesis::math)
 Since GenesisMath is header-only, you can also add its
 `src` directory to your compiler's include paths.
 
-### Vector Example
+Include the main header to access the public API:
+
+```cpp
+#include <genesis/math.hpp>
+```
+
+### Vector example
 
 ```cpp
 #include <genesis/math.hpp>
@@ -224,6 +321,24 @@ int main()
     auto direction = sum.normalized();
 
     a[0] = 2.0f;
+}
+```
+
+### Generic vector example
+
+```cpp
+#include <genesis/math.hpp>
+
+using namespace genesis::math;
+
+int main()
+{
+    constexpr Vector2i grid{3, 4};
+    static_assert(grid.magnitude_squared() == 25.0);
+
+    const Vector2d direction = grid.normalized();
+    const Vector<3, unsigned int> cell{1, 2, 3};
+    const Vector<4, long double> precise{1.0L, 2.0L, 3.0L, 4.0L};
 }
 ```
 
@@ -286,6 +401,36 @@ int main()
 }
 ```
 
+### Quaternion example
+
+```cpp
+#include <genesis/math.hpp>
+#include <numbers>
+
+using namespace genesis::math;
+
+int main()
+{
+    const auto rotation = Quaternion<float>::from_axis_angle(
+        Vector3{0.0f, 0.0f, 1.0f},
+        std::numbers::pi_v<float> / 2.0f
+    );
+
+    const Vector3 direction{1.0f, 0.0f, 0.0f};
+
+    const auto rotated = rotation.rotate(direction);
+    // Approximately {0, 1, 0}.
+
+    const auto matrix = rotation.to_matrix3();
+    const auto recovered = Quaternion<float>::from_matrix3(matrix);
+
+    const auto halfway = Quaternion<float>::identity().slerp(
+        rotation, 0.5f
+    );
+    // Rotation of 45 degrees around Z.
+}
+```
+
 ### Storage layouts
 
 Matrices use column-major storage by default.
@@ -304,12 +449,16 @@ participate in arithmetic operations.
 
 ### Compile-time evaluation
 
-Matrix operations can be evaluated at compile time:
+Vectors, matrices, and quaternions support constant evaluation
+where applicable:
 
 ```cpp
-#include <genesis/matrices/matrix.hpp>
+#include <genesis/math.hpp>
 
 using namespace genesis::math;
+
+constexpr Vector3i vector{1, 2, 3};
+static_assert(vector.magnitude_squared() == 14.0);
 
 constexpr Matrix2x2 matrix{
     1, 2,
@@ -318,7 +467,15 @@ constexpr Matrix2x2 matrix{
 
 static_assert(matrix.trace() == 5.0f);
 static_assert(matrix.determinant() == -2.0f);
+
+constexpr Quaternion<float> i{0, 1, 0, 0};
+constexpr Quaternion<float> j{0, 0, 1, 0};
+
+static_assert(i * j == Quaternion<float>{0, 0, 0, 1});
 ```
+
+Operations that depend on standard square root or trigonometric
+functions do not support portable constant evaluation in C++20.
 
 ## Tests
 
@@ -336,9 +493,9 @@ To run the tests in Release mode:
 cmake --workflow --preset release
 ```
 
-The test suite covers runtime behavior, compile-time
-evaluation, type constraints, storage layouts, and
-mathematical properties.
+The test suite covers runtime behavior, compile-time evaluation,
+type constraints, storage layouts, mathematical properties,
+quaternion rotations, matrix conversions, and interpolation.
 
 Tests are disabled by default when configuring the library
 without presets. They can be enabled through the
@@ -369,9 +526,12 @@ Open `build/docs/docs/html/index.html` in your browser.
 - [x] Vector3
 - [x] Vector4
 - [x] Matrices
-- [ ] Quaternions
+- [x] Generic vectors and numeric component types
+- [x] Quaternions
 - [ ] Geometric transformations
-- [ ] Mathematical utilities
+- [ ] Additional mathematical utilities
+- [ ] Performance benchmarks
+- [ ] Performance optimization
 
 ## License
 
