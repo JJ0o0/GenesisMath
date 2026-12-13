@@ -3,6 +3,9 @@
 #include <genesis/matrices/matrix_layout.hpp>
 #include <genesis/matrices/matrix.hpp>
 
+#include <gtest/gtest.h>
+
+#include <concepts>
 #include <cstddef>
 #include <utility>
 
@@ -51,6 +54,19 @@ namespace genesis::math::tests {
         Component* data = matrix.data();
         for (std::size_t i = 0; i < M::size(); i++) {
             data[i] = static_cast<Component>(i + 1);
+        }
+    }
+
+    template<std::size_t R, std::size_t C, std::floating_point T, MatrixLayout L1, MatrixLayout L2>
+    void expect_matrix_near(
+        const Matrix<R, C, T, L1>& actual,
+        const Matrix<R, C, T, L2>& expected,
+        T tolerance = static_cast<T>(1e-6L)
+    ) {
+        for (std::size_t row = 0; row < R; ++row) {
+            for (std::size_t col = 0; col < C; ++col) {
+                EXPECT_NEAR(actual(row, col), expected(row, col), tolerance) << "Matrix element (" << row << ", " << col << ")";
+            }
         }
     }
 }

@@ -1,90 +1,83 @@
 #pragma once
 
-#include <genesis/vectors/vector2.hpp>
-#include <genesis/vectors/vector3.hpp>
-#include <genesis/vectors/vector4.hpp>
+#include <genesis/concepts/numeric.hpp>
+#include <genesis/vectors/vector.hpp>
 
+#include <type_traits>
 #include <concepts>
 #include <cstddef>
 
 /**
  * @file vector_traits.hpp
  * @brief Defines vector type traits and compile-time dimension mappings.
+ *
+ * @since 0.3.0
  */
 
 namespace genesis::math {
     /**
-     * @brief Maps a vector dimension to its corresponding vector type.
+     * @brief Alias for a fixed-size vector specialization.
      *
      * @tparam N Number of vector components.
+     * @tparam T Numeric component type. Defaults to float.
      *
      * @note Only dimensions 2, 3, and 4 are supported.
-     * @note Unsupported dimensions have no defined specialization.
+     * @note The component type parameter was introduced in 0.4.0.
      *
-     * @see VectorType_t
-     *
-     * @since 0.3.0
-     */
-    template<std::size_t N>
-    struct VectorType;
-
-    /**
-     * @brief Maps dimension 2 to Vector2.
+     * @see Vector
      *
      * @since 0.3.0
      */
-    template<>
-    struct VectorType<2> {
-        using type = Vector2; ///< The corresponding vector type.
-    };
+    template<std::size_t N, Numeric T = float>
+    requires (N >= 2 && N <= 4)
+    using VectorType_t = Vector<N, T>;
 
     /**
-     * @brief Maps dimension 3 to Vector3.
+     * @brief Determines whether a type is a Vector specialization.
      *
-     * @since 0.3.0
-     */
-    template<>
-    struct VectorType<3> {
-        using type = Vector3; ///< The corresponding vector type.
-    };
-
-    /**
-     * @brief Maps dimension 4 to Vector4.
+     * @tparam V Type to evaluate.
      *
-     * @since 0.3.0
+     * @note The primary template evaluates to false.
+     * @note Valid Vector specializations evaluate to true.
+     * @note Const, volatile, and reference qualifiers are not removed.
+     *
+     * @see VectorLike
+     *
+     * @since 0.4.0
      */
-    template<>
-    struct VectorType<4> {
-        using type = Vector4; ///< The corresponding vector type.
-    };
+    template<typename V>
+    struct IsVector : public std::false_type {};
 
     /**
-     * @brief Alias for the vector type associated with a given dimension.
+     * @brief Identifies a valid Vector specialization.
      *
      * @tparam N Number of vector components.
+     * @tparam T Numeric component type.
      *
-     * @note Only dimensions 2, 3, and 4 are supported.
+     * @note This specialization evaluates to true.
      *
-     * @see VectorType
-     *
-     * @since 0.3.0
+     * @since 0.4.0
      */
-    template<std::size_t N>
-    using VectorType_t = typename VectorType<N>::type;
+    template<std::size_t N, Numeric T>
+    requires(N >= 2 && N <= 4)
+    struct IsVector<Vector<N, T>> : public std::true_type {};
 
     /**
      * @brief Identifies supported vector types.
      *
+     * Satisfied by any valid specialization of Vector,
+     * regardless of const, volatile, or reference qualifiers.
+     *
      * @tparam V Type to evaluate.
      *
-     * @note Satisfied exclusively by Vector2, Vector3, and Vector4.
+     * @note Only GenesisMath Vector specializations are recognized.
+     * @note Type qualifiers are removed before evaluation.
      *
-     * @since 0.3.0
+     * @see IsVector
+     * @see Vector
+     *
+     * @since 0.4.0
      */
     template<typename V>
-    concept Vector = (
-        std::same_as<V, Vector2>
-        || std::same_as<V, Vector3>
-        || std::same_as<V, Vector4>
-    );
+    concept VectorLike = IsVector<std::remove_cvref_t<V>>::value;
 }

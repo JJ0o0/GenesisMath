@@ -7,6 +7,8 @@
 /**
  * @file approx_equal.hpp
  * @brief Provides approximate floating-point comparison utilities.
+ *
+ * @since 0.3.1
  */
 
 namespace genesis::math {

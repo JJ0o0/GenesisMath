@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 project(
     GenesisMath
-    VERSION 0.3.1
+    VERSION 0.4.0
     LANGUAGES CXX
 )
 
@@ -38,6 +38,11 @@ if(GENESIS_MATH_BUILD_DOCS)
 
     add_custom_target(docs
         COMMAND Doxygen::doxygen Doxyfile
+        
+        COMMAND ${CMAKE_COMMAND}
+            "-DNAVTREE_FILE=${CMAKE_CURRENT_BINARY_DIR}/docs/html/navtree.js"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/docs/scripts/fix_navtree.cmake"
+
         WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
         COMMENT "Building Doxygen Documentation..."
         VERBATIM
@@ -54,13 +59,17 @@ target_sources(genesismath PUBLIC
         FILES 
             "src/genesis/math.hpp"
 
+            "src/genesis/vectors/detail/vector_storage.hpp"
+            "src/genesis/vectors/vector_traits.hpp"
+            "src/genesis/vectors/vector.hpp"
             "src/genesis/vectors/vector2.hpp"
             "src/genesis/vectors/vector3.hpp"
             "src/genesis/vectors/vector4.hpp"
-            "src/genesis/vectors/vector_traits.hpp"
 
             "src/genesis/matrices/matrix_layout.hpp"
             "src/genesis/matrices/matrix.hpp"
+
+            "src/genesis/quaternions/quaternion.hpp"
             
             "src/genesis/concepts/numeric.hpp"
 

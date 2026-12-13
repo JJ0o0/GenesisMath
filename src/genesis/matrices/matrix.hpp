@@ -57,10 +57,13 @@ namespace genesis::math {
     struct Matrix {
         public:
             /// @brief Type of the matrix components.
+            /// @since 0.3.0
             using value_type = T;
 
             /**
              * @brief Constructs a zero-initialized matrix.
+             *
+             * @since 0.3.0
              */
             constexpr Matrix() noexcept = default;
 
@@ -83,6 +86,8 @@ namespace genesis::math {
              *
              * @pre Conversions to floating-point component types must
              *      remain within the supported representable range.
+             *
+             * @since 0.3.0
              */
             template<
                 typename... Args
@@ -461,20 +466,24 @@ namespace genesis::math {
              * @note Only result dimensions 2, 3, and 4 are supported.
              * @note The operation is independent of the matrix storage layout.
              * @note Neither operand is modified.
+             * @note Supports both integral and floating-point component types.
+             * @note Support for non-float vector components was introduced in 0.4.0.
              *
-             * @see VectorType
+             * @warning Integral arithmetic is not checked for overflow.
+             *
+             * @see VectorLike
              * @see VectorType_t
              *
              * @since 0.3.0
              */
-            template<Vector V>
+            template<VectorLike V>
             requires (
                 Cols == V::size()
                 && std::same_as<T, typename V::value_type>
                 && (Rows >= 2 && Rows <= 4)
             )
             constexpr auto operator*(const V& other) const noexcept {
-                VectorType_t<Rows> result;
+                VectorType_t<Rows, T> result{};
                 for (std::size_t row = 0; row < Rows; row++) {
                     for (std::size_t k = 0; k < Cols; k++) {
                         result[row] += (*this)(row, k) * other[k];
@@ -788,6 +797,8 @@ namespace genesis::math {
              * @return Pointer to the first element of the contiguous storage.
              *
              * @note Elements are arranged according to the matrix storage layout.
+             *
+             * @since 0.3.0
              */
             constexpr T* data() noexcept {
                 return m_data.data();
@@ -799,6 +810,8 @@ namespace genesis::math {
              * @return Pointer to the first element of the contiguous storage.
              *
              * @note Elements are arranged according to the matrix storage layout.
+             *
+             * @since 0.3.0
              */
             constexpr const T* data() const noexcept {
                 return m_data.data();
@@ -812,6 +825,8 @@ namespace genesis::math {
              * @return Reference to the requested element.
              *
              * @throws std::out_of_range If the row or column index is out of bounds.
+             *
+             * @since 0.3.1
              */
             constexpr T& at(std::size_t row, std::size_t col) {
                 if (row >= Rows || col >= Cols) {
@@ -829,6 +844,8 @@ namespace genesis::math {
              * @return Const reference to the requested element.
              *
              * @throws std::out_of_range If the row or column index is out of bounds.
+             *
+             * @since 0.3.1
              */
             constexpr const T& at(std::size_t row, std::size_t col) const {
                 if (row >= Rows || col >= Cols) {
@@ -862,6 +879,8 @@ namespace genesis::math {
             /**
              * @brief Returns the number of rows.
              * @return Number of rows in the matrix.
+             *
+             * @since 0.3.0
              */
             static constexpr std::size_t rows() noexcept {
                 return Rows;
@@ -870,6 +889,8 @@ namespace genesis::math {
             /**
              * @brief Returns the number of columns.
              * @return Number of columns in the matrix.
+             *
+             * @since 0.3.0
              */
             static constexpr std::size_t cols() noexcept {
                 return Cols;
@@ -878,6 +899,8 @@ namespace genesis::math {
             /**
              * @brief Returns the total number of elements.
              * @return Product of the number of rows and columns.
+             *
+             * @since 0.3.0
              */
             static constexpr std::size_t size() noexcept {
                 return Rows * Cols;
@@ -886,6 +909,8 @@ namespace genesis::math {
             /**
              * @brief Returns the matrix storage layout.
              * @return Row-major or column-major storage layout.
+             *
+             * @since 0.3.0
              */
             static constexpr MatrixLayout layout() noexcept {
                 return Layout;
@@ -895,12 +920,15 @@ namespace genesis::math {
              * @brief Checks whether the matrix is square.
              * @return True if the number of rows equals the number of columns,
              *         false otherwise.
+             *
+             * @since 0.3.0
              */
             static constexpr bool is_square() noexcept {
                 return Rows == Cols;
             }
         private:
             /// @brief Contiguous, zero-initialized storage for the matrix elements.
+            /// @since 0.3.0
             std::array<T, Rows * Cols> m_data {};
 
             /**
@@ -924,6 +952,8 @@ namespace genesis::math {
              *
              * @pre row < Rows and col < Cols.
              * @note This function does not perform bounds checking.
+             *
+             * @since 0.3.0
              */
             static constexpr std::size_t index(std::size_t row, std::size_t col) noexcept {
                 if constexpr (Layout == MatrixLayout::RowMajor) {
@@ -960,11 +990,14 @@ namespace genesis::math {
     }
 
     /// @brief 2x2 matrix with float components and column-major storage.
+    /// @since 0.3.0
     using Matrix2x2 = Matrix<2, 2>;
 
     /// @brief 3x3 matrix with float components and column-major storage.
+    /// @since 0.3.0
     using Matrix3x3 = Matrix<3, 3>;
 
     /// @brief 4x4 matrix with float components and column-major storage.
+    /// @since 0.3.0
     using Matrix4x4 = Matrix<4, 4>;
 }

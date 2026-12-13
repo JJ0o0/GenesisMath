@@ -3,8 +3,10 @@ include(GoogleTest)
 add_executable(GenesisMathTests
     "src/vectors/vector_special_cases_tests.cpp"
     "src/vectors/vector_normalization_tests.cpp"
+    "src/vectors/vector_constraints_tests.cpp"
     "src/vectors/vector_arithmetic_tests.cpp"
     "src/vectors/vector_constexpr_tests.cpp"
+    "src/vectors/vector_integral_tests.cpp"
     "src/vectors/vector_equality_tests.cpp"
     "src/vectors/vector_geometry_tests.cpp"
     "src/vectors/vector_access_tests.cpp"
@@ -27,6 +29,20 @@ add_executable(GenesisMathTests
     "src/matrices/matrix_access_tests.cpp"
     "src/matrices/matrix_scalar_tests.cpp"
     "src/matrices/matrix_trace_tests.cpp"
+
+    "src/quaternions/quaternion_normalization_tests.cpp"
+    "src/quaternions/quaternion_interpolation_tests.cpp"
+    "src/quaternions/quaternion_constexpr_tests.cpp"
+    "src/quaternions/quaternion_constraints_tests.cpp"
+    "src/quaternions/quaternion_constructor_tests.cpp"
+    "src/quaternions/quaternion_conversion_tests.cpp"
+    "src/quaternions/quaternion_arithmetic_tests.cpp"
+    "src/quaternions/quaternion_rotation_tests.cpp"
+    "src/quaternions/quaternion_geometry_tests.cpp"
+    "src/quaternions/quaternion_hamilton_tests.cpp"
+    "src/quaternions/quaternion_equality_tests.cpp"
+    "src/quaternions/quaternion_inverse_tests.cpp"
+    "src/quaternions/quaternion_access_tests.cpp"
 
     "src/concepts/numeric_tests.cpp"
 
