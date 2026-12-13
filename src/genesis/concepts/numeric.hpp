@@ -5,6 +5,8 @@
 /**
  * @file numeric.hpp
  * @brief Defines the Numeric concept for arithmetic component types.
+ *
+ * @since 0.3.0
  */
 
 namespace genesis::math {

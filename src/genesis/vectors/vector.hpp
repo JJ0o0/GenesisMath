@@ -15,6 +15,8 @@
 /**
  * @file vector.hpp
  * @brief Defines generic fixed-size vectors and their mathematical operations.
+ *
+ * @since 0.4.0
  */
 
 namespace genesis::math {
@@ -54,6 +56,8 @@ namespace genesis::math {
         public:
             /**
              * @brief Numeric type used to store vector components.
+             *
+             * @since 0.4.0
              */
             using value_type = T;
 
@@ -64,11 +68,15 @@ namespace genesis::math {
              * and promotes integral component types to double.
              *
              * @note Conversion of large integral values may lose precision.
+             *
+             * @since 0.4.0
              */
             using real_type = std::conditional_t<std::is_floating_point_v<T>, T, double>;
 
             /**
              * @brief Constructs a vector with all components initialized to zero.
+             *
+             * @since 0.4.0
              */
             constexpr Vector() noexcept = default;
 
@@ -86,6 +94,8 @@ namespace genesis::math {
              * @warning Numeric conversions may lose precision.
              * @warning Floating-point arguments converted to integral components
              *          must have truncated values representable by the destination type.
+             *
+             * @since 0.4.0
              */
             template<typename... Args>
             requires (
@@ -106,6 +116,8 @@ namespace genesis::math {
              *          Debug and Release configurations.
              *
              * @see at()
+             *
+             * @since 0.4.0
              */
             constexpr T& operator[](std::size_t index) noexcept {
                 assert(index < N);
@@ -142,6 +154,8 @@ namespace genesis::math {
              *          Debug and Release configurations.
              *
              * @see at()
+             *
+             * @since 0.4.0
              */
             constexpr const T& operator[](std::size_t index) const noexcept {
                 assert(index < N);
@@ -171,6 +185,8 @@ namespace genesis::math {
              *
              * @param other Vector to add.
              * @return Reference to this vector after addition.
+             *
+             * @since 0.4.0
              */            
             constexpr Vector& operator+=(const Vector& other) noexcept {
                 for (std::size_t i = 0; i < N; i++) {
@@ -185,6 +201,8 @@ namespace genesis::math {
              *
              * @param other Vector to subtract.
              * @return Reference to this vector after subtraction.
+             *
+             * @since 0.4.0
              */            
             constexpr Vector& operator-=(const Vector& other) noexcept {
                 for (std::size_t i = 0; i < N; i++) {
@@ -201,6 +219,8 @@ namespace genesis::math {
              * @return Reference to this vector after multiplication.
              *
              * @note This operation is not a dot or cross product.
+             *
+             * @since 0.4.0
              */
             constexpr Vector& operator*=(const Vector& other) noexcept {
                 for (std::size_t i = 0; i < N; i++) {
@@ -215,6 +235,8 @@ namespace genesis::math {
              *
              * @param scalar Scalar multiplier.
              * @return Reference to this vector after multiplication.
+             *
+             * @since 0.4.0
              */
             constexpr Vector& operator*=(const T scalar) noexcept {
                 for (std::size_t i = 0; i < N; i++) {
@@ -237,6 +259,8 @@ namespace genesis::math {
              * @warning Integral division by zero terminates the program.
              * @warning Dividing the minimum signed integral value by -1
              *          terminates the program.
+             *
+             * @since 0.4.0
              */
             constexpr Vector& operator/=(const Vector& other) noexcept {
                 for (std::size_t i = 0; i < N; i++) {
@@ -261,6 +285,8 @@ namespace genesis::math {
              * @warning Integral division by zero terminates the program.
              * @warning Dividing the minimum signed integral value by -1
              *          terminates the program.
+             *
+             * @since 0.4.0
              */
             constexpr Vector& operator/=(const T scalar) noexcept {
                 for (std::size_t i = 0; i < N; i++) {
@@ -279,6 +305,8 @@ namespace genesis::math {
              * @return A new vector containing the sum.
              *
              * @note Neither operand is modified.
+             *
+             * @since 0.4.0
              */
             constexpr Vector operator+(const Vector& other) const noexcept {
                 Vector result = *this;
@@ -293,6 +321,8 @@ namespace genesis::math {
              * @return A new vector containing the difference.
              *
              * @note Neither operand is modified.
+             *
+             * @since 0.4.0
              */
             constexpr Vector operator-(const Vector& other) const noexcept {
                 Vector result = *this;
@@ -311,6 +341,8 @@ namespace genesis::math {
              *
              * @see dot()
              * @see cross()
+             *
+             * @since 0.4.0
              */
             constexpr Vector operator*(const Vector& other) const noexcept {
                 Vector result = *this;
@@ -325,6 +357,8 @@ namespace genesis::math {
              * @return A new vector containing the scaled components.
              *
              * @note This vector is not modified.
+             *
+             * @since 0.4.0
              */
             constexpr Vector operator*(const T scalar) const noexcept {
                 Vector result = *this;
@@ -344,6 +378,8 @@ namespace genesis::math {
              * @warning Invalid integral division terminates the program.
              *
              * @see operator/=
+             *
+             * @since 0.4.0
              */
             constexpr Vector operator/(const Vector& other) const noexcept {
                 Vector result = *this;
@@ -363,6 +399,8 @@ namespace genesis::math {
              * @warning Invalid integral division terminates the program.
              *
              * @see operator/=
+             *
+             * @since 0.4.0
              */
             constexpr Vector operator/(const T scalar) const noexcept {
                 Vector result = *this;
@@ -386,6 +424,8 @@ namespace genesis::math {
              *
              * @warning Negating the minimum signed integral value
              *          may produce an unrepresentable result.
+             *
+             * @since 0.4.0
              */
             constexpr Vector operator-() const noexcept requires (std::is_signed_v<T>) {
                 Vector result = (*this);
@@ -408,6 +448,8 @@ namespace genesis::math {
              *       C++20 comparison rewriting.
              *
              * @see approx_equal()
+             *
+             * @since 0.4.0
              */
             constexpr bool operator==(const Vector& other) const noexcept {
                 for (std::size_t i = 0; i < N; i++) {
@@ -441,6 +483,8 @@ namespace genesis::math {
              *
              * @see genesis::math::approx_equal
              * @see operator==
+             *
+             * @since 0.4.0
              */
             constexpr bool approx_equal(
                 const Vector& other, 
@@ -465,6 +509,8 @@ namespace genesis::math {
              * @throws std::out_of_range If index is greater than or equal to N.
              *
              * @see operator[]
+             *
+             * @since 0.4.0
              */
             constexpr T& at(std::size_t index) {
                 if (index >= N) {
@@ -483,6 +529,8 @@ namespace genesis::math {
              * @throws std::out_of_range If index is greater than or equal to N.
              *
              * @see operator[]
+             *
+             * @since 0.4.0
              */
             constexpr const T& at(std::size_t index) const {
                 if (index >= N) {
@@ -508,6 +556,8 @@ namespace genesis::math {
              *
              * @see magnitude()
              * @see dot()
+             *
+             * @since 0.4.0
              */
             constexpr real_type magnitude_squared() const noexcept {
                 return dot(*this);
@@ -530,6 +580,8 @@ namespace genesis::math {
              *          during the squared magnitude calculation.
              *
              * @see magnitude_squared()
+             *
+             * @since 0.4.0
              */
             real_type magnitude() const noexcept {
                 return std::sqrt(magnitude_squared());
@@ -556,6 +608,8 @@ namespace genesis::math {
              * @warning Conversion of large integral components may lose precision.
              *
              * @see distance()
+             *
+             * @since 0.4.0
              */
             constexpr real_type distance_squared(const Vector& other) const noexcept {
                 real_type acc{};
@@ -588,6 +642,8 @@ namespace genesis::math {
              *          during the squared distance calculation.
              *
              * @see distance_squared()
+             *
+             * @since 0.4.0
              */
             real_type distance(const Vector& other) const noexcept {
                 return std::sqrt(distance_squared(other));
@@ -611,6 +667,8 @@ namespace genesis::math {
              *
              * @see magnitude_squared()
              * @see cross()
+             *
+             * @since 0.4.0
              */
             constexpr real_type dot(const Vector& other) const noexcept {
                 real_type acc{};
@@ -648,6 +706,8 @@ namespace genesis::math {
              * @note The cross product is not commutative.
              *
              * @see dot()
+             *
+             * @since 0.4.0
              */
             constexpr Vector<3, real_type> cross(const Vector& other) const noexcept requires (N == 3) {
                 const real_type ax = static_cast<real_type>(this->x);
@@ -689,6 +749,8 @@ namespace genesis::math {
              *
              * @see normalize()
              * @see magnitude()
+             *
+             * @since 0.4.0
              */
             Vector<N, real_type> normalized() const noexcept {
                 const real_type mag = magnitude();
@@ -718,6 +780,8 @@ namespace genesis::math {
              *          may affect the normalization result.
              *
              * @see normalized()
+             *
+             * @since 0.4.0
              */
             Vector& normalize() noexcept requires(std::is_floating_point_v<T>) {
                 *this = normalized();
@@ -728,6 +792,8 @@ namespace genesis::math {
              * @brief Returns the number of vector components.
              *
              * @return The compile-time vector dimension N.
+             *
+             * @since 0.4.0
              */
             static constexpr std::size_t size() noexcept {
                 return N;
@@ -746,6 +812,8 @@ namespace genesis::math {
              *          value is divided by -1.
              *
              * @internal
+             *
+             * @since 0.4.0
              */        
             static constexpr void validate_division(T dividend, T divisor) noexcept {
                 if constexpr (std::is_integral_v<T>) {

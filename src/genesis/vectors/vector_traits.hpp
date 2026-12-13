@@ -10,6 +10,8 @@
 /**
  * @file vector_traits.hpp
  * @brief Defines vector type traits and compile-time dimension mappings.
+ *
+ * @since 0.3.0
  */
 
 namespace genesis::math {
@@ -20,6 +22,7 @@ namespace genesis::math {
      * @tparam T Numeric component type. Defaults to float.
      *
      * @note Only dimensions 2, 3, and 4 are supported.
+     * @note The component type parameter was introduced in 0.4.0.
      *
      * @see Vector
      *

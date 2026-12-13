@@ -5,12 +5,15 @@
 /**
  * @file vector4.hpp
  * @brief Provides predefined four-dimensional vector aliases.
+ *
+ * @since 0.2.0
  */
 
 namespace genesis::math {
     /**
      * @brief Four-dimensional vector with single-precision components.
      *
+     * @note Since 0.4.0, this type is an alias for a Vector specialization.
      * @see Vector
      *
      * @since 0.2.0
