@@ -71,6 +71,9 @@ target_sources(genesismath PUBLIC
 
             "src/genesis/quaternions/quaternion.hpp"
             
+            "src/genesis/transformations/transformations.hpp"
+            "src/genesis/transformations/conventions.hpp"
+
             "src/genesis/concepts/numeric.hpp"
 
             "src/genesis/utilities/approx_equal.hpp"
