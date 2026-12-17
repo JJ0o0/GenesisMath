@@ -1,5 +1,6 @@
 #include <genesis/quaternions/quaternion.hpp>
 #include <genesis/matrices/matrix_layout.hpp>
+#include <genesis/utilities/constants.hpp>
 #include <genesis/matrices/matrix.hpp>
 #include <genesis/vectors/vector.hpp>
 
@@ -9,7 +10,6 @@
 #include <gtest/gtest.h>
 
 #include <stdexcept>
-#include <numbers>
 #include <cstddef>
 
 using namespace genesis::math;
@@ -27,7 +27,7 @@ TEST(QuaternionConversionTest, ToMatrix3Identity) {
 TEST(QuaternionConversionTest, ToMatrix3RotationX) {
     const Quaternion<float> q = Quaternion<float>::from_axis_angle(
         Vector<3, float>{ 1.0f, 0.0f, 0.0f },
-        std::numbers::pi_v<float> / 2.0f
+        HALF_PI<float>
     );
 
     const Matrix<3, 3, float, MatrixLayout::RowMajor> expected {
@@ -42,7 +42,7 @@ TEST(QuaternionConversionTest, ToMatrix3RotationX) {
 TEST(QuaternionConversionTest, ToMatrix3RotationY) {
     const Quaternion<float> q = Quaternion<float>::from_axis_angle(
         Vector<3, float>{ 0.0f, 1.0f, 0.0f },
-        std::numbers::pi_v<float> / 2.0f
+        HALF_PI<float>
     );
 
     const Matrix<3, 3, float, MatrixLayout::RowMajor> expected {
@@ -57,7 +57,7 @@ TEST(QuaternionConversionTest, ToMatrix3RotationY) {
 TEST(QuaternionConversionTest, ToMatrix3RotationZ) {
     const Quaternion<float> q = Quaternion<float>::from_axis_angle(
         Vector<3, float>{ 0.0f, 0.0f, 1.0f },
-        std::numbers::pi_v<float> / 2.0f
+        HALF_PI<float>
     );
 
     const Matrix<3, 3, float, MatrixLayout::RowMajor> expected {
@@ -72,7 +72,7 @@ TEST(QuaternionConversionTest, ToMatrix3RotationZ) {
 TEST(QuaternionConversionTest, ToMatrix3RowMajor) {
     const Quaternion<float> q = Quaternion<float>::from_axis_angle(
         Vector<3, float>{ 0.0f, 0.0f, 1.0f },
-        std::numbers::pi_v<float> / 2.0f
+        HALF_PI<float>
     );
 
     const Matrix<3, 3, float, MatrixLayout::RowMajor> expected {
@@ -90,7 +90,7 @@ TEST(QuaternionConversionTest, ToMatrix3RowMajor) {
 TEST(QuaternionConversionTest, ToMatrix3NonUnitQuaternion) {
     const Quaternion<float> q = Quaternion<float>::from_axis_angle(
         Vector<3, float>{ 0.0f, 0.0f, 1.0f },
-        std::numbers::pi_v<float> / 2.0f
+        HALF_PI<float>
     ) * 3.0f;
 
     const Matrix<3, 3, float, MatrixLayout::RowMajor> expected {
@@ -119,7 +119,7 @@ TEST(QuaternionConversionTest, ToMatrix4Identity) {
 TEST(QuaternionConversionTest, ToMatrix4Rotation) {
     const Quaternion<float> q = Quaternion<float>::from_axis_angle(
         Vector<3, float>{ 0.0f, 0.0f, 1.0f },
-        std::numbers::pi_v<float> / 2.0f
+        HALF_PI<float>
     );
 
     const Matrix<4, 4, float, MatrixLayout::RowMajor> expected {
@@ -274,12 +274,12 @@ TEST(QuaternionConversionTest, QuaternionMatrixRoundTrip) {
 
     const float angles[] {
         0.0f,
-        std::numbers::pi_v<float> / 6.0f,
-        std::numbers::pi_v<float> / 2.0f,
-        std::numbers::pi_v<float> * 0.9f,
-        std::numbers::pi_v<float>,
-        -std::numbers::pi_v<float> / 2.0f,
-        std::numbers::pi_v<float> * 1.5f
+        PI<float> / 6.0f,
+        HALF_PI<float>,
+        PI<float> * 0.9f,
+        PI<float>,
+        -HALF_PI<float>,
+        PI<float> * 1.5f
     };
 
     for (const auto& axis : axes) {
@@ -310,7 +310,7 @@ TEST(QuaternionConversionTest, MatrixVectorRotationConsistency) {
 
     const Quaternion<float> q = Quaternion<float>::from_axis_angle(
         Vector<3, float>{ 1.0f, 2.0f, 3.0f },
-        std::numbers::pi_v<float> / 3.0f
+        PI<float> / 3.0f
     );
 
     const Quaternion<float> quaternions[] { q, -q, q * 3.0f };

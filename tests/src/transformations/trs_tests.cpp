@@ -1,6 +1,7 @@
 #include <genesis/transformations/transformations.hpp>
 #include <genesis/quaternions/quaternion.hpp>
 #include <genesis/matrices/matrix_layout.hpp>
+#include <genesis/utilities/constants.hpp>
 #include <genesis/matrices/matrix.hpp>
 #include <genesis/vectors/vector3.hpp>
 #include <genesis/vectors/vector.hpp>
@@ -8,7 +9,6 @@
 #include <gtest/gtest.h>
 
 #include <stdexcept>
-#include <numbers>
 
 using namespace genesis::math;
 
@@ -31,7 +31,7 @@ TEST(TrsTest, CombinedTransformation) {
 TEST(TrsTest, TransformationOrder) {
     const auto result = trs(
         Vector3{ 5, 2, 1 }, 
-        Quaternion<float>::from_axis_angle(Vector3{ 0, 0, 1 }, std::numbers::pi_v<float> / 2.0f), 
+        Quaternion<float>::from_axis_angle(Vector3{ 0, 0, 1 }, HALF_PI<float>), 
         Vector3{ 2, 3, 4 }
     );
 

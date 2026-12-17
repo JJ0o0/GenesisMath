@@ -1,4 +1,5 @@
 #include <genesis/quaternions/quaternion.hpp>
+#include <genesis/utilities/constants.hpp>
 #include <genesis/vectors/vector.hpp>
 
 #include <quaternions/quaternion_helpers.hpp>
@@ -6,7 +7,6 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
-#include <numbers>
 #include <cmath>
 
 using namespace genesis::math;
@@ -170,7 +170,7 @@ TEST(QuaternionInterpolationTest, SlerpConstantAngularVelocity) {
 
     for (float factor : factors) {
         const Quaternion<float> slerp = a.slerp(b, factor);
-        const float expected_angle = factor * std::numbers::pi_v<float>;
+        const float expected_angle = factor * PI<float>;
         const float actual_angle = 2.0f * std::acos(std::clamp(slerp.w, -1.0f, 1.0f));
         EXPECT_NEAR(actual_angle, expected_angle, 1e-5f) << "Interpolation factor: " << factor;
     }
