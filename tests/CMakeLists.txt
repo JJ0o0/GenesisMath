@@ -61,7 +61,14 @@ add_executable(GenesisMathTests
 
     "src/concepts/numeric_tests.cpp"
 
+    "src/utilities/utilities_constraints_tests.cpp"
+    "src/utilities/utilities_constexpr_tests.cpp"
+    "src/utilities/constants_constexpr_tests.cpp"
+    "src/utilities/interpolation_tests.cpp"
     "src/utilities/approx_equal_tests.cpp"
+    "src/utilities/geometry_tests.cpp"
+    "src/utilities/angles_tests.cpp"
+    "src/utilities/scalar_tests.cpp"
 )
 
 target_link_libraries(GenesisMathTests
