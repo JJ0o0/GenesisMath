@@ -268,6 +268,70 @@ face the positive Z axis.
 Angles are expressed in radians. Projection matrices do not apply
 vertical-axis inversion.
 
+### Mathematical utilities
+
+GenesisMath provides mathematical constants, angular conversions,
+scalar interpolation, and vector geometry utilities.
+
+Mathematical constants are available as variable templates supporting
+`float`, `double`, and `long double`. The default type is `float`.
+
+| Constant | Value |
+| -------- | ----- |
+| `PI` | π |
+| `TWO_PI` | 2π |
+| `HALF_PI` | π/2 |
+| `QUARTER_PI` | π/4 |
+| `INV_PI` | 1/π |
+| `INV_TWO_PI` | 1/(2π) |
+| `DEG_TO_RAD` | π/180 |
+| `RAD_TO_DEG` | 180/π |
+| `E` | Euler's number |
+| `SQRT_TWO` | Square root of two |
+
+#### Angular utilities
+
+| Function | Description |
+| -------- | ----------- |
+| `degrees_to_radians()` | Converts degrees to radians |
+| `radians_to_degrees()` | Converts radians to degrees |
+| `wrap_angle()` | Wraps an angle into the interval [-π, π) |
+
+#### Scalar and interpolation utilities
+
+| Function | Description |
+| -------- | ----------- |
+| `inverse_lerp()` | Computes the relative position of a value within an interval |
+| `remap()` | Maps a value from one interval to another |
+| `smoothstep()` | Computes a cubic interpolation factor |
+| `smootherstep()` | Computes a quintic interpolation factor |
+| `saturate()` | Clamps a value to [0, 1] |
+
+Inverse interpolation and range mapping support extrapolation.
+Reversed intervals are supported.
+
+The `smoothstep()` and `smootherstep()` functions return interpolation
+factors using a normalized input clamped to [0, 1].
+
+#### Vector geometry
+
+| Function | Description |
+| -------- | ----------- |
+| `angle_between()` | Computes the unsigned angle between two vectors |
+| `reflect()` | Reflects a vector across a plane |
+| `project()` | Computes the orthogonal projection of a vector |
+| `reject()` | Computes the component perpendicular to another vector |
+| `refract()` | Computes the refracted direction of a vector |
+
+Vector geometry functions support dimensions 2, 3, and 4.
+Integral components are promoted to `double`, while floating-point
+component types are preserved.
+
+Geometrically undefined results are represented by `std::nullopt`.
+Reflection and projection support non-unit input normals and
+directions. Refraction normalizes its inputs internally and returns
+`std::nullopt` when total internal reflection occurs.
+
 ### Approximate equality
 
 GenesisMath provides approximate floating-point comparison
@@ -548,6 +612,66 @@ int main()
 }
 ```
 
+### Mathematical utilities example
+
+```cpp
+#include <genesis/math.hpp>
+
+using namespace genesis::math;
+
+int main()
+{
+    constexpr float radians = degrees_to_radians(90.0f);
+    constexpr float degrees = radians_to_degrees(PI<float>);
+
+    const auto wrapped = wrap_angle(PI<float> * 1.5f);
+    // Approximately -HALF_PI<float>.
+
+    constexpr auto factor = inverse_lerp(20.0f, 60.0f, 30.0f);
+    // 0.25
+
+    constexpr auto mapped = remap(
+        30.0f, 20.0f, 60.0f, 0.0f, 100.0f
+    );
+    // 25
+
+    constexpr auto smooth = smoothstep(0.0f, 1.0f, 0.25f);
+    constexpr auto smoother = smootherstep(0.0f, 1.0f, 0.25f);
+
+    constexpr auto clamped = saturate(1.5f);
+    static_assert(clamped == 1.0f);
+}
+```
+
+### Vector geometry example
+
+```cpp
+#include <genesis/math.hpp>
+
+using namespace genesis::math;
+
+int main()
+{
+    const Vector3 incident{1, -2, 0};
+    const Vector3 normal{0, 1, 0};
+
+    const auto reflected = reflect(incident, normal);
+
+    if (reflected.has_value()) {
+        const auto direction = reflected.value();
+        // {1, 2, 0}
+    }
+
+    const Vector2i vector{1, 0};
+    const Vector2i onto{1, 1};
+
+    const auto projected = project(vector, onto);
+    const auto rejected = reject(vector, onto);
+
+    // Both results contain Vector2d values when successful.
+}
+```
+
 ### Storage layouts
 
 Matrices use column-major storage by default.
@@ -621,7 +745,8 @@ cmake --workflow --preset release
 The test suite covers runtime behavior, compile-time evaluation,
 type constraints, storage layouts, mathematical properties,
 quaternion operations, affine transformations, TRS decomposition,
-view matrices, and projection conventions.
+view matrices, projection conventions, mathematical constants,
+angular utilities, scalar interpolation, and vector geometry.
 
 Tests are disabled by default when configuring the library
 without presets. They can be enabled through the
@@ -655,7 +780,7 @@ Open `build/docs/docs/html/index.html` in your browser.
 - [x] Generic vectors and numeric component types
 - [x] Quaternions
 - [x] Geometric transformations
-- [ ] Additional mathematical utilities
+- [x] Additional mathematical utilities
 - [ ] Performance benchmarks
 - [ ] Performance optimization
 
