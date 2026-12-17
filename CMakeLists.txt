@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 project(
     GenesisMath
-    VERSION 0.5.0
+    VERSION 0.6.0
     LANGUAGES CXX
 )
 
@@ -76,7 +76,11 @@ target_sources(genesismath PUBLIC
 
             "src/genesis/concepts/numeric.hpp"
 
+            "src/genesis/utilities/interpolation.hpp"
             "src/genesis/utilities/approx_equal.hpp"
+            "src/genesis/utilities/constants.hpp"
+            "src/genesis/utilities/geometry.hpp"
+            "src/genesis/utilities/scalar.hpp"
 )
 
 if(GENESIS_MATH_BUILD_TESTS)
