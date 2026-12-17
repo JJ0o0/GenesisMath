@@ -72,9 +72,10 @@ add_executable(GenesisMathTests
 )
 
 target_link_libraries(GenesisMathTests
-    GTest::gtest_main
-    GTest::gmock
-    genesis::math
+    PRIVATE
+        GTest::gtest_main
+        GTest::gmock
+        genesis::math
 )
 
 target_include_directories(GenesisMathTests
