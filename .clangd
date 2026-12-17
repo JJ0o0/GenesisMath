@@ -3,3 +3,8 @@ CompileFlags:
     Add:
         - -std=c++20
         - -I../../src
+---
+If:
+    PathMatch: benchmarks/.*
+CompileFlags:
+    CompilationDatabase: build/benchmarks

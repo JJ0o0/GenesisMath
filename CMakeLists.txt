@@ -13,6 +13,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(GENESIS_MATH_BUILD_TESTS "Build GenesisMath tests" OFF)
 option(GENESIS_MATH_BUILD_DOCS "Build GenesisMath documentation" OFF)
+option(GENESIS_MATH_BUILD_BENCHMARKS "Build GenesisMath benchmarks" OFF)
 
 if(GENESIS_MATH_BUILD_TESTS AND NOT TARGET GTest::gtest_main)
     message(STATUS "Installing GoogleTest using FetchContent")
@@ -49,6 +50,22 @@ if(GENESIS_MATH_BUILD_DOCS)
     )
 endif()
 
+if (GENESIS_MATH_BUILD_BENCHMARKS AND NOT TARGET benchmark::benchmark_main)
+    message(STATUS "Installing GoogleBenchmark using FetchContent")
+    include(FetchContent)
+    FetchContent_Declare(
+        benchmark
+        GIT_REPOSITORY https://github.com/google/benchmark.git
+        GIT_TAG        192ef10025eb2c4cdd392bc502f0c852196baa48 # v1.9.5
+    )
+    
+    set(BENCHMARK_ENABLE_TESTING OFF)
+    set(BENCHMARK_ENABLE_INSTALL OFF)
+
+    FetchContent_MakeAvailable(benchmark)
+    message(STATUS "Installed GoogleBenchmark using FetchContent")
+endif()
+
 add_library(genesismath INTERFACE)
 add_library(genesis::math ALIAS genesismath)
 target_compile_features(genesismath INTERFACE cxx_std_20)
@@ -81,10 +98,16 @@ target_sources(genesismath PUBLIC
             "src/genesis/utilities/constants.hpp"
             "src/genesis/utilities/geometry.hpp"
             "src/genesis/utilities/scalar.hpp"
+            "src/genesis/utilities/angles.hpp"
 )
 
 if(GENESIS_MATH_BUILD_TESTS)
     message(STATUS "Building Tests")
     enable_testing()
     add_subdirectory(tests)
+endif()
+
+if(GENESIS_MATH_BUILD_BENCHMARKS)
+    message(STATUS "Building Benchmarks")
+    add_subdirectory(benchmarks)
 endif()
