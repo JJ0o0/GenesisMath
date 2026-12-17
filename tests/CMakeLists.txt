@@ -44,6 +44,21 @@ add_executable(GenesisMathTests
     "src/quaternions/quaternion_inverse_tests.cpp"
     "src/quaternions/quaternion_access_tests.cpp"
 
+    "src/transformations/transformation_constraints_tests.cpp"
+    "src/transformations/transformation_constexpr_tests.cpp"
+    "src/transformations/transform_direction_tests.cpp"
+    "src/transformations/transform_normal_tests.cpp"
+    "src/transformations/transform_point_tests.cpp"
+    "src/transformations/decompose_trs_tests.cpp"
+    "src/transformations/project_point_tests.cpp"
+    "src/transformations/orthographic_tests.cpp"
+    "src/transformations/perspective_tests.cpp"
+    "src/transformations/translation_tests.cpp"
+    "src/transformations/rotation_tests.cpp"
+    "src/transformations/scaling_tests.cpp"
+    "src/transformations/look_at_tests.cpp"
+    "src/transformations/trs_tests.cpp"
+
     "src/concepts/numeric_tests.cpp"
 
     "src/utilities/approx_equal_tests.cpp"

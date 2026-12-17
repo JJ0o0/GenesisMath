@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 project(
     GenesisMath
-    VERSION 0.4.0
+    VERSION 0.5.0
     LANGUAGES CXX
 )
 
@@ -71,6 +71,9 @@ target_sources(genesismath PUBLIC
 
             "src/genesis/quaternions/quaternion.hpp"
             
+            "src/genesis/transformations/transformations.hpp"
+            "src/genesis/transformations/conventions.hpp"
+
             "src/genesis/concepts/numeric.hpp"
 
             "src/genesis/utilities/approx_equal.hpp"

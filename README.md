@@ -33,8 +33,8 @@ from scratch for the Genesis Engine. It can also be used as
 a standalone library in other C++ projects.
 
 The library provides generic vectors, matrices, quaternions,
-and mathematical utilities for computer graphics, game
-development, and general linear algebra.
+geometric transformations, and mathematical utilities for
+computer graphics, game development, and general linear algebra.
 
 The library has no external runtime dependencies and is
 currently under development.
@@ -215,6 +215,58 @@ the computed axis magnitude is zero.
 For rotation interpolation, `nlerp()` and `slerp()` expect unit
 quaternions and choose the shortest rotational path.
 Interpolation factors are not clamped.
+
+### Geometric transformations
+
+GenesisMath provides functions for constructing and applying
+three-dimensional transformations using homogeneous 4x4 matrices.
+
+| Function | Description |
+| -------- | ----------- |
+| `translation()` | Constructs a translation matrix |
+| `scaling()` | Constructs a scaling matrix |
+| `rotation()` | Constructs a rotation matrix from a quaternion |
+| `trs()` | Composes translation, rotation, and scaling |
+| `decompose_trs()` | Extracts the components of a TRS transformation |
+| `transform_point()` | Transforms a point |
+| `transform_direction()` | Transforms a direction vector |
+| `transform_normal()` | Transforms a surface normal |
+| `project_point()` | Transforms a point and performs homogeneous division |
+| `look_at()` | Constructs a view matrix |
+| `perspective()` | Constructs a perspective projection matrix |
+| `orthographic()` | Constructs an orthographic projection matrix |
+
+Transformation functions support floating-point component types
+and both matrix storage layouts.
+
+TRS matrices are composed as `T * R * S`. When applied to a column
+vector, scaling is performed first, followed by rotation and translation.
+
+The `decompose_trs()` function returns `std::optional<TrsComponents<T>>`.
+Matrices containing unsupported shear, zero scaling factors,
+non-finite components, or a non-affine last row cannot be decomposed.
+
+Surface normals are transformed using the inverse transpose of
+the linear transformation. The resulting normal is not automatically
+normalized.
+
+#### Coordinate conventions
+
+| Convention | Default | Supported alternatives |
+| ---------- | ------- | ---------------------- |
+| Matrix storage | Column-major | Row-major |
+| Handedness | Right-handed | Left-handed |
+| Clip depth range | [0, 1] | [-1, 1] |
+
+View and projection functions support explicit handedness selection.
+Perspective and orthographic projections also support configurable
+normalized depth ranges.
+
+Right-handed cameras face the negative Z axis. Left-handed cameras
+face the positive Z axis.
+
+Angles are expressed in radians. Projection matrices do not apply
+vertical-axis inversion.
 
 ### Approximate equality
 
@@ -431,6 +483,71 @@ int main()
 }
 ```
 
+### Transformation example
+
+```cpp
+#include <genesis/math.hpp>
+#include <numbers>
+
+using namespace genesis::math;
+
+int main()
+{
+    const auto orientation = Quaternion<float>::from_axis_angle(
+        Vector3{0.0f, 0.0f, 1.0f},
+        std::numbers::pi_v<float> / 2.0f
+    );
+
+    const auto model = trs(
+        Vector3{5, 0, 0},
+        orientation,
+        Vector3{2, 2, 2}
+    );
+
+    const auto point = transform_point(model, Vector3{1, 0, 0});
+    // Approximately {5, 2, 0}.
+
+    const auto direction = transform_direction(
+        model, Vector3{1, 0, 0}
+    );
+    // Approximately {0, 2, 0}.
+}
+```
+
+### View and projection example
+
+```cpp
+#include <genesis/math.hpp>
+#include <numbers>
+
+using namespace genesis::math;
+
+int main()
+{
+    const auto view = look_at(
+        Vector3{0, 0, 5},
+        Vector3{0, 0, 0},
+        Vector3{0, 1, 0}
+    );
+
+    const auto projection = perspective(
+        std::numbers::pi_v<float> / 2.0f,
+        16.0f / 9.0f,
+        0.1f,
+        100.0f
+    );
+
+    const auto projected = project_point(
+        projection * view,
+        Vector3{0, 0, 0}
+    );
+
+    if (projected.has_value()) {
+        const auto ndc = projected.value();
+    }
+}
+```
+
 ### Storage layouts
 
 Matrices use column-major storage by default.
@@ -449,8 +566,8 @@ participate in arithmetic operations.
 
 ### Compile-time evaluation
 
-Vectors, matrices, and quaternions support constant evaluation
-where applicable:
+Vectors, matrices, quaternions, and selected geometric
+transformation operations support constant evaluation in C++20:
 
 ```cpp
 #include <genesis/math.hpp>
@@ -472,6 +589,14 @@ constexpr Quaternion<float> i{0, 1, 0, 0};
 constexpr Quaternion<float> j{0, 0, 1, 0};
 
 static_assert(i * j == Quaternion<float>{0, 0, 0, 1});
+
+constexpr auto model = trs(
+    Vector3{5, 0, 0},
+    Quaternion<float>::identity(),
+    Vector3{2, 3, 4}
+);
+
+static_assert(transform_point(model, Vector3{1, 2, 3}) == Vector3{7, 6, 12});
 ```
 
 Operations that depend on standard square root or trigonometric
@@ -495,7 +620,8 @@ cmake --workflow --preset release
 
 The test suite covers runtime behavior, compile-time evaluation,
 type constraints, storage layouts, mathematical properties,
-quaternion rotations, matrix conversions, and interpolation.
+quaternion operations, affine transformations, TRS decomposition,
+view matrices, and projection conventions.
 
 Tests are disabled by default when configuring the library
 without presets. They can be enabled through the
@@ -528,7 +654,7 @@ Open `build/docs/docs/html/index.html` in your browser.
 - [x] Matrices
 - [x] Generic vectors and numeric component types
 - [x] Quaternions
-- [ ] Geometric transformations
+- [x] Geometric transformations
 - [ ] Additional mathematical utilities
 - [ ] Performance benchmarks
 - [ ] Performance optimization
