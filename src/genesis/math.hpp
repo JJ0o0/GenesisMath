@@ -36,6 +36,11 @@
 #include <genesis/concepts/numeric.hpp>
 
 #include <genesis/utilities/approx_equal.hpp>
+#include <genesis/utilities/interpolation.hpp>
+#include <genesis/utilities/constants.hpp>
+#include <genesis/utilities/geometry.hpp>
+#include <genesis/utilities/angles.hpp>
+#include <genesis/utilities/scalar.hpp>
 
 #include <genesis/vectors/vector_traits.hpp>
 #include <genesis/vectors/vector2.hpp>
