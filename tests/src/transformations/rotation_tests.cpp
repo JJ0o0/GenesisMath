@@ -1,6 +1,7 @@
 #include <genesis/transformations/transformations.hpp>
 #include <genesis/quaternions/quaternion.hpp>
 #include <genesis/matrices/matrix_layout.hpp>
+#include <genesis/utilities/constants.hpp>
 #include <genesis/matrices/matrix.hpp>
 #include <genesis/vectors/vector3.hpp>
 #include <genesis/vectors/vector.hpp>
@@ -10,7 +11,6 @@
 #include <gtest/gtest.h>
 
 #include <stdexcept>
-#include <numbers>
 
 using namespace genesis::math;
 using namespace genesis::math::tests;
@@ -28,7 +28,7 @@ TEST(RotationTest, RotationAroundZ) {
     };
 
     const Vector3 axis { 0, 0, 1 };
-    const float angle = std::numbers::pi_v<float> / 2.0f;
+    const float angle = HALF_PI<float>;
 
     const auto quaternion = Quaternion<float>::from_axis_angle(axis, angle);
     expect_matrix_near(rotation(quaternion), expected);
@@ -43,7 +43,7 @@ TEST(RotationTest, RowMajor) {
     };
 
     const Vector3 axis { 0, 0, 1 };
-    const float angle = std::numbers::pi_v<float> / 2.0f;
+    const float angle = HALF_PI<float>;
 
     const auto quaternion = Quaternion<float>::from_axis_angle(axis, angle);
     const auto result = rotation<MatrixLayout::RowMajor>(quaternion);

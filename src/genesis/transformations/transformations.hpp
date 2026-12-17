@@ -4,13 +4,13 @@
 #include <genesis/utilities/approx_equal.hpp>
 #include <genesis/quaternions/quaternion.hpp>
 #include <genesis/matrices/matrix_layout.hpp>
+#include <genesis/utilities/constants.hpp>
 #include <genesis/matrices/matrix.hpp>
 #include <genesis/vectors/vector.hpp>
 
 #include <stdexcept>
 #include <concepts>
 #include <optional>
-#include <numbers>
 #include <cstddef>
 #include <cmath>
 
@@ -602,7 +602,7 @@ namespace genesis::math {
         const T near_plane,
         const T far_plane
     ) {
-        if (fov_y <= T{0} || fov_y >= std::numbers::pi_v<T>) {
+        if (fov_y <= T{0} || fov_y >= PI<T>) {
             throw std::domain_error("Field of view must be between 0 and pi radians");
         }
 

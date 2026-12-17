@@ -462,6 +462,178 @@ evaluation in C++20:
 TRS decomposition, view matrix construction, and projection
 matrix construction are runtime operations.
 
+### Mathematical utilities
+
+| Header | Description |
+| ------ | ----------- |
+| `genesis/utilities/constants.hpp` | Mathematical constants and angular conversion factors |
+| `genesis/utilities/angles.hpp` | Angular conversion and normalization |
+| `genesis/utilities/interpolation.hpp` | Scalar interpolation and range mapping |
+| `genesis/utilities/scalar.hpp` | Scalar mathematical operations |
+| `genesis/utilities/geometry.hpp` | Vector geometry operations |
+
+#### Mathematical constants
+
+Constants are defined as variable templates constrained to
+floating-point types. The default component type is `float`.
+
+| Constant | Description |
+| -------- | ----------- |
+| @ref genesis::math::PI | Pi |
+| @ref genesis::math::TWO_PI | Twice pi |
+| @ref genesis::math::HALF_PI | Half of pi |
+| @ref genesis::math::QUARTER_PI | One quarter of pi |
+| @ref genesis::math::INV_PI | Reciprocal of pi |
+| @ref genesis::math::INV_TWO_PI | Reciprocal of twice pi |
+| @ref genesis::math::DEG_TO_RAD | Degrees-to-radians conversion factor |
+| @ref genesis::math::RAD_TO_DEG | Radians-to-degrees conversion factor |
+| @ref genesis::math::E | Euler's number |
+| @ref genesis::math::SQRT_TWO | Positive square root of two |
+
+The constants are available at compile time. Fundamental values
+are obtained from the C++20 standard library's mathematical constants.
+
+#### Angular utilities
+
+| Function | Description |
+| -------- | ----------- |
+| @ref genesis::math::degrees_to_radians | Converts an angle to radians |
+| @ref genesis::math::radians_to_degrees | Converts an angle to degrees |
+| @ref genesis::math::wrap_angle | Removes complete revolutions from an angle |
+
+Angular conversion does not restrict the input to a single revolution.
+
+The `wrap_angle()` function returns an equivalent angle within
+the half-open interval:
+
+\f[
+[-\pi,\pi)
+\f]
+
+Positive pi is mapped to negative pi.
+
+#### Scalar interpolation
+
+| Function | Description |
+| -------- | ----------- |
+| @ref genesis::math::inverse_lerp | Computes an interpolation factor |
+| @ref genesis::math::remap | Maps a value between intervals |
+| @ref genesis::math::smoothstep | Computes a cubic interpolation factor |
+| @ref genesis::math::smootherstep | Computes a quintic interpolation factor |
+| @ref genesis::math::saturate | Clamps a value to [0, 1] |
+
+Inverse linear interpolation computes:
+
+\f[
+t = \frac{x-a}{b-a}
+\f]
+
+When the source endpoints are equal, zero is returned.
+Range mapping uses inverse interpolation followed by linear
+interpolation over the destination interval.
+
+Neither `inverse_lerp()` nor `remap()` clamps the interpolation
+factor, allowing values outside the source interval.
+
+When the source endpoints of `remap()` are equal, the first
+destination endpoint is returned.
+
+The `smoothstep()` function uses the cubic polynomial:
+
+\f[
+f(t)=3t^2-2t^3
+\f]
+
+Its first derivative is zero at both endpoints.
+
+The `smootherstep()` function uses the quintic polynomial:
+
+\f[
+f(t)=6t^5-15t^4+10t^3
+\f]
+
+Both its first and second derivatives are zero at the endpoints.
+
+For both functions, the interpolation factor is normalized
+and clamped before evaluating the polynomial. Reversed
+intervals are supported.
+
+#### Vector geometry
+
+| Function | Description |
+| -------- | ----------- |
+| @ref genesis::math::angle_between | Unsigned angle between two vectors |
+| @ref genesis::math::reflect | Reflection across a surface |
+| @ref genesis::math::project | Orthogonal vector projection |
+| @ref genesis::math::reject | Orthogonal vector rejection |
+| @ref genesis::math::refract | Refraction through a surface |
+
+All vector geometry utilities support dimensions 2, 3, and 4.
+
+Integral component types are promoted to `double`. Floating-point
+component types are preserved.
+
+The angle between two vectors is expressed in radians:
+
+\f[
+\theta = \arccos\left(
+    \frac{\vec{a}\cdot\vec{b}}
+         {\|\vec{a}\|\|\vec{b}\|}
+\right)
+\f]
+
+The result is within the interval [0, π]. Zero-length vectors
+do not define an angle.
+
+Projection and rejection decompose a vector into parallel and
+perpendicular components relative to a reference direction:
+
+\f[
+\vec{a} =
+\mathrm{proj}_{\vec{b}}\vec{a} +
+\mathrm{rej}_{\vec{b}}\vec{a}
+\f]
+
+Reflection reverses the component parallel to the surface normal
+while preserving the perpendicular component. The normal does
+not need to have unit magnitude.
+
+Refraction follows Snell's law. The supplied ratio must correspond
+to the refractive index of the incident medium divided by that of
+the transmitted medium:
+
+\f[
+\eta = \frac{n_1}{n_2}
+\f]
+
+The incident vector and the surface normal are normalized internally.
+The normal must point towards the incident medium.
+
+Undefined geometric results are represented by `std::nullopt`.
+Refraction also returns `std::nullopt` for invalid refractive
+index ratios, incorrectly oriented normals, and total internal
+reflection.
+
+#### Compile-time evaluation
+
+The following utilities support constant evaluation in C++20:
+
+- Mathematical constants.
+- `degrees_to_radians()`.
+- `radians_to_degrees()`.
+- `inverse_lerp()`.
+- `remap()`.
+- `smoothstep()`.
+- `smootherstep()`.
+- `saturate()`.
+- `reflect()`.
+- `project()`.
+- `reject()`.
+
+Angle wrapping, angle computation, and refraction depend on
+standard mathematical functions that do not support portable
+constant evaluation in C++20.
+
 ### Approximate equality
 
 GenesisMath provides the @ref genesis::math::approx_equal
@@ -957,6 +1129,88 @@ static_assert(
 );
 \endcode
 
+### Angular conversion
+
+\code{.cpp}
+constexpr float angle = degrees_to_radians(90.0f);
+
+static_assert(approx_equal(angle, HALF_PI<float>));
+
+const auto wrapped = wrap_angle(PI<float> * 1.5f);
+// Approximately -HALF_PI<float>.
+\endcode
+
+### Scalar interpolation
+
+\code{.cpp}
+constexpr float factor = inverse_lerp(20.0f, 60.0f, 30.0f);
+static_assert(factor == 0.25f);
+
+constexpr float mapped = remap(
+    30.0f, 20.0f, 60.0f, 0.0f, 100.0f
+);
+
+static_assert(mapped == 25.0f);
+
+constexpr float smooth = smoothstep(0.0f, 1.0f, 0.25f);
+constexpr float smoother = smootherstep(0.0f, 1.0f, 0.25f);
+\endcode
+
+### Scalar saturation
+
+\code{.cpp}
+static_assert(saturate(-1.0f) == 0.0f);
+static_assert(saturate(0.5f) == 0.5f);
+static_assert(saturate(2.0f) == 1.0f);
+\endcode
+
+### Vector reflection
+
+\code{.cpp}
+const Vector3 incident{1, -2, 0};
+const Vector3 normal{0, 1, 0};
+
+const auto reflected = reflect(incident, normal);
+
+if (reflected.has_value()) {
+    const auto result = reflected.value();
+    // {1, 2, 0}
+}
+\endcode
+
+### Vector projection and rejection
+
+\code{.cpp}
+const Vector2i vector{1, 0};
+const Vector2i onto{1, 1};
+
+const auto projected = project(vector, onto);
+const auto rejected = reject(vector, onto);
+\endcode
+
+The projected vector is (0.5, 0.5), while the rejected
+vector is (0.5, -0.5).
+
+Both results contain vectors with double-precision components,
+despite the integral input types.
+
+### Vector refraction
+
+\code{.cpp}
+const Vector3 incident{3, -4, 0};
+const Vector3 normal{0, 1, 0};
+
+const auto transmitted = refract(incident, normal, 0.5f);
+
+if (transmitted.has_value()) {
+    const auto direction = transmitted.value();
+    // Approximately {0.3, -0.953939, 0}.
+}
+\endcode
+
+The result represents a unit direction rather than preserving
+the magnitude of the incident vector.
+
 ### Approximate scalar comparison
 
 \code{.cpp}
@@ -1043,7 +1297,13 @@ The test suite covers:
 - Point, direction, and normal transformations.
 - View and projection matrix construction.
 - Handedness and normalized depth conventions.
+- Mathematical constants and angular conversions.
+- Angle wrapping and interval boundaries.
+- Scalar interpolation and range mapping.
+- Vector reflection, projection, and rejection.
+- Refraction and total internal reflection.
 - Storage layout compatibility.
+- Numeric promotion in geometric utilities.
 - Element access and const-correctness.
 - Compile-time type constraints.
 - Constant evaluation.
@@ -1091,7 +1351,7 @@ The generated HTML files are located in
 - [x] Generic vectors and numeric component types
 - [x] Quaternions
 - [x] Geometric transformations
-- [ ] Additional mathematical utilities
+- [x] Additional mathematical utilities
 - [ ] Performance benchmarks
 - [ ] Performance optimization
 

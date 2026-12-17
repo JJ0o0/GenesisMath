@@ -1,4 +1,5 @@
 #include <genesis/transformations/transformations.hpp>
+#include <genesis/utilities/constants.hpp>
 #include <genesis/vectors/vector3.hpp>
 
 #include <vectors/vector_helpers.hpp>
@@ -9,7 +10,7 @@ using namespace genesis::math;
 using namespace genesis::math::tests;
 
 TEST(PerspectiveTest, RightHandedZeroToOne) {
-    const auto matrix = perspective<MatrixLayout::ColumnMajor, Handedness::RightHanded, ClipDepthRange::ZeroToOne>(std::numbers::pi_v<float> / 2, 2.0f, 1.0f, 9.0f);
+    const auto matrix = perspective<MatrixLayout::ColumnMajor, Handedness::RightHanded, ClipDepthRange::ZeroToOne>(HALF_PI<float>, 2.0f, 1.0f, 9.0f);
     
     const auto near_point = project_point(matrix, Vector3{0, 0, -1});
     const auto far_point = project_point(matrix, Vector3{0, 0, -9});
@@ -21,7 +22,7 @@ TEST(PerspectiveTest, RightHandedZeroToOne) {
 }
 
 TEST(PerspectiveTest, RightHandedNegativeOneToOne) {
-    const auto matrix = perspective<MatrixLayout::ColumnMajor, Handedness::RightHanded, ClipDepthRange::NegativeOneToOne>(std::numbers::pi_v<float> / 2, 2.0f, 1.0f, 9.0f);
+    const auto matrix = perspective<MatrixLayout::ColumnMajor, Handedness::RightHanded, ClipDepthRange::NegativeOneToOne>(HALF_PI<float>, 2.0f, 1.0f, 9.0f);
     
     const auto near_point = project_point(matrix, Vector3{0, 0, -1});
     const auto far_point = project_point(matrix, Vector3{0, 0, -9});
@@ -33,7 +34,7 @@ TEST(PerspectiveTest, RightHandedNegativeOneToOne) {
 }
 
 TEST(PerspectiveTest, LeftHandedZeroToOne) {
-    const auto matrix = perspective<MatrixLayout::ColumnMajor, Handedness::LeftHanded, ClipDepthRange::ZeroToOne>(std::numbers::pi_v<float> / 2, 2.0f, 1.0f, 9.0f);
+    const auto matrix = perspective<MatrixLayout::ColumnMajor, Handedness::LeftHanded, ClipDepthRange::ZeroToOne>(HALF_PI<float>, 2.0f, 1.0f, 9.0f);
     
     const auto near_point = project_point(matrix, Vector3{0, 0, 1});
     const auto far_point = project_point(matrix, Vector3{0, 0, 9});
@@ -45,7 +46,7 @@ TEST(PerspectiveTest, LeftHandedZeroToOne) {
 }
 
 TEST(PerspectiveTest, LeftHandedNegativeOneToOne) {
-    const auto matrix = perspective<MatrixLayout::ColumnMajor, Handedness::LeftHanded, ClipDepthRange::NegativeOneToOne>(std::numbers::pi_v<float> / 2, 2.0f, 1.0f, 9.0f);
+    const auto matrix = perspective<MatrixLayout::ColumnMajor, Handedness::LeftHanded, ClipDepthRange::NegativeOneToOne>(HALF_PI<float>, 2.0f, 1.0f, 9.0f);
     
     const auto near_point = project_point(matrix, Vector3{0, 0, 1});
     const auto far_point = project_point(matrix, Vector3{0, 0, 9});
@@ -57,7 +58,7 @@ TEST(PerspectiveTest, LeftHandedNegativeOneToOne) {
 }
 
 TEST(PerspectiveTest, RowMajor) {
-    const auto matrix = perspective<MatrixLayout::RowMajor>(std::numbers::pi_v<float> / 2, 2.0f, 1.0f, 9.0f);
+    const auto matrix = perspective<MatrixLayout::RowMajor>(HALF_PI<float>, 2.0f, 1.0f, 9.0f);
     
     const auto result = project_point(matrix, Vector3{2, 1, -1});
     ASSERT_TRUE(result.has_value());

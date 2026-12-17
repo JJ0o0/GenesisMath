@@ -1,17 +1,17 @@
 #include <genesis/quaternions/quaternion.hpp>
+#include <genesis/utilities/constants.hpp>
 #include <genesis/vectors/vector.hpp>
 
 #include <gtest/gtest.h>
 
 #include <stdexcept>
-#include <numbers>
 
 using namespace genesis::math;
 
 TEST(QuaternionRotationTest, FromAxisAngle) {
     const Quaternion<float> q = Quaternion<float>::from_axis_angle(
         Vector<3, float>{ 0.0f, 1.0f, 0.0f }, 
-        std::numbers::pi_v<float> / 2.0f
+        HALF_PI<float>
     );
 
     EXPECT_NEAR(q.magnitude(), 1.0f, 1e-6f);
@@ -24,7 +24,7 @@ TEST(QuaternionRotationTest, FromAxisAngle) {
 TEST(QuaternionRotationTest, FromNonUnitAxis) {
     const Quaternion<float> q = Quaternion<float>::from_axis_angle(
         Vector<3, float>{ 0.0f, 5.0f, 0.0f }, 
-        std::numbers::pi_v<float> / 2.0f
+        HALF_PI<float>
     );
 
     EXPECT_NEAR(q.magnitude(), 1.0f, 1e-6f);
@@ -37,7 +37,7 @@ TEST(QuaternionRotationTest, FromNonUnitAxis) {
 TEST(QuaternionRotationTest, FromZeroAxis) {
     EXPECT_THROW((Quaternion<float>::from_axis_angle(
         Vector<3, float>{ 0.0f, 0.0f, 0.0f }, 
-        std::numbers::pi_v<float> / 2.0f
+        HALF_PI<float>
     )), std::domain_error);
 }
 
@@ -62,7 +62,7 @@ TEST(QuaternionRotationTest, RotateAroundX) {
 
     const Quaternion<float> q = Quaternion<float>::from_axis_angle(
         Vector<3, float>{ 1.0f, 0.0f, 0.0f },
-        std::numbers::pi_v<float> / 2.0f
+        HALF_PI<float>
     );
     
     const Vector<3, float> rotated = q.rotate(vec3);
@@ -76,7 +76,7 @@ TEST(QuaternionRotationTest, RotateAroundY) {
 
     const Quaternion<float> q = Quaternion<float>::from_axis_angle(
         Vector<3, float>{ 0.0f, 1.0f, 0.0f },
-        std::numbers::pi_v<float> / 2.0f
+        HALF_PI<float>
     );
     
     const Vector<3, float> rotated = q.rotate(vec3);
@@ -90,7 +90,7 @@ TEST(QuaternionRotationTest, RotateAroundZ) {
 
     const Quaternion<float> q = Quaternion<float>::from_axis_angle(
         Vector<3, float>{ 0.0f, 0.0f, 1.0f },
-        std::numbers::pi_v<float> / 2.0f
+        HALF_PI<float>
     );
     
     const Vector<3, float> rotated = q.rotate(vec3);
@@ -104,7 +104,7 @@ TEST(QuaternionRotationTest, RotateNegativeAngle) {
 
     const Quaternion<float> q = Quaternion<float>::from_axis_angle(
         Vector<3, float>{ 0.0f, 0.0f, 1.0f },
-        -std::numbers::pi_v<float> / 2.0f
+        -HALF_PI<float>
     );
     
     const Vector<3, float> rotated = q.rotate(vec3);
@@ -118,7 +118,7 @@ TEST(QuaternionRotationTest, RotateNonUnitQuaternion) {
 
     const Quaternion<float> q = Quaternion<float>::from_axis_angle(
         Vector<3, float>{ 0.0f, 0.0f, 1.0f },
-        std::numbers::pi_v<float> / 2.0f
+        HALF_PI<float>
     ) * 3.0f;
     
     const Vector<3, float> rotated = q.rotate(vec3);
@@ -139,7 +139,7 @@ TEST(QuaternionRotationTest, RotationPreservesMagnitude) {
 
     const Quaternion<float> q = Quaternion<float>::from_axis_angle(
         Vector<3, float>{ 1.0f, 2.0f, 3.0f },
-        std::numbers::pi_v<float> / 3.0f
+        PI<float> / 3.0f
     ) * 3.0f;
     
     const Vector<3, float> rotated = q.rotate(vec3);
@@ -152,12 +152,12 @@ TEST(QuaternionRotationTest, RotationComposition) {
 
     const Quaternion<float> q1 = Quaternion<float>::from_axis_angle(
         Vector<3, float>{ 0.0f, 0.0f, 1.0f },
-        std::numbers::pi_v<float> / 2.0f
+        HALF_PI<float>
     );
 
     const Quaternion<float> q2 = Quaternion<float>::from_axis_angle(
         Vector<3, float>{ 1.0f, 0.0f, 0.0f },
-        std::numbers::pi_v<float> / 2.0f
+        HALF_PI<float>
     );
 
     const Vector<3, float> first = q1.rotate(vec3);
@@ -184,7 +184,7 @@ TEST(QuaternionRotationTest, InverseRotation) {
 
     const Quaternion<float> q = Quaternion<float>::from_axis_angle(
         Vector<3, float>{ 0.0f, 1.0f, 0.0f },
-        std::numbers::pi_v<float> / 2.0f
+        HALF_PI<float>
     );
 
     const Vector<3, float> rotated = q.rotate(vec3);
@@ -205,7 +205,7 @@ TEST(QuaternionRotationTest, NegatedQuaternionRotation) {
 
     const Quaternion<float> q = Quaternion<float>::from_axis_angle(
         Vector<3, float>{ 0.0f, 1.0f, 0.0f },
-        std::numbers::pi_v<float> / 2.0f
+        HALF_PI<float>
     );
 
     const Quaternion<float> neg_q = -q;
