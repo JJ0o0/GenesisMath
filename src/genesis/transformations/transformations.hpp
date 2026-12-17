@@ -206,7 +206,7 @@ namespace genesis::math {
 
         const Vector<3, T> camera_up = Hand == Handedness::RightHanded ? right.cross(forward) : forward.cross(right);
 
-        constexpr T sign = Hand == Handedness::RightHanded ? T{-1} : T{-1};
+        constexpr T sign = Hand == Handedness::RightHanded ? T{-1} : T{1};
         return Matrix<4, 4, T, Layout>{
             right.x, right.y, right.z, -(right.dot(eye)),
             camera_up.x, camera_up.y, camera_up.z, -(camera_up.dot(eye)),
