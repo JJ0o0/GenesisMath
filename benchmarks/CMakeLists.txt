@@ -11,6 +11,13 @@ add_executable(GenesisMathBenchmarks
     "src/matrices/matrix_scalar_benchmarks.cpp"
     "src/matrices/matrix_transpose_benchmarks.cpp"
     "src/matrices/matrix_algorithms_benchmarks.cpp"
+
+    "src/quaternions/quaternion_arithmetic_benchmarks.cpp"
+    "src/quaternions/quaternion_geometry_benchmarks.cpp"
+    "src/quaternions/quaternion_rotation_benchmarks.cpp"
+    "src/quaternions/quaternion_normalization_benchmarks.cpp"
+    "src/quaternions/quaternion_interpolation_benchmarks.cpp"
+    "src/quaternions/quaternion_conversion_benchmarks.cpp"
 )
 
 target_link_libraries(GenesisMathBenchmarks
