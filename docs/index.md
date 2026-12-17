@@ -12,8 +12,8 @@ for the Genesis Engine. It can be used independently of
 the engine and has no external runtime dependencies.
 
 The library provides generic vectors, matrices, quaternions,
-and mathematical utilities for computer graphics, game development,
-and general linear algebra.
+geometric transformations, and mathematical utilities for computer
+graphics, game development, and general linear algebra.
 
 ## Features
 
@@ -254,6 +254,213 @@ Interpolation factors are not clamped.
   identical rotations.
 
 The interpolation factor normally lies in the interval [0, 1].
+
+### Geometric transformations
+
+| Type | Header |
+| ---- | ------ |
+| @ref genesis::math::TrsComponents | `genesis/transformations/transformations.hpp` |
+| @ref genesis::math::Handedness | `genesis/transformations/conventions.hpp` |
+| @ref genesis::math::ClipDepthRange | `genesis/transformations/conventions.hpp` |
+
+Geometric transformation functions operate on floating-point
+vectors, quaternions, and homogeneous 4x4 matrices.
+
+| Function | Description |
+| -------- | ----------- |
+| @ref genesis::math::translation | Translation matrix construction |
+| @ref genesis::math::scaling | Scaling matrix construction |
+| @ref genesis::math::rotation | Rotation matrix construction |
+| @ref genesis::math::trs | TRS composition |
+| @ref genesis::math::decompose_trs | TRS decomposition |
+| @ref genesis::math::transform_point | Point transformation |
+| @ref genesis::math::transform_direction | Direction transformation |
+| @ref genesis::math::transform_normal | Surface normal transformation |
+| @ref genesis::math::project_point | Homogeneous point projection |
+| @ref genesis::math::look_at | View matrix construction |
+| @ref genesis::math::perspective | Perspective projection |
+| @ref genesis::math::orthographic | Orthographic projection |
+
+All transformation functions support row-major and column-major
+matrix storage.
+
+#### TRS transformations
+
+Translation, rotation, and scaling can be composed into a single
+affine transformation:
+
+\f[
+M = TRS
+\f]
+
+GenesisMath uses column vectors. The rightmost transformation is
+applied first:
+
+\f[
+p' = T(R(Sp))
+\f]
+
+The scaling factors may be positive, negative, or zero.
+Zero scaling along any axis produces a singular transformation.
+
+#### TRS decomposition
+
+The `decompose_trs()` function attempts to recover the position,
+orientation, and scale of an affine transformation.
+
+The resulting components are stored in `TrsComponents<T>`.
+
+Scaling factors are obtained from the lengths of the three
+linear basis vectors. Dividing each basis vector by its length
+produces the rotation basis.
+
+The function returns `std::nullopt` when:
+
+- The last row is not exactly (0, 0, 0, 1).
+- A matrix component is non-finite.
+- A computed scaling factor is zero or non-finite.
+- The recovered rotation basis is not approximately orthonormal.
+
+If the normalized basis represents a reflection, the sign is
+assigned to the X scaling factor.
+
+TRS decomposition is not unique. The recovered components may
+differ from those originally used to construct the matrix,
+while representing the same transformation.
+
+#### Points and directions
+
+Points and directions are distinguished by their homogeneous
+coordinate.
+
+A point is represented as:
+
+\f[
+p =
+\begin{bmatrix}
+x \\
+y \\
+z \\
+1
+\end{bmatrix}
+\f]
+
+A direction is represented as:
+
+\f[
+d =
+\begin{bmatrix}
+x \\
+y \\
+z \\
+0
+\end{bmatrix}
+\f]
+
+The zero homogeneous component prevents translation from
+affecting direction vectors.
+
+Neither `transform_point()` nor `transform_direction()`
+performs homogeneous division.
+
+#### Surface normals
+
+A surface normal must remain perpendicular to the tangent
+vectors of the transformed surface.
+
+For a linear transformation A, the normal transformation is:
+
+\f[
+n' = (A^{-1})^T n
+\f]
+
+The `transform_normal()` function extracts the upper-left 3x3
+block of the supplied matrix and applies its inverse transpose.
+
+It returns `std::nullopt` when the linear block cannot be inverted.
+The resulting vector is not normalized automatically.
+
+#### View matrices
+
+The `look_at()` function constructs a view matrix from a
+camera position, a target position, and a reference up vector.
+
+The resulting matrix maps world-space coordinates into
+view-space coordinates.
+
+| Handedness | Viewing direction |
+| ---------- | ----------------- |
+| `Handedness::RightHanded` | Negative Z axis |
+| `Handedness::LeftHanded` | Positive Z axis |
+
+Right-handed view matrices are used by default.
+
+A zero-length viewing direction or a zero-length computed
+right vector causes `std::domain_error` to be thrown.
+
+#### Projection matrices
+
+GenesisMath supports perspective and orthographic projections.
+
+Both projection functions allow the handedness and normalized
+depth range to be selected independently of the matrix
+storage layout.
+
+| Depth convention | Near plane | Far plane |
+| ---------------- | ---------- | --------- |
+| `ClipDepthRange::ZeroToOne` | 0 | 1 |
+| `ClipDepthRange::NegativeOneToOne` | -1 | 1 |
+
+The default depth convention is `ClipDepthRange::ZeroToOne`.
+
+Perspective projection requires a vertical field of view
+between zero and pi radians, a positive aspect ratio, and
+positive near and far distances with near less than far.
+
+Orthographic projection requires ordered horizontal,
+vertical, and depth boundaries. Its near and far plane
+parameters may be negative.
+
+Both functions reject non-finite parameters and throw
+`std::domain_error` for invalid arguments.
+
+Projection matrices do not invert the vertical axis.
+
+#### Homogeneous division
+
+The `project_point()` function transforms a point and converts
+the resulting homogeneous coordinates into Cartesian coordinates:
+
+\f[
+p' =
+\begin{bmatrix}
+x'/w' \\
+y'/w' \\
+z'/w'
+\end{bmatrix}
+\f]
+
+The function returns `std::nullopt` when the resulting
+homogeneous component is zero.
+
+Clipping and viewport transformation are not performed.
+
+#### Compile-time evaluation
+
+The following transformation functions support constant
+evaluation in C++20:
+
+- `translation()`
+- `scaling()`
+- `rotation()`
+- `trs()`
+- `transform_point()`
+- `transform_direction()`
+- `transform_normal()`
+- `project_point()`
+
+TRS decomposition, view matrix construction, and projection
+matrix construction are runtime operations.
 
 ### Approximate equality
 
@@ -614,6 +821,142 @@ static_assert(i * i.inverse() == Quaternion<float>::identity());
 Operations that depend on standard trigonometric or square root
 functions do not support portable constant evaluation in C++20.
 
+### TRS composition
+
+\code{.cpp}
+#include <genesis/math.hpp>
+#include <numbers>
+
+using namespace genesis::math;
+
+const auto orientation = Quaternion<float>::from_axis_angle(
+    Vector3{0, 0, 1},
+    std::numbers::pi_v<float> / 2.0f
+);
+
+const auto matrix = trs(
+    Vector3{5, 0, 0},
+    orientation,
+    Vector3{2, 2, 2}
+);
+\endcode
+
+The resulting matrix applies uniform scaling, a rotation of
+90 degrees around the Z axis, and a translation along the X axis.
+
+### Transforming points and directions
+
+\code{.cpp}
+const auto point = transform_point(matrix, Vector3{1, 0, 0});
+// Approximately {5, 2, 0}.
+
+const auto direction = transform_direction(matrix, Vector3{1, 0, 0});
+// Approximately {0, 2, 0}.
+\endcode
+
+Both vectors are affected by the linear transformation.
+Only the point is affected by translation.
+
+### TRS decomposition
+
+\code{.cpp}
+const auto components = decompose_trs(matrix);
+
+if (components.has_value()) {
+    const auto reconstructed = trs(
+        components->position,
+        components->orientation,
+        components->scale
+    );
+
+    bool valid = reconstructed.approx_equal(matrix);
+}
+\endcode
+
+The reconstructed transformation may differ from the original
+matrix due to floating-point rounding.
+
+### Normal transformation
+
+\code{.cpp}
+const auto matrix = scaling(Vector3{2, 4, 1});
+
+const auto normal = transform_normal(
+    matrix,
+    Vector3{1, 1, 0}
+);
+
+if (normal.has_value()) {
+    const auto transformed = normal.value();
+    // {0.5, 0.25, 0}.
+}
+\endcode
+
+The normal transformation applies the inverse scaling factors
+in this example.
+
+The result can be normalized before use in lighting calculations.
+
+### View and projection matrices
+
+\code{.cpp}
+const auto view = look_at(
+    Vector3{0, 0, 5},
+    Vector3{0, 0, 0},
+    Vector3{0, 1, 0}
+);
+
+const auto projection = perspective(
+    std::numbers::pi_v<float> / 2.0f,
+    16.0f / 9.0f,
+    0.1f,
+    100.0f
+);
+
+const auto view_projection = projection * view;
+
+const auto projected = project_point(
+    view_projection,
+    Vector3{0, 0, 0}
+);
+\endcode
+
+This example uses a right-handed coordinate system and a
+normalized depth range of [0, 1].
+
+### Explicit projection conventions
+
+\code{.cpp}
+const auto projection = perspective<
+    MatrixLayout::RowMajor,
+    Handedness::LeftHanded,
+    ClipDepthRange::NegativeOneToOne
+>(
+    std::numbers::pi_v<float> / 2.0f,
+    1.0f,
+    1.0f,
+    10.0f
+);
+\endcode
+
+The resulting projection uses row-major storage, a left-handed
+view space, and a normalized depth range of [-1, 1].
+
+### Compile-time transformations
+
+\code{.cpp}
+constexpr auto model = trs(
+    Vector3{5, 0, 0},
+    Quaternion<float>::identity(),
+    Vector3{2, 3, 4}
+);
+
+static_assert(
+    transform_point(model, Vector3{1, 2, 3})
+    == Vector3{7, 6, 12}
+);
+\endcode
+
 ### Approximate scalar comparison
 
 \code{.cpp}
@@ -695,8 +1038,11 @@ The test suite covers:
 
 - Vector, matrix, and quaternion arithmetic.
 - Integral and floating-point vector component types.
-- Quaternion algebra, rotations, matrix conversions, and interpolation.
-- Geometric operations.
+- Quaternion rotations, matrix conversions, and interpolation.
+- Affine transformations and TRS decomposition.
+- Point, direction, and normal transformations.
+- View and projection matrix construction.
+- Handedness and normalized depth conventions.
 - Storage layout compatibility.
 - Element access and const-correctness.
 - Compile-time type constraints.
@@ -744,7 +1090,7 @@ The generated HTML files are located in
 - [x] Matrices
 - [x] Generic vectors and numeric component types
 - [x] Quaternions
-- [ ] Geometric transformations
+- [x] Geometric transformations
 - [ ] Additional mathematical utilities
 - [ ] Performance benchmarks
 - [ ] Performance optimization
