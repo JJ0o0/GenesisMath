@@ -49,12 +49,12 @@ Status: In development.
 
 | Operation | Configuration | v0.7.0 | v0.8.0 | Improvement |
 | --------- | ------------- | ------ | ------ | ----------- |
-| Multiplication | 4x4 float, ColumnMajor | 9.442 ns | TBD | TBD |
-| Multiplication | 4x4 float, RowMajor | 5.412 ns | TBD | TBD |
-| Multiplication | 4x4 double, ColumnMajor | 11.469 ns | TBD | TBD |
-| Multiplication | 4x4 double, RowMajor | 9.022 ns | TBD | TBD |
-| Multiplication | 4x4 int, ColumnMajor | 18.759 ns | TBD | TBD |
-| Multiplication | 4x4 int, RowMajor | 12.332 ns | TBD | TBD |
+| Multiplication | 4x4 float, ColumnMajor | 9.442 ns | 5.410 ns | +42.70% |
+| Multiplication | 4x4 float, RowMajor | 5.412 ns | 5.412 ns | ~0% |
+| Multiplication | 4x4 double, ColumnMajor | 11.469 ns | 8.666 ns | +24.43% |
+| Multiplication | 4x4 double, RowMajor | 9.022 ns | 9.009 ns | +0.14% |
+| Multiplication | 4x4 int, ColumnMajor | 18.759 ns | 12.320 ns | +34.32% |
+| Multiplication | 4x4 int, RowMajor | 12.332 ns | 12.287 ns | +0.37% |
 | Transposition | 4x4 double, ColumnMajor | 23.039 ns | TBD | TBD |
 | Inversion | 4x4 double, RowMajor | 69.885 ns | TBD | TBD |
 | Determinant | 4x4 int, RowMajor | 61.575 ns | TBD | TBD |
@@ -83,18 +83,51 @@ Status: In development.
 
 ## Optimization history
 
-No performance optimizations have been recorded yet.
+### Layout-aware matrix multiplication
 
-Each optimization will document:
+The original matrix multiplication implementation used
+the same loop ordering (`row`, `col`, `k`) for all storage
+layouts.
 
-- The original implementation.
-- The identified performance bottleneck.
-- The optimization approach.
-- Mathematical and numerical implications.
-- Benchmark results before and after the modification.
-- Performance improvements and regressions.
-- Test validation results.
-- Associated source revision.
+Assembly inspection revealed that the ColumnMajor
+implementation generated substantially more register
+rearrangement instructions than the RowMajor implementation.
+
+The optimized implementation selects the loop ordering
+at compile time according to the result storage layout.
+
+ColumnMajor multiplication now uses the `col`, `k`, `row`
+ordering, improving contiguous memory access and enabling
+more efficient automatic vectorization.
+
+The RowMajor implementation remains unchanged.
+
+#### Assembly comparison
+
+The following instruction counts represent the measured
+loop body for 4x4 single-precision ColumnMajor matrix
+multiplication compiled with GCC 16.2.1.
+
+| Instruction | Before | After |
+| ----------- | ------ | ----- |
+| `mulps` | 16 | 16 |
+| `addps` | 16 | 16 |
+| `movaps` | 38 | 24 |
+| `shufps` | 48 | 16 |
+| `unpcklps` | 8 | 0 |
+| `movss` | 4 | 0 |
+| Loop control | 2 | 2 |
+| **Total** | **132** | **74** |
+
+The optimized implementation reduced the instruction count
+by 43.94% and achieved a 1.75x speedup for the measured
+4x4 single-precision ColumnMajor configuration.
+
+The optimization preserves the public API, supported
+matrix dimensions, and accumulation ordering.
+
+No architecture-specific intrinsics or additional compiler
+flags were introduced.
 
 ## Measurement methodology
 

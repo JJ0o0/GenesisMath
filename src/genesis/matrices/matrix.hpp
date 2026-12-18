@@ -414,13 +414,24 @@ namespace genesis::math {
             ) const noexcept {
                 Matrix<Rows, OtherCols, T, Layout> result;
 
-                for (std::size_t row = 0; row < Rows; row++) {
+                if constexpr (Layout == MatrixLayout::ColumnMajor) {
                     for (std::size_t col = 0; col < OtherCols; col++) {
                         for (std::size_t k = 0; k < Cols; k++) {
-                            result(row, col) += (*this)(row, k) * other(k, col);
+                            for (std::size_t row = 0; row < Rows; row++) {
+                                result(row, col) += (*this)(row, k) * other(k, col);
+                            }
+                        }
+                    }
+                } else {
+                    for (std::size_t row = 0; row < Rows; row++) {
+                        for (std::size_t col = 0; col < OtherCols; col++) {
+                            for (std::size_t k = 0; k < Cols; k++) {
+                                result(row, col) += (*this)(row, k) * other(k, col);
+                            }
                         }
                     }
                 }
+                
 
                 return result;
             }
