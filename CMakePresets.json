@@ -44,6 +44,18 @@
                 "GENESIS_MATH_BUILD_DOCS": true,
                 "GENESIS_MATH_BUILD_TESTS": false
             }
+        },
+        {
+            "name": "benchmarks",
+            "inherits": "base",
+            "displayName": "Benchmarks Config",
+            "description": "Build performance benchmarks",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "GENESIS_MATH_BUILD_BENCHMARKS": true,
+                "GENESIS_MATH_BUILD_TESTS": false,
+                "GENESIS_MATH_BUILD_DOCS": false
+            }
         }
     ],
     "buildPresets": [
@@ -59,6 +71,11 @@
             "name": "docs",
             "configurePreset": "docs",
             "targets": ["docs"]
+        },
+        {
+            "name": "benchmarks",
+            "configurePreset": "benchmarks",
+            "targets": ["GenesisMathBenchmarks"]
         }
     ],
     "testPresets": [
@@ -129,6 +146,19 @@
                 {
                     "type": "build",
                     "name": "docs"
+                }
+            ]
+        },
+        {
+            "name": "benchmarks",
+            "steps": [
+                {
+                    "type": "configure",
+                    "name": "benchmarks"
+                },
+                {
+                    "type": "build",
+                    "name": "benchmarks"
                 }
             ]
         }

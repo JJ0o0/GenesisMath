@@ -752,6 +752,83 @@ Tests are disabled by default when configuring the library
 without presets. They can be enabled through the
 `GENESIS_MATH_BUILD_TESTS` CMake option.
 
+## Performance benchmarks
+
+GenesisMath provides a performance benchmark suite built using
+Google Benchmark. The suite measures 73 distinct operation
+families across 500 benchmark instances.
+
+| Module | Operations | Benchmark instances |
+| ------ | ---------- | ------------------- |
+| Vectors | 14 | 117 |
+| Matrices | 11 | 192 |
+| Quaternions | 22 | 52 |
+| Geometric transformations | 12 | 76 |
+| Mathematical utilities | 14 | 63 |
+| **Total** | **73** | **500** |
+
+The benchmark suite covers different component types,
+vector and matrix dimensions, matrix storage layouts,
+handedness conventions, and normalized clip depth ranges
+where applicable.
+
+### Building benchmarks
+
+To configure and build the benchmarks in Release mode:
+
+```sh
+cmake --workflow --preset benchmarks
+```
+
+Benchmarks are disabled by default and can be enabled
+through the `GENESIS_MATH_BUILD_BENCHMARKS` CMake option.
+
+Google Benchmark is retrieved automatically using CMake
+FetchContent when required. It is not a dependency of
+the GenesisMath public API.
+
+### Running benchmarks
+
+On Linux and macOS, execute:
+
+```sh
+./build/benchmarks/benchmarks/GenesisMathBenchmarks
+```
+
+On Windows, the executable has the `.exe` extension.
+
+To list all registered benchmarks:
+
+```sh
+./build/benchmarks/benchmarks/GenesisMathBenchmarks --benchmark_list_tests
+```
+
+Individual operation families can be selected using filters:
+
+```sh
+./build/benchmarks/benchmarks/GenesisMathBenchmarks \
+    --benchmark_filter=BM_MatrixMultiplication
+```
+
+### Performance baseline
+
+Benchmark results can be exported in JSON format for
+performance analysis and regression detection:
+
+```sh
+./build/benchmarks/benchmarks/GenesisMathBenchmarks \
+    --benchmark_min_time=0.1s \
+    --benchmark_repetitions=5 \
+    --benchmark_out=build/benchmarks/baseline.json \
+    --benchmark_out_format=json
+```
+
+Performance comparisons should use equivalent hardware,
+compiler configurations, benchmark inputs, and build settings.
+
+Benchmark results are hardware-dependent and are not
+intended as universal performance guarantees.
+
 ## Documentation
 
 The API reference is available at the
@@ -781,7 +858,7 @@ Open `build/docs/docs/html/index.html` in your browser.
 - [x] Quaternions
 - [x] Geometric transformations
 - [x] Additional mathematical utilities
-- [ ] Performance benchmarks
+- [x] Performance benchmarks
 - [ ] Performance optimization
 
 ## License
