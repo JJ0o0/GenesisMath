@@ -129,6 +129,43 @@ matrix dimensions, and accumulation ordering.
 No architecture-specific intrinsics or additional compiler
 flags were introduced.
 
+### Matrix-vector multiplication: local accumulator experiment
+
+A local scalar accumulator was evaluated for RowMajor
+matrix-vector multiplication.
+
+The experiment did not produce meaningful performance
+improvements across the tested configurations.
+
+The 4x4 single-precision RowMajor benchmark changed
+from 2.978 ns to 2.976 ns.
+
+The alternative implementation was rejected to preserve
+code simplicity and avoid unnecessary duplication.
+
+### Matrix transpose experiments
+
+Two alternatives to the original in-place transpose
+implementation were evaluated:
+
+- Temporary matrix construction through `transposed()`.
+- Manual unrolling with separated reads and writes.
+
+Results for 4x4 RowMajor matrices:
+
+| Component type | Original | Temporary | Unrolled |
+| -------------- | -------- | --------- | -------- |
+| float | 3.254 ns | 3.965 ns | 3.191 ns |
+| double | 23.037 ns | 3.107 ns | 23.118 ns |
+| int | 2.700 ns | 3.976 ns | 3.247 ns |
+
+Although temporary matrix construction significantly improved
+double-precision performance, it introduced regressions for
+other types and changed the temporary storage requirements.
+
+The original implementation was retained pending further
+investigation of portable in-place transpose strategies.
+
 ## Measurement methodology
 
 Percentage improvement is calculated as:
