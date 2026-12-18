@@ -3,7 +3,7 @@ add_executable(GenesisMathBenchmarks
     "src/vectors/vector_additive_benchmarks.cpp"
     "src/vectors/vector_componentwise_benchmarks.cpp"
     "src/vectors/vector_scalar_benchmarks.cpp"
-    "src/vectors/vector_geometry_benchmark.cpp"
+    "src/vectors/vector_geometry_benchmarks.cpp"
     "src/vectors/vector_normalization_benchmarks.cpp"
 
     "src/matrices/matrix_additive_benchmarks.cpp"
@@ -18,6 +18,11 @@ add_executable(GenesisMathBenchmarks
     "src/quaternions/quaternion_normalization_benchmarks.cpp"
     "src/quaternions/quaternion_interpolation_benchmarks.cpp"
     "src/quaternions/quaternion_conversion_benchmarks.cpp"
+
+    "src/transformations/transformation_construction_benchmarks.cpp"
+    "src/transformations/transformation_application_benchmarks.cpp"
+    "src/transformations/transformation_view_benchmarks.cpp"
+    "src/transformations/transformation_projection_benchmarks.cpp"
 )
 
 target_link_libraries(GenesisMathBenchmarks
