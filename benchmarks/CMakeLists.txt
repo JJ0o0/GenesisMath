@@ -23,6 +23,12 @@ add_executable(GenesisMathBenchmarks
     "src/transformations/transformation_application_benchmarks.cpp"
     "src/transformations/transformation_view_benchmarks.cpp"
     "src/transformations/transformation_projection_benchmarks.cpp"
+
+    "src/utilities/utility_angles_benchmarks.cpp"
+    "src/utilities/utility_approx_equal_benchmarks.cpp"
+    "src/utilities/utility_geometry_benchmarks.cpp"
+    "src/utilities/utility_interpolation_benchmarks.cpp"
+    "src/utilities/utility_scalar_benchmarks.cpp"
 )
 
 target_link_libraries(GenesisMathBenchmarks
