@@ -28,5 +28,19 @@ static void BM_MatrixTranspose(benchmark::State& state) {
     }
 }
 
+template<typename M>
+requires (M::rows() == M::cols())
+static void BM_MatrixTransposeInPlace(benchmark::State& state) {
+    auto a = make_matrix<M>(1);
+    
+    for (auto _ : state) {
+        benchmark::DoNotOptimize(a);
+
+        a.transpose();
+        benchmark::DoNotOptimize(a);
+    }
+}
+
 GENESIS_BENCHMARK_REGISTER_MATRIX_TYPES(BM_MatrixTransposed);
 GENESIS_BENCHMARK_REGISTER_MATRIX_TYPES(BM_MatrixTranspose);
+GENESIS_BENCHMARK_REGISTER_MATRIX_TYPES(BM_MatrixTransposeInPlace);
