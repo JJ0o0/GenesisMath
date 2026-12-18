@@ -1326,6 +1326,206 @@ Tests are disabled by default when configuring the library
 without presets. They can be enabled through the
 `GENESIS_MATH_BUILD_TESTS` CMake option.
 
+## Performance benchmarks
+
+GenesisMath provides a dedicated performance benchmark suite
+using Google Benchmark.
+
+The benchmark infrastructure is independent of the unit test
+suite and the public mathematical API. Its purpose is to
+measure operation costs, identify optimization opportunities,
+and detect performance regressions between revisions.
+
+### Benchmark coverage
+
+| Module | Operations | Benchmark instances |
+| ------ | ---------- | ------------------- |
+| Vectors | 14 | 117 |
+| Matrices | 11 | 192 |
+| Quaternions | 22 | 52 |
+| Geometric transformations | 12 | 76 |
+| Mathematical utilities | 14 | 63 |
+| **Total** | **73** | **500** |
+
+The vector benchmarks cover arithmetic, scalar operations,
+geometric operations, and normalization across dimensions
+2, 3, and 4.
+
+The matrix benchmarks cover arithmetic, matrix multiplication,
+matrix-vector multiplication, transposition, trace,
+determinant, and inversion.
+
+The quaternion benchmarks cover arithmetic, geometric
+operations, rotations, normalization, interpolation,
+and matrix conversions.
+
+The transformation benchmarks cover matrix construction,
+TRS composition and decomposition, point transformations,
+direction transformations, normal transformations, view
+matrices, and projection matrices.
+
+The mathematical utility benchmarks cover angular conversions,
+angle wrapping, scalar interpolation, saturation,
+approximate equality, and vector geometry.
+
+Supported component types, dimensions, storage layouts,
+handedness conventions, and clip depth ranges are registered
+according to the constraints of each operation.
+
+### Benchmark infrastructure
+
+Benchmark implementations are organized by mathematical
+module under the `benchmarks` directory.
+
+Reusable benchmark helpers provide deterministic input
+construction and measurement loops. Registration macros
+define the supported combinations of template parameters.
+
+The mathematical utility benchmarks use a variadic helper
+that supports operations with different argument counts
+and types.
+
+The infrastructure uses `benchmark::DoNotOptimize()` to
+reduce unwanted compiler elimination of benchmark inputs
+and results.
+
+Input values are initialized outside the measurement loop
+where applicable, reducing setup overhead.
+
+### Building benchmarks
+
+Benchmarks are disabled by default when configuring
+GenesisMath without presets.
+
+They can be enabled using the
+`GENESIS_MATH_BUILD_BENCHMARKS` CMake option.
+
+The dedicated `benchmarks` workflow configures a Release
+build and builds the `GenesisMathBenchmarks` executable.
+
+\code{.sh}
+cmake --workflow --preset benchmarks
+\endcode
+
+Google Benchmark is retrieved through CMake FetchContent
+when the required benchmark target is not already available.
+
+The dependency is only required when building benchmarks.
+
+### Running benchmarks
+
+On Linux and macOS, run the benchmark executable from
+the repository root:
+
+\code{.sh}
+./build/benchmarks/benchmarks/GenesisMathBenchmarks
+\endcode
+
+On Windows, use the corresponding `.exe` executable.
+
+To list registered benchmark instances:
+
+\code{.sh}
+./build/benchmarks/benchmarks/GenesisMathBenchmarks --benchmark_list_tests
+\endcode
+
+Operation families can be selected using regular expression
+filters:
+
+\code{.sh}
+./build/benchmarks/benchmarks/GenesisMathBenchmarks \
+    --benchmark_filter=BM_MatrixMultiplication
+\endcode
+
+### Generating a performance baseline
+
+A performance baseline records benchmark results before
+optimization changes are introduced.
+
+Generate a baseline using repeated measurements and JSON
+output:
+
+\code{.sh}
+./build/benchmarks/benchmarks/GenesisMathBenchmarks \
+    --benchmark_min_time=0.1s \
+    --benchmark_repetitions=5 \
+    --benchmark_out=build/benchmarks/baseline.json \
+    --benchmark_out_format=json
+\endcode
+
+The generated report contains individual measurements and
+aggregate statistics, including mean, median, standard
+deviation, and coefficient of variation.
+
+A baseline can be compared against later benchmark runs
+to identify performance improvements and regressions.
+
+### Initial performance baseline
+
+The initial benchmark baseline for the v0.7.0 development
+cycle was collected on December 18, 2026.
+
+| Configuration | Value |
+| ------------- | ----- |
+| Source revision | `cd4e807` |
+| Processor | AMD Ryzen 3 3200G |
+| Operating system | Linux |
+| Build configuration | Release |
+| Google Benchmark | 1.9.5 |
+| Benchmark instances | 500 |
+| Repetitions per instance | 5 |
+| Individual measurements | 2500 |
+| CPU frequency scaling | Enabled |
+
+The following measurements represent median CPU time
+for selected benchmark instances.
+
+| Operation | Configuration | CPU time |
+| --------- | ------------- | -------- |
+| Matrix multiplication | 4x4 float, ColumnMajor | 9.44 ns |
+| Matrix multiplication | 4x4 float, RowMajor | 5.41 ns |
+| Matrix inversion | 4x4 double, RowMajor | 69.89 ns |
+| Matrix determinant | 4x4 int, RowMajor | 61.58 ns |
+| Matrix scalar division | 4x4 int, RowMajor | 59.13 ns |
+| TRS decomposition | float, RowMajor | 59.92 ns |
+| Normal transformation | float, ColumnMajor | 45.95 ns |
+| Quaternion SLERP | double | 41.03 ns |
+| Refraction | Vector4i | 45.03 ns |
+
+Of the 500 benchmark instances, 491 exhibited a CPU time
+coefficient of variation below 1%. All instances exhibited
+a coefficient of variation below 2% in this run.
+
+These measurements describe a specific hardware and software
+environment. They are illustrative baseline results rather
+than guaranteed execution times on other systems. The exact
+compiler version and effective compiler flags were not
+recorded in the initial JSON report.
+
+### Performance measurement guidelines
+
+To obtain comparable benchmark results:
+
+- Use the same hardware and operating system configuration.
+- Record the source revision, compiler version, and compiler flags.
+- Use Release builds with equivalent optimization settings.
+- Keep benchmark inputs consistent between revisions.
+- Minimize background CPU activity.
+- Maintain comparable processor frequency and temperature conditions.
+- Perform multiple repetitions and examine aggregate statistics.
+- Investigate unexpected results before drawing conclusions.
+
+Microbenchmark timings can be affected by compiler
+optimizations, instruction-level parallelism, vectorization,
+memory access patterns, and benchmark loop overhead.
+
+Benchmark results should not be interpreted as isolated
+instruction latency or as direct measurements of application
+or rendering performance.
+
+Performance optimizations must preserve the mathematical
+behavior and numerical guarantees of the public API.
+
 ## Documentation
 
 The API documentation is generated with Doxygen.
@@ -1352,7 +1552,7 @@ The generated HTML files are located in
 - [x] Quaternions
 - [x] Geometric transformations
 - [x] Additional mathematical utilities
-- [ ] Performance benchmarks
+- [x] Performance benchmarks
 - [ ] Performance optimization
 
 The library is under development. The API may change
