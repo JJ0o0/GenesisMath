@@ -36,6 +36,19 @@
             }
         },
         {
+            "name": "install",
+            "inherits": "base",
+            "displayName": "Installation Config",
+            "description": "Configure GenesisMath for installation",
+            "installDir": "${sourceDir}/build/install-prefix",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "GENESIS_MATH_BUILD_TESTS": false,
+                "GENESIS_MATH_BUILD_DOCS": false,
+                "GENESIS_MATH_BUILD_BENCHMARKS": false
+            }
+        },
+        {
             "name": "docs",
             "inherits": "base",
             "displayName": "Documentation Config",
@@ -66,6 +79,11 @@
         {
             "name": "release",
             "configurePreset": "release"
+        },
+        {
+            "name": "install",
+            "configurePreset": "install",
+            "targets": ["install"]
         },
         {
             "name": "docs",
@@ -133,6 +151,19 @@
                 {
                     "type": "test",
                     "name": "release"
+                }
+            ]
+        },
+        {
+            "name": "install",
+            "steps": [
+                {
+                    "type": "configure",
+                    "name": "install"
+                },
+                {
+                    "type": "build",
+                    "name": "install"
                 }
             ]
         },

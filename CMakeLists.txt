@@ -5,6 +5,9 @@ project(
     LANGUAGES CXX
 )
 
+include(GNUInstallDirs)
+include(CMakePackageConfigHelpers)
+
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 set(CMAKE_CXX_STANDARD 20)
@@ -69,6 +72,7 @@ endif()
 add_library(genesismath INTERFACE)
 add_library(genesis::math ALIAS genesismath)
 target_compile_features(genesismath INTERFACE cxx_std_20)
+set_target_properties(genesismath PROPERTIES EXPORT_NAME math)
 
 target_sources(genesismath PUBLIC
     FILE_SET HEADERS
@@ -99,6 +103,37 @@ target_sources(genesismath PUBLIC
             "src/genesis/utilities/geometry.hpp"
             "src/genesis/utilities/scalar.hpp"
             "src/genesis/utilities/angles.hpp"
+)
+
+install(TARGETS genesismath
+    EXPORT GenesisMathTargets
+    FILE_SET HEADERS
+    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+)
+
+install(EXPORT GenesisMathTargets
+    FILE GenesisMathTargets.cmake
+    NAMESPACE genesis::
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/GenesisMath
+)
+
+configure_package_config_file(
+    ${CMAKE_CURRENT_SOURCE_DIR}/cmake/GenesisMathConfig.cmake.in
+    ${CMAKE_CURRENT_BINARY_DIR}/GenesisMathConfig.cmake
+    INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/GenesisMath
+)
+
+write_basic_package_version_file(
+    ${CMAKE_CURRENT_BINARY_DIR}/GenesisMathConfigVersion.cmake
+    VERSION ${PROJECT_VERSION}
+    COMPATIBILITY SameMinorVersion
+    ARCH_INDEPENDENT
+)
+
+install(FILES
+    ${CMAKE_CURRENT_BINARY_DIR}/GenesisMathConfig.cmake
+    ${CMAKE_CURRENT_BINARY_DIR}/GenesisMathConfigVersion.cmake
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/GenesisMath
 )
 
 if(GENESIS_MATH_BUILD_TESTS)
