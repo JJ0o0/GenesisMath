@@ -73,7 +73,10 @@ Status: In development.
 | TRS composition | float, RowMajor | 24.034 ns | 6.784 ns | +71.77% |
 | TRS composition | double, ColumnMajor | 22.787 ns | 7.687 ns | +66.27% |
 | TRS composition | double, RowMajor | 24.976 ns | 7.458 ns | +70.14% |
-| TRS decomposition | float, RowMajor | 59.920 ns | TBD | TBD |
+| TRS decomposition | float, ColumnMajor | 59.859 ns | 59.022 ns | +1.40% |
+| TRS decomposition | float, RowMajor | 59.920 ns | 57.046 ns | +4.80% |
+| TRS decomposition | double, ColumnMajor | 54.945 ns | 54.316 ns | +1.15% |
+| TRS decomposition | double, RowMajor | 54.988 ns | 54.494 ns | +0.90% |
 | Normal transformation | float, ColumnMajor | 45.947 ns | TBD | TBD |
 | View matrix construction | float, ColumnMajor, RightHanded | 25.178 ns | 23.795 ns | +5.49% |
 | View matrix construction | float, RowMajor, RightHanded | 25.304 ns | 21.737 ns | +14.09% |
@@ -364,6 +367,32 @@ achieved a coefficient of variation below 1.3%.
 
 The public API, supported handedness conventions, and
 storage layouts remain unchanged.
+
+### TRS decomposition experiments
+
+Normalization using reciprocal scaling factors was evaluated
+to reduce the number of scalar divisions.
+
+The experiment did not produce consistent performance
+improvements and was rejected to preserve the original
+floating-point operation ordering.
+
+A second experiment eliminated redundant finiteness checks
+for the last row of the transformation matrix, which is
+already validated by the affine matrix check.
+
+This reduced the number of explicit finiteness checks
+from sixteen to twelve without changing input validation
+requirements.
+
+The largest measured improvement was 4.80% for the
+single-precision RowMajor configuration.
+
+The single-precision ColumnMajor measurement exhibited
+elevated variability, so its measured improvement
+should be interpreted with caution.
+
+The removal of redundant checks was retained.
 
 ## Measurement methodology
 
