@@ -678,6 +678,38 @@ namespace genesis::math {
                     const T i = (*this)(2, 2);
 
                     return ((a * e * i) + (b * f * g) + (c * d * h)) - ((c * e * g) + (b * d * i) + (a * f * h));
+                } else if constexpr (Rows == 4) {
+                    const T a = (*this)(0, 0);
+                    const T b = (*this)(0, 1);
+                    const T c = (*this)(0, 2);
+                    const T d = (*this)(0, 3);
+                    const T e = (*this)(1, 0);
+                    const T f = (*this)(1, 1);
+                    const T g = (*this)(1, 2);
+                    const T h = (*this)(1, 3);
+                    const T i = (*this)(2, 0);
+                    const T j = (*this)(2, 1);
+                    const T k = (*this)(2, 2);
+                    const T l = (*this)(2, 3);
+                    const T m = (*this)(3, 0);
+                    const T n = (*this)(3, 1);
+                    const T o = (*this)(3, 2);
+                    const T p = (*this)(3, 3);
+
+                    const T s0 = (a * f) - (b * e);
+                    const T s1 = (a * g) - (c * e);
+                    const T s2 = (a * h) - (d * e);
+                    const T s3 = (b * g) - (c * f);
+                    const T s4 = (b * h) - (d * f);
+                    const T s5 = (c * h) - (d * g);
+                    const T c0 = (i * n) - (j * m);
+                    const T c1 = (i * o) - (k * m);
+                    const T c2 = (i * p) - (l * m);
+                    const T c3 = (j * o) - (k * n);
+                    const T c4 = (j * p) - (l * n);
+                    const T c5 = (k * p) - (l * o);
+
+                    return (s0 * c5) - (s1 * c4) + (s2 * c3) + (s3 * c2) - (s4 * c1) + (s5 * c0);
                 } else {
                     Matrix result = (*this);
                     T previous_pivot = 1;

@@ -1,3 +1,4 @@
+#include <genesis/matrices/matrix_layout.hpp>
 #include <genesis/matrices/matrix.hpp>
 
 #include <gtest/gtest.h>
@@ -70,4 +71,39 @@ TEST(MatrixDeterminantTest, Pivoting) {
 
     EXPECT_EQ(matrix.determinant(), -1.0f);
     EXPECT_EQ(matrix_int.determinant(), -1);
+}
+
+TEST(MatrixDeterminantTest, Determinant4x4RowMajor) {
+    const Matrix<4, 4, float, MatrixLayout::RowMajor> matrix {
+        2, 1, 0, 3,
+        1, 3, 2, 0,
+        0, 2, 4, 1,
+        3, 0, 1, 2
+    };
+
+    EXPECT_NEAR(matrix.determinant(), -65.0f, 1e-4f);
+}
+
+TEST(MatrixDeterminantTest, Determinant4x4DependentRows) {
+    const Matrix<4, 4, float, MatrixLayout::RowMajor> matrix {
+        2, 1, 0, 3,
+        1, 3, 2, 0,
+        0, 2, 4, 1,
+        3, 4, 2, 3
+    };
+
+    EXPECT_NEAR(matrix.determinant(), 0.0f, 1e-4f);
+}
+
+TEST(MatrixDeterminantTest, Determinant4x4NearSingular) {
+    const float delta = 1.0f / 1024.0f;
+    
+    const Matrix<4, 4, float, MatrixLayout::RowMajor> matrix {
+        1, 1, 0, 0,
+        1, 1 + delta, 0, 0,
+        0, 0, 1, 1,
+        0, 0, 1, 1 + delta
+    };
+
+    EXPECT_NEAR(matrix.determinant(), delta * delta, 1e-10f);
 }
