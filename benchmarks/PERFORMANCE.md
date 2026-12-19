@@ -91,7 +91,8 @@ Status: In development.
 
 | Operation | Configuration | v0.7.0 | v0.8.0 | Improvement |
 | --------- | ------------- | ------ | ------ | ----------- |
-| SLERP | double | 41.030 ns | TBD | TBD |
+| SLERP | float | 25.916 ns | 22.629 ns | +12.68% |
+| SLERP | double | 41.030 ns | 36.683 ns | +10.60% |
 
 ### Mathematical utilities
 
@@ -413,6 +414,40 @@ reuse and mathematical expressiveness.
 
 An additional test covering combined rotation, translation,
 and non-uniform scaling was retained.
+
+### SLERP trigonometric simplification
+
+The original spherical interpolation implementation used
+three sine evaluations, one inverse cosine evaluation,
+and two scalar divisions.
+
+The optimized implementation derives the sine of the
+interpolation angle from the quaternion dot product
+using a trigonometric identity.
+
+The interpolation weights are then computed using one
+sine evaluation, one cosine evaluation, one inverse
+cosine evaluation, one square root, and one scalar division.
+
+This reformulation is mathematically equivalent to the
+original spherical interpolation expression, although
+floating-point rounding may differ.
+
+The shortest-path correction, dot product clamping,
+and normalized linear interpolation fallback remain
+unchanged.
+
+Performance improved by 12.68% for single precision
+and 10.60% for double precision.
+
+Both benchmark configurations achieved a coefficient
+of variation below 0.4%.
+
+Additional test coverage was introduced for interpolation
+near the spherical interpolation fallback threshold.
+
+No approximation algorithms or architecture-specific
+intrinsics were introduced.
 
 ## Measurement methodology
 
