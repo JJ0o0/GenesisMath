@@ -75,7 +75,14 @@ Status: In development.
 | TRS composition | double, RowMajor | 24.976 ns | 7.458 ns | +70.14% |
 | TRS decomposition | float, RowMajor | 59.920 ns | TBD | TBD |
 | Normal transformation | float, ColumnMajor | 45.947 ns | TBD | TBD |
-| View matrix construction | double, ColumnMajor, LeftHanded | 35.784 ns | TBD | TBD |
+| View matrix construction | float, ColumnMajor, RightHanded | 25.178 ns | 23.795 ns | +5.49% |
+| View matrix construction | float, RowMajor, RightHanded | 25.304 ns | 21.737 ns | +14.09% |
+| View matrix construction | float, ColumnMajor, LeftHanded | 25.278 ns | 23.798 ns | +5.85% |
+| View matrix construction | float, RowMajor, LeftHanded | 24.110 ns | 19.230 ns | +20.24% |
+| View matrix construction | double, ColumnMajor, RightHanded | 33.225 ns | 33.532 ns | -0.92% |
+| View matrix construction | double, RowMajor, RightHanded | 31.835 ns | 31.700 ns | +0.43% |
+| View matrix construction | double, ColumnMajor, LeftHanded | 35.784 ns | 35.963 ns | -0.50% |
+| View matrix construction | double, RowMajor, LeftHanded | 34.330 ns | 34.379 ns | -0.14% |
 
 ### Quaternion operations
 
@@ -328,6 +335,35 @@ scaling and zero-scale transformations.
 
 No architecture-specific intrinsics or additional compiler
 flags were introduced.
+
+### View matrix construction: magnitude reuse
+
+The original view matrix construction implementation
+evaluated the squared magnitudes of the forward and right
+vectors to detect degenerate camera configurations.
+
+The subsequent normalization operations recalculated
+these squared magnitudes.
+
+The optimized implementation reuses the previously
+computed squared magnitudes and normalizes each vector
+by dividing it by the corresponding square root.
+
+This removes two redundant squared magnitude calculations
+at the source level while preserving the existing
+degeneracy checks and normalization method.
+
+The largest measured improvement was achieved by the
+single-precision RowMajor LeftHanded configuration,
+reducing execution time from 24.110 ns to 19.230 ns.
+
+Double-precision performance remained approximately unchanged.
+
+All benchmark configurations in the second measurement
+achieved a coefficient of variation below 1.3%.
+
+The public API, supported handedness conventions, and
+storage layouts remain unchanged.
 
 ## Measurement methodology
 
