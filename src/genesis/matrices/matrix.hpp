@@ -414,13 +414,24 @@ namespace genesis::math {
             ) const noexcept {
                 Matrix<Rows, OtherCols, T, Layout> result;
 
-                for (std::size_t row = 0; row < Rows; row++) {
+                if constexpr (Layout == MatrixLayout::ColumnMajor) {
                     for (std::size_t col = 0; col < OtherCols; col++) {
                         for (std::size_t k = 0; k < Cols; k++) {
-                            result(row, col) += (*this)(row, k) * other(k, col);
+                            for (std::size_t row = 0; row < Rows; row++) {
+                                result(row, col) += (*this)(row, k) * other(k, col);
+                            }
+                        }
+                    }
+                } else {
+                    for (std::size_t row = 0; row < Rows; row++) {
+                        for (std::size_t col = 0; col < OtherCols; col++) {
+                            for (std::size_t k = 0; k < Cols; k++) {
+                                result(row, col) += (*this)(row, k) * other(k, col);
+                            }
                         }
                     }
                 }
+                
 
                 return result;
             }
@@ -629,15 +640,17 @@ namespace genesis::math {
             /**
              * @brief Computes the determinant of this matrix.
              *
-             * Uses direct formulas for matrices of dimensions 1, 2, and 3,
-             * and the Bareiss algorithm for larger matrices.
+             * Uses direct formulas for matrices of orders one through four,
+             * including a specialized 4x4 formula based on complementary
+             * 2x2 minors. Uses the Bareiss algorithm for larger matrices.
              *
              * @return The determinant of this matrix.
              *
              * @note Available only for square matrices with signed component types.
              * @note The original matrix is not modified.
              * @note Independent of the storage layout.
-             * @note Partial pivoting is used for floating-point component types.
+             * @note Partial pivoting is used by the general Bareiss
+             *       algorithm for floating-point component types.
              * @note A zero determinant indicates a singular matrix in exact arithmetic.
              * @note Time complexity is O(Rows^3) for the general algorithm.
              * @note Auxiliary space complexity is O(Rows^2) for the general algorithm.
@@ -667,6 +680,38 @@ namespace genesis::math {
                     const T i = (*this)(2, 2);
 
                     return ((a * e * i) + (b * f * g) + (c * d * h)) - ((c * e * g) + (b * d * i) + (a * f * h));
+                } else if constexpr (Rows == 4) {
+                    const T a = (*this)(0, 0);
+                    const T b = (*this)(0, 1);
+                    const T c = (*this)(0, 2);
+                    const T d = (*this)(0, 3);
+                    const T e = (*this)(1, 0);
+                    const T f = (*this)(1, 1);
+                    const T g = (*this)(1, 2);
+                    const T h = (*this)(1, 3);
+                    const T i = (*this)(2, 0);
+                    const T j = (*this)(2, 1);
+                    const T k = (*this)(2, 2);
+                    const T l = (*this)(2, 3);
+                    const T m = (*this)(3, 0);
+                    const T n = (*this)(3, 1);
+                    const T o = (*this)(3, 2);
+                    const T p = (*this)(3, 3);
+
+                    const T s0 = (a * f) - (b * e);
+                    const T s1 = (a * g) - (c * e);
+                    const T s2 = (a * h) - (d * e);
+                    const T s3 = (b * g) - (c * f);
+                    const T s4 = (b * h) - (d * f);
+                    const T s5 = (c * h) - (d * g);
+                    const T c0 = (i * n) - (j * m);
+                    const T c1 = (i * o) - (k * m);
+                    const T c2 = (i * p) - (l * m);
+                    const T c3 = (j * o) - (k * n);
+                    const T c4 = (j * p) - (l * n);
+                    const T c5 = (k * p) - (l * o);
+
+                    return (s0 * c5) - (s1 * c4) + (s2 * c3) + (s3 * c2) - (s4 * c1) + (s5 * c0);
                 } else {
                     Matrix result = (*this);
                     T previous_pivot = 1;

@@ -1,4 +1,6 @@
 #include <genesis/transformations/transformations.hpp>
+#include <genesis/quaternions/quaternion.hpp>
+#include <genesis/utilities/constants.hpp>
 #include <genesis/vectors/vector3.hpp>
 
 #include <vectors/vector_helpers.hpp>
@@ -31,6 +33,18 @@ TEST(TransformNormalTest, NonUniformScale) {
     ASSERT_TRUE(result.has_value());
     expect_vector3(*result, Vector3{0.5f, 0.25f, 0.125f});
     EXPECT_FALSE(transform_normal(scaling(Vector3{1, 0, 1}), Vector3{0, 1, 0}).has_value());
+}
+
+TEST(TransformNormalTest, RotationAndNonUniformScale) {
+    const auto matrix = trs(
+        Vector3{2, -3, 5},
+        Quaternion<float>::from_axis_angle(Vector3{0, 0, 1}, HALF_PI<float>),
+        Vector3{2, 4, 8}
+    );
+
+    const auto result = transform_normal(matrix, Vector3{1, 1, 0});
+    ASSERT_TRUE(result.has_value());
+    expect_vector3(*result, Vector3{-0.25f, 0.5f, 0.0f});
 }
 
 TEST(TransformNormalTest, RowMajor) {

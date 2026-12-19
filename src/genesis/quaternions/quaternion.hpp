@@ -740,9 +740,10 @@ namespace genesis::math {
             }
 
             const T theta = std::acos(dot_product);
-            const T sin_theta = std::sin(theta);
-            const T weight_a = std::sin((T{1} - t) * theta) / sin_theta;
-            const T weight_b = std::sin(t * theta) / sin_theta;
+            const T phi = t * theta;
+            const T sin_theta = std::sqrt((T{1} - dot_product) * (T{1} + dot_product));
+            const T weight_b = std::sin(phi) / sin_theta;
+            const T weight_a = std::cos(phi) - (dot_product * weight_b);
             return (weight_a * (*this)) + (weight_b * dest);
         }
 

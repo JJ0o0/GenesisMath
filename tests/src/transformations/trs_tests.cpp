@@ -9,6 +9,7 @@
 #include <gtest/gtest.h>
 
 #include <stdexcept>
+#include <cstddef>
 
 using namespace genesis::math;
 
@@ -42,6 +43,20 @@ TEST(TrsTest, TransformationOrder) {
     EXPECT_NEAR(transformed.z, 13.0f, 1e-6f);
 }
 
+TEST(TrsTest, NonUniformNegativeScale) {
+    const Vector3 position { 2, -3, 5 };
+    const Quaternion<float> orientation { 2, 1, -3, 4 };
+    const Vector3 scale { -2, 3, 0.5f };
+
+    const auto result = trs(position, orientation, scale);
+    const auto expected = translation(position) * rotation(orientation) * scaling(scale);
+    for (std::size_t row = 0; row < result.rows(); row++) {
+        for (std::size_t col = 0; col < result.cols(); col++) {
+            EXPECT_NEAR(result(row, col), expected(row, col), 1e-5f);
+        }
+    }
+}
+
 TEST(TrsTest, RowMajor) {
     const Matrix<4, 4, float, MatrixLayout::RowMajor> expected {
         -2.0f, 0.0f, 0.0f, 2.0f,
@@ -53,6 +68,22 @@ TEST(TrsTest, RowMajor) {
     const auto result = trs<MatrixLayout::RowMajor>(Vector3{ 2, -3, 5 }, Quaternion<float>{ 0, 0, 0, 1 }, Vector3{ 2, 3, 4 });
     EXPECT_EQ(result.layout(), MatrixLayout::RowMajor);
     EXPECT_EQ(result, expected);
+}
+
+TEST(TrsTest, ZeroScale) {
+    const Vector3 position { 2, -3, 5 };
+    const Quaternion<float> orientation { 2, 1, -3, 4 };
+    const Vector3 scale { 0, 2, -1 };
+
+    const auto result = trs<MatrixLayout::RowMajor>(position, orientation, scale);
+    EXPECT_EQ(result.layout(), MatrixLayout::RowMajor);
+    
+    const auto expected = translation<MatrixLayout::RowMajor>(position) * rotation<MatrixLayout::RowMajor>(orientation) * scaling<MatrixLayout::RowMajor>(scale);
+    for (std::size_t row = 0; row < result.rows(); row++) {
+        for (std::size_t col = 0; col < result.cols(); col++) {
+            EXPECT_NEAR(result(row, col), expected(row, col), 1e-5f);
+        }
+    }
 }
 
 TEST(TrsTest, ZeroQuaternion) {

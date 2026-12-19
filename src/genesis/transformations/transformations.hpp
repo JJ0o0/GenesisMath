@@ -162,6 +162,10 @@ namespace genesis::math {
      * @throws std::domain_error If the computed squared magnitude
      * of the orientation quaternion is zero.
      *
+     * @note The transformation is constructed directly without
+     *       performing general matrix multiplication.
+     * @warning Non-finite input components are not explicitly handled.
+     *
      * @see translation
      * @see rotation
      * @see scaling
@@ -175,7 +179,18 @@ namespace genesis::math {
         const Quaternion<T>& orientation,
         const Vector<3, T>& scale
     ) {
-        return translation<Layout, T>(position) * rotation<Layout, T>(orientation) * scaling<Layout, T>(scale);
+        auto result = rotation<Layout, T>(orientation);
+        for (std::size_t row = 0; row < 3; row++) { 
+            result(row, 0) *= scale.x;
+            result(row, 1) *= scale.y; 
+            result(row, 2) *= scale.z;
+        }
+
+        result(0, 3) = position.x;
+        result(1, 3) = position.y;
+        result(2, 3) = position.z;
+
+        return result;
     }
 
     /**
@@ -222,7 +237,7 @@ namespace genesis::math {
             return std::nullopt;
         }
 
-        for (std::size_t row = 0; row < matrix.rows(); row++) {
+        for (std::size_t row = 0; row < 3; row++) {
             for (std::size_t col = 0; col < matrix.cols(); col++) {
                 if (!std::isfinite(matrix(row, col))) {
                     return std::nullopt;
@@ -510,18 +525,20 @@ namespace genesis::math {
         const Vector<3, T>& up
     ) {
         Vector<3, T> forward = target - eye;
-        if (forward.magnitude_squared() == 0) {
+        const T forward_mag_sqrd = forward.magnitude_squared();
+        if (forward_mag_sqrd == 0) {
             throw std::domain_error("Cannot construct a view matrix when eye and target coincide");
         }
 
-        forward.normalize();
+        forward /= std::sqrt(forward_mag_sqrd);
 
         Vector<3, T> right = Hand == Handedness::RightHanded ? forward.cross(up) : up.cross(forward);
-        if (right.magnitude_squared() == 0) {
+        const T right_mag_sqrd = right.magnitude_squared();
+        if (right_mag_sqrd == 0) {
             throw std::domain_error("Cannot construct a view matrix with a zero or parallel up vector");
         }
 
-        right.normalize();
+        right /= std::sqrt(right_mag_sqrd);
 
         const Vector<3, T> camera_up = Hand == Handedness::RightHanded ? right.cross(forward) : forward.cross(right);
 
