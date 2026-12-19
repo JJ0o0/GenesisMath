@@ -1,3 +1,4 @@
+#include "genesis/vectors/vector3.hpp"
 #include <genesis/quaternions/quaternion.hpp>
 #include <genesis/utilities/constants.hpp>
 #include <genesis/vectors/vector.hpp>
@@ -174,4 +175,15 @@ TEST(QuaternionInterpolationTest, SlerpConstantAngularVelocity) {
         const float actual_angle = 2.0f * std::acos(std::clamp(slerp.w, -1.0f, 1.0f));
         EXPECT_NEAR(actual_angle, expected_angle, 1e-5f) << "Interpolation factor: " << factor;
     }
+}
+
+TEST(QuaternionInterpolationTest, SlerpNearThreshold) {
+    const Quaternion<float> a = Quaternion<float>::identity();
+    const Quaternion<float> b = Quaternion<float>::from_axis_angle(Vector3{0, 0, 1}, 0.08f);
+    const float factor = 0.37f;
+    ASSERT_LE(a.dot(b), 0.9995f);
+
+    const Quaternion<float> slerp = a.slerp(b, factor);
+    expect_quaternion_near(slerp, Quaternion<float>::from_axis_angle(Vector3{0, 0, 1}, 0.08f * factor));
+    EXPECT_NEAR(slerp.magnitude(), 1.0f, 1e-6f);
 }
