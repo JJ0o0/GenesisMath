@@ -57,7 +57,12 @@ Status: In development.
 | Multiplication | 4x4 int, RowMajor | 12.332 ns | 12.287 ns | +0.37% |
 | Transposition | 4x4 double, ColumnMajor | 23.039 ns | TBD | TBD |
 | Inversion | 4x4 double, RowMajor | 69.885 ns | TBD | TBD |
-| Determinant | 4x4 int, RowMajor | 61.575 ns | TBD | TBD |
+| Determinant | 4x4 float, ColumnMajor | 21.497 ns | 4.914 ns | +77.14% |
+| Determinant | 4x4 float, RowMajor | 27.765 ns | 4.911 ns | +82.31% |
+| Determinant | 4x4 double, ColumnMajor | 22.526 ns | 4.922 ns | +78.15% |
+| Determinant | 4x4 double, RowMajor | 34.755 ns | 4.921 ns | +85.84% |
+| Determinant | 4x4 int, ColumnMajor | 61.555 ns | 7.678 ns | +87.53% |
+| Determinant | 4x4 int, RowMajor | 61.575 ns | 7.674 ns | +87.54% |
 | Scalar division | 4x4 int, RowMajor | 59.134 ns | TBD | TBD |
 
 ### Geometric transformations
@@ -165,6 +170,46 @@ other types and changed the temporary storage requirements.
 
 The original implementation was retained pending further
 investigation of portable in-place transpose strategies.
+
+### Specialized 4x4 matrix determinant
+
+The original implementation used the generic Bareiss
+elimination algorithm for matrices of order four and above.
+
+A specialized closed-form expression based on complementary
+2x2 minors was introduced for 4x4 matrices.
+
+The specialized implementation performs 30 multiplications
+and 17 additions or subtractions without requiring division,
+pivot selection, matrix copies, or iterative elimination.
+
+The specialization is selected at compile time and supports
+both ColumnMajor and RowMajor storage layouts.
+
+| Component type | ColumnMajor speedup | RowMajor speedup |
+| -------------- | ------------------- | ---------------- |
+| float | 4.37x | 5.65x |
+| double | 4.58x | 7.06x |
+| int | 8.02x | 8.02x |
+
+All six specialized benchmark configurations achieved
+a CPU time coefficient of variation below 0.083%.
+
+Additional tests were introduced to validate RowMajor
+storage, singular matrices with linearly dependent rows,
+and a near-singular floating-point matrix.
+
+The Debug and Release test suites passed successfully.
+
+Floating-point rounding and intermediate arithmetic
+overflow remain dependent on the component type and
+input values.
+
+The existing implementation for other matrix dimensions
+remains unchanged.
+
+No public API changes, architecture-specific intrinsics,
+or additional compiler flags were introduced.
 
 ## Measurement methodology
 
