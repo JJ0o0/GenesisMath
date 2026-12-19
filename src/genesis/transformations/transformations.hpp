@@ -162,6 +162,10 @@ namespace genesis::math {
      * @throws std::domain_error If the computed squared magnitude
      * of the orientation quaternion is zero.
      *
+     * @note The transformation is constructed directly without
+     *       performing general matrix multiplication.
+     * @warning Non-finite input components are not explicitly handled.
+     *
      * @see translation
      * @see rotation
      * @see scaling
@@ -175,7 +179,18 @@ namespace genesis::math {
         const Quaternion<T>& orientation,
         const Vector<3, T>& scale
     ) {
-        return translation<Layout, T>(position) * rotation<Layout, T>(orientation) * scaling<Layout, T>(scale);
+        auto result = rotation<Layout, T>(orientation);
+        for (std::size_t row = 0; row < 3; row++) { 
+            result(row, 0) *= scale.x;
+            result(row, 1) *= scale.y; 
+            result(row, 2) *= scale.z;
+        }
+
+        result(0, 3) = position.x;
+        result(1, 3) = position.y;
+        result(2, 3) = position.z;
+
+        return result;
     }
 
     /**
