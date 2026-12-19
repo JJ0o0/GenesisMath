@@ -237,7 +237,7 @@ namespace genesis::math {
             return std::nullopt;
         }
 
-        for (std::size_t row = 0; row < matrix.rows(); row++) {
+        for (std::size_t row = 0; row < 3; row++) {
             for (std::size_t col = 0; col < matrix.cols(); col++) {
                 if (!std::isfinite(matrix(row, col))) {
                     return std::nullopt;
