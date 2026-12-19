@@ -640,15 +640,17 @@ namespace genesis::math {
             /**
              * @brief Computes the determinant of this matrix.
              *
-             * Uses direct formulas for matrices of dimensions 1, 2, and 3,
-             * and the Bareiss algorithm for larger matrices.
+             * Uses direct formulas for matrices of orders one through four,
+             * including a specialized 4x4 formula based on complementary
+             * 2x2 minors. Uses the Bareiss algorithm for larger matrices.
              *
              * @return The determinant of this matrix.
              *
              * @note Available only for square matrices with signed component types.
              * @note The original matrix is not modified.
              * @note Independent of the storage layout.
-             * @note Partial pivoting is used for floating-point component types.
+             * @note Partial pivoting is used by the general Bareiss
+             *       algorithm for floating-point component types.
              * @note A zero determinant indicates a singular matrix in exact arithmetic.
              * @note Time complexity is O(Rows^3) for the general algorithm.
              * @note Auxiliary space complexity is O(Rows^2) for the general algorithm.

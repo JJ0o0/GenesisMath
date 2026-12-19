@@ -138,8 +138,11 @@ Matrix operations support compile-time evaluation where
 applicable. C++20 concepts and constraints enforce type
 and dimension compatibility.
 
-Determinants are computed using direct formulas for small
-matrices and the Bareiss algorithm for larger matrices.
+Determinants are computed using direct formulas for square
+matrices of orders one through four, including a specialized
+4x4 implementation based on complementary minors.
+
+Larger matrices use the Bareiss elimination algorithm.
 
 Matrix inversion uses Gauss-Jordan elimination with partial
 pivoting and returns `std::optional`, allowing inversion
@@ -239,8 +242,9 @@ three-dimensional transformations using homogeneous 4x4 matrices.
 Transformation functions support floating-point component types
 and both matrix storage layouts.
 
-TRS matrices are composed as `T * R * S`. When applied to a column
-vector, scaling is performed first, followed by rotation and translation.
+Since v0.8.0, TRS matrices are constructed directly from
+the rotation basis, scaling factors, and translation,
+avoiding general matrix multiplication.
 
 The `decompose_trs()` function returns `std::optional<TrsComponents<T>>`.
 Matrices containing unsupported shear, zero scaling factors,
@@ -755,17 +759,17 @@ without presets. They can be enabled through the
 ## Performance benchmarks
 
 GenesisMath provides a performance benchmark suite built using
-Google Benchmark. The suite measures 73 distinct operation
-families across 500 benchmark instances.
+Google Benchmark. The suite measures 74 operation families
+across 518 benchmark instances.
 
 | Module | Operations | Benchmark instances |
 | ------ | ---------- | ------------------- |
 | Vectors | 14 | 117 |
-| Matrices | 11 | 192 |
+| Matrices | 12 | 210 |
 | Quaternions | 22 | 52 |
 | Geometric transformations | 12 | 76 |
 | Mathematical utilities | 14 | 63 |
-| **Total** | **73** | **500** |
+| **Total** | **74** | **518** |
 
 The benchmark suite covers different component types,
 vector and matrix dimensions, matrix storage layouts,
@@ -829,6 +833,33 @@ compiler configurations, benchmark inputs, and build settings.
 Benchmark results are hardware-dependent and are not
 intended as universal performance guarantees.
 
+### Performance improvements in v0.8.0
+
+Version 0.8.0 introduces targeted performance optimizations
+while preserving the existing public mathematical API.
+
+| Operation | Configuration | v0.7.0 | v0.8.0 | Speedup |
+| --------- | ------------- | ------ | ------ | ------- |
+| Matrix determinant | 4x4 int, RowMajor | 61.575 ns | 7.723 ns | 7.97x |
+| TRS composition | double, ColumnMajor | 22.787 ns | 6.365 ns | 3.58x |
+| Matrix multiplication | 4x4 float, ColumnMajor | 9.442 ns | 5.421 ns | 1.74x |
+| Quaternion SLERP | double | 41.030 ns | 28.465 ns | 1.44x |
+| View matrix construction | float, RowMajor, LeftHanded | 24.110 ns | 20.804 ns | 1.16x |
+
+These results represent median CPU times collected on an
+AMD Ryzen 3 3200G using GCC 16.2.1 in Release mode.
+
+The complete comparison includes 500 benchmark configurations
+shared between v0.7.0 and v0.8.0.
+
+Experimental optimizations that introduced unacceptable
+numerical behavior or inconsistent performance improvements
+were rejected.
+
+The complete methodology, results, observed regressions,
+and optimization history are available in the
+[Performance Report](benchmarks/PERFORMANCE.md).
+
 ## Documentation
 
 The API reference is available at the
@@ -859,7 +890,8 @@ Open `build/docs/docs/html/index.html` in your browser.
 - [x] Geometric transformations
 - [x] Additional mathematical utilities
 - [x] Performance benchmarks
-- [ ] Performance optimization
+- [x] Performance optimization
+- [ ] API stabilization
 
 ## License
 

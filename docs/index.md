@@ -159,14 +159,19 @@ compatibility at compile time.
 ### Matrix algorithms
 
 Determinants are computed using direct formulas for matrices
-of dimensions 1, 2, and 3.
+of orders one, two, three, and four.
 
-For larger matrices, the Bareiss algorithm is used.
-Partial pivoting is applied when working with floating-point
-component types.
+The specialized 4x4 implementation uses complementary
+2x2 minors, eliminating iterative elimination, divisions,
+and pivot selection.
 
-Matrix inversion uses Gauss-Jordan elimination with
-partial pivoting.
+For matrices of order five and above, the Bareiss algorithm
+is used. Partial pivoting is applied when working with
+floating-point component types.
+
+Matrix multiplication selects a layout-aware loop ordering
+at compile time to improve contiguous memory access while
+preserving the mathematical multiplication operation.
 
 The `inverse()` method returns `std::optional<Matrix>`.
 An empty optional indicates that a zero pivot was encountered
@@ -302,6 +307,16 @@ p' = T(R(Sp))
 
 The scaling factors may be positive, negative, or zero.
 Zero scaling along any axis produces a singular transformation.
+
+Since v0.8.0, TRS composition is implemented through direct
+matrix construction rather than two general matrix
+multiplications.
+
+The rotation basis columns are multiplied by their respective
+scaling factors, and the translation is assigned directly
+to the final column.
+
+Non-finite input components are not explicitly handled.
 
 #### TRS decomposition
 
@@ -1341,11 +1356,11 @@ and detect performance regressions between revisions.
 | Module | Operations | Benchmark instances |
 | ------ | ---------- | ------------------- |
 | Vectors | 14 | 117 |
-| Matrices | 11 | 192 |
+| Matrices | 12 | 210 |
 | Quaternions | 22 | 52 |
 | Geometric transformations | 12 | 76 |
 | Mathematical utilities | 14 | 63 |
-| **Total** | **73** | **500** |
+| **Total** | **74** | **518** |
 
 The vector benchmarks cover arithmetic, scalar operations,
 geometric operations, and normalization across dimensions
@@ -1502,6 +1517,49 @@ than guaranteed execution times on other systems. The exact
 compiler version and effective compiler flags were not
 recorded in the initial JSON report.
 
+### Performance improvements in v0.8.0
+
+The v0.8.0 development cycle focused on targeted performance
+optimizations, numerical validation, and regression analysis.
+
+The complete benchmark suite contains 518 configurations,
+including all 500 configurations from the original baseline.
+
+| Classification | Comparable benchmark instances |
+| -------------- | ------------------------------ |
+| Improvement of at least 5% | 23 |
+| Absolute performance variation below 5% | 461 |
+| Regression of at least 5% | 16 |
+| Total | 500 |
+
+The primary optimizations introduced in v0.8.0 include:
+
+- Layout-aware matrix multiplication.
+- Specialized 4x4 determinant computation.
+- Direct TRS matrix composition.
+- Reuse of squared magnitudes in view matrix construction.
+- Elimination of redundant validation in TRS decomposition.
+- Trigonometric simplification of quaternion SLERP.
+
+| Operation | Largest measured speedup |
+| --------- | ------------------------ |
+| Matrix determinant | 7.97x |
+| TRS composition | 3.58x |
+| Matrix multiplication | 1.74x |
+| Quaternion SLERP | 1.44x |
+| View matrix construction | 1.16x |
+
+These results were obtained using the complete benchmark
+suite on the same benchmark hardware.
+
+The 5% classification threshold is descriptive and does
+not represent a statistical significance test.
+
+The complete experimental history, numerical limitations,
+measurement methodology, and observed regressions are
+documented in the
+[Performance Report](https://github.com/JJ0o0/GenesisMath/blob/main/benchmarks/PERFORMANCE.md).
+
 ### Performance measurement guidelines
 
 To obtain comparable benchmark results:
@@ -1553,7 +1611,8 @@ The generated HTML files are located in
 - [x] Geometric transformations
 - [x] Additional mathematical utilities
 - [x] Performance benchmarks
-- [ ] Performance optimization
+- [x] Performance optimization
+- [ ] API stabilization
 
 The library is under development. The API may change
 between releases.
