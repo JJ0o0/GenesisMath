@@ -211,6 +211,86 @@ remains unchanged.
 No public API changes, architecture-specific intrinsics,
 or additional compiler flags were introduced.
 
+### Matrix inversion experiments
+
+Several alternatives to the original Gauss-Jordan elimination
+algorithm were evaluated to improve matrix inversion performance.
+
+The experiments included:
+
+- Specialized 4x4 inversion using complementary minors.
+- Specialized inversion with one-sided residual validation.
+- Specialized inversion with two-sided residual validation.
+- Elimination of redundant pivot normalization operations.
+- Elimination of redundant row elimination operations.
+- Pivot normalization using a guarded reciprocal.
+
+The following results represent median CPU times for
+4x4 matrices, expressed in nanoseconds.
+
+| Implementation | float CM | float RM | double CM | double RM |
+| -------------- | -------- | -------- | --------- | --------- |
+| Original | 63.440 | 63.016 | 68.261 | 69.885 |
+| Unvalidated adjugate | 17.895 | 23.197 | 27.942 | 23.665 |
+| One-sided validation | 36.971 | 48.623 | 55.335 | 52.907 |
+| Two-sided validation | 54.876 | 72.271 | 76.776 | 83.062 |
+| Pivot normalization | 55.977 | 57.147 | 59.036 | 66.239 |
+| Row elimination | 53.057 | 67.360 | 63.904 | 79.946 |
+| Reciprocal pivot | 61.235 | 60.200 | 66.302 | 66.244 |
+
+CM denotes ColumnMajor storage.
+RM denotes RowMajor storage.
+
+#### Numerical limitations
+
+Although the initial adjugate implementation achieved
+a speedup of up to 3.55x, additional numerical tests
+revealed intermediate arithmetic overflow.
+
+A representable determinant does not guarantee that
+all components of the adjugate are representable.
+
+Residual validation and a Gauss-Jordan fallback were
+introduced to address these limitations in the tested cases.
+
+The final experimental implementation also preserved
+constant evaluation through the original algorithm.
+
+However, two-sided residual validation introduced
+performance regressions in three of the four measured
+4x4 configurations.
+
+#### Gauss-Jordan optimization experiments
+
+Removing redundant arithmetic operations did not
+consistently improve execution time.
+
+The pivot normalization and row elimination experiments
+introduced significant regressions for several 3x3
+and 4x4 configurations.
+
+The guarded reciprocal experiment also introduced
+substantial regressions for several 2x2 configurations.
+
+#### Conclusion
+
+The original Gauss-Jordan implementation was retained
+due to its simpler implementation and more consistent
+measured performance.
+
+All experimental implementations were rejected.
+
+Additional test coverage was retained for:
+
+- Non-symmetric invertible 4x4 matrices.
+- Singular 4x4 matrices.
+- Large-scale inputs.
+- Small-scale inputs.
+- Mixed-scale inputs.
+- Compile-time matrix inversion.
+
+No public API changes were introduced.
+
 ## Measurement methodology
 
 Percentage improvement is calculated as:
