@@ -2,6 +2,8 @@
 
 #include <gtest/gtest.h>
 
+#include <cstddef>
+
 using namespace genesis::math;
 
 TEST(MatrixInverseTest, Inverse) {
@@ -28,6 +30,91 @@ TEST(MatrixInverseTest, InverseIdentity) {
 
     const Matrix4x4& inversed_v = inversed.value();
     EXPECT_EQ(inversed_v, matrix);
+}
+
+TEST(MatrixInverseTest, Inverse4x4) {
+    const Matrix4x4 matrix {
+        3, 4, 2, 3,
+        1, 3, 2, 0,
+        0, 2, 4, 1,
+        3, 0, 1, 2
+    };
+
+    const auto inversed = matrix.inverse();
+    ASSERT_TRUE(inversed.has_value());
+
+    const Matrix4x4& inversed_v = inversed.value();
+    const Matrix4x4 mxi = matrix * inversed_v;
+    const Matrix4x4 ixm = inversed_v * matrix;
+    const Matrix4x4 identity = Matrix4x4::identity();
+    for (std::size_t row = 0; row < Matrix4x4::rows(); row++) {
+        for (std::size_t col = 0; col < Matrix4x4::cols(); col++) {
+            EXPECT_NEAR(mxi(row, col), identity(row, col), 1e-5f);
+            EXPECT_NEAR(ixm(row, col), identity(row, col), 1e-5f);
+        }
+    }
+}
+
+TEST(MatrixInverseTest, Inverse4x4Singular) {
+    const Matrix4x4 matrix {
+        1, 2, 3, 4,
+        0, 1, 2, 1,
+        0, 0, 1, 2,
+        1, 3, 5, 5
+    };
+
+    const auto inversed = matrix.inverse();
+    EXPECT_FALSE(inversed.has_value());
+}
+
+TEST(MatrixInverseTest, Inverse4x4LargeScale) {
+    const float scale = 1e10f;
+
+    const Matrix4x4 matrix {
+        scale, 0, 0, 0,
+        0, scale, 0, 0,
+        0, 0, scale, 0,
+        0, 0, 0, scale
+    };
+
+    const auto inversed = matrix.inverse();
+    ASSERT_TRUE(inversed.has_value());
+
+    const Matrix4x4& inversed_v = inversed.value();
+    const Matrix4x4 mxi = matrix * inversed_v;
+    const Matrix4x4 ixm = inversed_v * matrix;
+    const Matrix4x4 identity = Matrix4x4::identity();
+    for (std::size_t row = 0; row < Matrix4x4::rows(); row++) {
+        for (std::size_t col = 0; col < Matrix4x4::cols(); col++) {
+            EXPECT_NEAR(mxi(row, col), identity(row, col), 1e-5f);
+            EXPECT_NEAR(ixm(row, col), identity(row, col), 1e-5f);
+        }
+    }
+}
+
+TEST(MatrixInverseTest, Inverse4x4SmallScale) {
+    const float scale = 1e-12f;
+
+    const Matrix4x4 matrix {
+        scale, 0, 0, 0,
+        0, scale, 0, 0,
+        0, 0, scale, 0,
+        0, 0, 0, scale
+    };
+
+    const auto inversed = matrix.inverse();
+    ASSERT_TRUE(inversed.has_value());
+
+    const Matrix4x4& inversed_v = inversed.value();
+    const Matrix4x4 mxi = matrix * inversed_v;
+    const Matrix4x4 ixm = inversed_v * matrix;
+    const Matrix4x4 identity = Matrix4x4::identity();
+    for (std::size_t row = 0; row < Matrix4x4::rows(); row++) {
+        for (std::size_t col = 0; col < Matrix4x4::cols(); col++) {
+            EXPECT_NEAR(mxi(row, col), identity(row, col), 1e-5f);
+            EXPECT_NEAR(ixm(row, col), identity(row, col), 1e-5f);
+        }
+    }
 }
 
 TEST(MatrixInverseTest, SingularMatrix) {
