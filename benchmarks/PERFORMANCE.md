@@ -69,7 +69,10 @@ Status: In development.
 
 | Operation | Configuration | v0.7.0 | v0.8.0 | Improvement |
 | --------- | ------------- | ------ | ------ | ----------- |
-| TRS composition | float, RowMajor | 24.034 ns | TBD | TBD |
+| TRS composition | float, ColumnMajor | 23.374 ns | 8.025 ns | +65.67% |
+| TRS composition | float, RowMajor | 24.034 ns | 6.784 ns | +71.77% |
+| TRS composition | double, ColumnMajor | 22.787 ns | 7.687 ns | +66.27% |
+| TRS composition | double, RowMajor | 24.976 ns | 7.458 ns | +70.14% |
 | TRS decomposition | float, RowMajor | 59.920 ns | TBD | TBD |
 | Normal transformation | float, ColumnMajor | 45.947 ns | TBD | TBD |
 | View matrix construction | double, ColumnMajor, LeftHanded | 35.784 ns | TBD | TBD |
@@ -290,6 +293,41 @@ Additional test coverage was retained for:
 - Compile-time matrix inversion.
 
 No public API changes were introduced.
+
+### Direct TRS matrix composition
+
+The original TRS implementation constructed individual
+translation, rotation, and scaling matrices and combined
+them through two general matrix multiplications.
+
+The optimized implementation exploits the known structure
+of affine transformation matrices.
+
+The rotation matrix is constructed first. Its three basis
+columns are then multiplied by their corresponding scaling
+factors, and the translation is assigned directly to the
+last column.
+
+This eliminates two general matrix multiplications and
+requires only nine additional scalar multiplications after
+rotation matrix construction.
+
+| Component type | ColumnMajor speedup | RowMajor speedup |
+| -------------- | ------------------- | ---------------- |
+| float | 2.91x | 3.54x |
+| double | 2.96x | 3.35x |
+
+Two independent benchmark runs confirmed substantial
+performance improvements across all tested configurations.
+
+The transformation order, storage layout, quaternion
+handling, and public API are preserved for finite inputs.
+
+Additional tests were introduced for non-uniform negative
+scaling and zero-scale transformations.
+
+No architecture-specific intrinsics or additional compiler
+flags were introduced.
 
 ## Measurement methodology
 
