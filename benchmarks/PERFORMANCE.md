@@ -394,6 +394,26 @@ should be interpreted with caution.
 
 The removal of redundant checks was retained.
 
+### Normal transformation: direct transposed access experiment
+
+An alternative implementation was evaluated to avoid
+constructing the transposed inverse matrix explicitly.
+
+The experiment multiplied the normal vector by accessing
+the inverse matrix through transposed indices directly.
+
+No significant and consistent performance improvements
+were observed across the tested configurations.
+
+The single-precision ColumnMajor configuration exhibited
+an 8.88% increase in execution time.
+
+The original implementation was retained to preserve code
+reuse and mathematical expressiveness.
+
+An additional test covering combined rotation, translation,
+and non-uniform scaling was retained.
+
 ## Measurement methodology
 
 Percentage improvement is calculated as:
