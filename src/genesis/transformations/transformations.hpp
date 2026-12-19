@@ -525,18 +525,20 @@ namespace genesis::math {
         const Vector<3, T>& up
     ) {
         Vector<3, T> forward = target - eye;
-        if (forward.magnitude_squared() == 0) {
+        const T forward_mag_sqrd = forward.magnitude_squared();
+        if (forward_mag_sqrd == 0) {
             throw std::domain_error("Cannot construct a view matrix when eye and target coincide");
         }
 
-        forward.normalize();
+        forward /= std::sqrt(forward_mag_sqrd);
 
         Vector<3, T> right = Hand == Handedness::RightHanded ? forward.cross(up) : up.cross(forward);
-        if (right.magnitude_squared() == 0) {
+        const T right_mag_sqrd = right.magnitude_squared();
+        if (right_mag_sqrd == 0) {
             throw std::domain_error("Cannot construct a view matrix with a zero or parallel up vector");
         }
 
-        right.normalize();
+        right /= std::sqrt(right_mag_sqrd);
 
         const Vector<3, T> camera_up = Hand == Handedness::RightHanded ? right.cross(forward) : forward.cross(right);
 
