@@ -117,6 +117,54 @@ TEST(MatrixInverseTest, Inverse4x4SmallScale) {
     }
 }
 
+TEST(MatrixInverseTest, Inverse4x4MixedScale) {
+    const float small = 1e-10f;
+    const float large = 1e15f;
+
+    const Matrix4x4 matrix {
+        small, 0, 0, 0,
+        0, large, 0, 0,
+        0, 0, large, 0,
+        0, 0, 0, large
+    };
+
+    const auto inversed = matrix.inverse();
+    ASSERT_TRUE(inversed.has_value());
+
+    const Matrix4x4& inversed_v = inversed.value();
+    const Matrix4x4 mxi = matrix * inversed_v;
+    const Matrix4x4 ixm = inversed_v * matrix;
+    const Matrix4x4 identity = Matrix4x4::identity();
+    for (std::size_t row = 0; row < Matrix4x4::rows(); row++) {
+        for (std::size_t col = 0; col < Matrix4x4::cols(); col++) {
+            EXPECT_NEAR(mxi(row, col), identity(row, col), 1e-5f);
+            EXPECT_NEAR(ixm(row, col), identity(row, col), 1e-5f);
+        }
+    }
+}
+
+TEST(MatrixInverseTest, Inverse4x4Constexpr) {
+    constexpr float scale = 4294967296.0f;
+
+    constexpr Matrix4x4 matrix {
+        scale, 0, 0, 0,
+        0, scale, 0, 0,
+        0, 0, scale, 0,
+        0, 0, 0, scale
+    };
+
+    constexpr auto inversed = matrix.inverse();
+    static_assert(inversed.has_value());
+
+    constexpr Matrix4x4 inversed_v = inversed.value();
+    constexpr Matrix4x4 mxi = matrix * inversed_v;
+    constexpr Matrix4x4 ixm = inversed_v * matrix;
+    constexpr Matrix4x4 identity = Matrix4x4::identity();
+
+    static_assert(mxi == identity);
+    static_assert(ixm == identity);
+}
+
 TEST(MatrixInverseTest, SingularMatrix) {
     const Matrix2x2 matrix {
         1, 2,
