@@ -19,7 +19,8 @@ correctness, numerical accuracy, and API compatibility.
 | C++ standard | C++20 |
 | Build configuration | Release |
 | Google Benchmark | 1.9.5 |
-| Benchmark instances | 500 |
+| Benchmark instances (v0.7.0) | 500 |
+| Benchmark instances (v0.8.0) | 518 |
 | Repetitions | 5 |
 | Minimum measurement time | 0.1 seconds |
 
@@ -43,62 +44,127 @@ All reported operation times are median CPU times.
 
 ## v0.7.0 to v0.8.0
 
-Status: In development.
+### Overall performance comparison
+
+The v0.8.0 benchmark suite contains 518 configurations,
+including all 500 configurations from the v0.7.0 baseline
+and 18 additional in-place matrix transpose benchmarks.
+
+Only matching benchmark configurations are included in
+the version-to-version performance comparison.
+
+| Performance classification | Configurations |
+| -------------------------- | -------------- |
+| Improvement of at least 5% | 23 |
+| Absolute performance variation below 5% | 461 |
+| Regression of at least 5% | 16 |
+| Total comparable configurations | 500 |
+
+The 5% threshold is used as a descriptive classification
+criterion rather than a statistical significance test.
+
+The geometric mean speedup across the 500 comparable
+configurations was 1.028x.
+
+The largest measured improvement was achieved by the
+specialized 4x4 integer determinant implementation,
+with an execution time reduction of 87.46%.
+
+### Measurement stability
+
+| Metric | v0.7.0 | v0.8.0 |
+| ------ | ------ | ------ |
+| Benchmark instances | 500 | 518 |
+| Individual measurements | 2500 | 2590 |
+| Instances with CV below 1% | 491 | 507 |
+| Instances with CV below 2% | 500 | 516 |
+| Median coefficient of variation | 0.050% | 0.086% |
+| Maximum coefficient of variation | 1.920% | 3.096% |
+| Reported benchmark errors | 0 | 0 |
 
 ### Matrix operations
 
 | Operation | Configuration | v0.7.0 | v0.8.0 | Improvement |
 | --------- | ------------- | ------ | ------ | ----------- |
-| Multiplication | 4x4 float, ColumnMajor | 9.442 ns | 5.410 ns | +42.70% |
-| Multiplication | 4x4 float, RowMajor | 5.412 ns | 5.412 ns | ~0% |
-| Multiplication | 4x4 double, ColumnMajor | 11.469 ns | 8.666 ns | +24.43% |
-| Multiplication | 4x4 double, RowMajor | 9.022 ns | 9.009 ns | +0.14% |
-| Multiplication | 4x4 int, ColumnMajor | 18.759 ns | 12.320 ns | +34.32% |
-| Multiplication | 4x4 int, RowMajor | 12.332 ns | 12.287 ns | +0.37% |
-| Transposition | 4x4 double, ColumnMajor | 23.039 ns | TBD | TBD |
-| Inversion | 4x4 double, RowMajor | 69.885 ns | TBD | TBD |
-| Determinant | 4x4 float, ColumnMajor | 21.497 ns | 4.914 ns | +77.14% |
-| Determinant | 4x4 float, RowMajor | 27.765 ns | 4.911 ns | +82.31% |
-| Determinant | 4x4 double, ColumnMajor | 22.526 ns | 4.922 ns | +78.15% |
-| Determinant | 4x4 double, RowMajor | 34.755 ns | 4.921 ns | +85.84% |
-| Determinant | 4x4 int, ColumnMajor | 61.555 ns | 7.678 ns | +87.53% |
-| Determinant | 4x4 int, RowMajor | 61.575 ns | 7.674 ns | +87.54% |
-| Scalar division | 4x4 int, RowMajor | 59.134 ns | TBD | TBD |
+| Multiplication | 4x4 float, ColumnMajor | 9.442 ns | 5.421 ns | +42.59% |
+| Multiplication | 4x4 float, RowMajor | 5.412 ns | 5.455 ns | -0.80% |
+| Multiplication | 4x4 double, ColumnMajor | 11.469 ns | 8.775 ns | +23.49% |
+| Multiplication | 4x4 double, RowMajor | 9.022 ns | 9.080 ns | -0.64% |
+| Multiplication | 4x4 int, ColumnMajor | 18.759 ns | 12.438 ns | +33.70% |
+| Multiplication | 4x4 int, RowMajor | 12.332 ns | 12.409 ns | -0.62% |
+| Transposition | 4x4 double, ColumnMajor | 23.039 ns | 23.496 ns | -1.98% |
+| Inversion | 4x4 double, RowMajor | 69.885 ns | 70.634 ns | -1.07% |
+| Determinant | 4x4 float, ColumnMajor | 21.497 ns | 4.927 ns | +77.08% |
+| Determinant | 4x4 float, RowMajor | 27.765 ns | 4.942 ns | +82.20% |
+| Determinant | 4x4 double, ColumnMajor | 22.526 ns | 4.941 ns | +78.06% |
+| Determinant | 4x4 double, RowMajor | 34.755 ns | 4.938 ns | +85.79% |
+| Determinant | 4x4 int, ColumnMajor | 61.555 ns | 7.721 ns | +87.46% |
+| Determinant | 4x4 int, RowMajor | 61.575 ns | 7.723 ns | +87.46% |
+| Scalar division | 4x4 int, RowMajor | 59.134 ns | 59.126 ns | +0.01% |
 
 ### Geometric transformations
 
 | Operation | Configuration | v0.7.0 | v0.8.0 | Improvement |
 | --------- | ------------- | ------ | ------ | ----------- |
-| TRS composition | float, ColumnMajor | 23.374 ns | 8.025 ns | +65.67% |
-| TRS composition | float, RowMajor | 24.034 ns | 6.784 ns | +71.77% |
-| TRS composition | double, ColumnMajor | 22.787 ns | 7.687 ns | +66.27% |
-| TRS composition | double, RowMajor | 24.976 ns | 7.458 ns | +70.14% |
-| TRS decomposition | float, ColumnMajor | 59.859 ns | 59.022 ns | +1.40% |
-| TRS decomposition | float, RowMajor | 59.920 ns | 57.046 ns | +4.80% |
-| TRS decomposition | double, ColumnMajor | 54.945 ns | 54.316 ns | +1.15% |
-| TRS decomposition | double, RowMajor | 54.988 ns | 54.494 ns | +0.90% |
-| Normal transformation | float, ColumnMajor | 45.947 ns | TBD | TBD |
-| View matrix construction | float, ColumnMajor, RightHanded | 25.178 ns | 23.795 ns | +5.49% |
-| View matrix construction | float, RowMajor, RightHanded | 25.304 ns | 21.737 ns | +14.09% |
-| View matrix construction | float, ColumnMajor, LeftHanded | 25.278 ns | 23.798 ns | +5.85% |
-| View matrix construction | float, RowMajor, LeftHanded | 24.110 ns | 19.230 ns | +20.24% |
-| View matrix construction | double, ColumnMajor, RightHanded | 33.225 ns | 33.532 ns | -0.92% |
-| View matrix construction | double, RowMajor, RightHanded | 31.835 ns | 31.700 ns | +0.43% |
-| View matrix construction | double, ColumnMajor, LeftHanded | 35.784 ns | 35.963 ns | -0.50% |
-| View matrix construction | double, RowMajor, LeftHanded | 34.330 ns | 34.379 ns | -0.14% |
+| TRS composition | float, ColumnMajor | 23.374 ns | 6.673 ns | +71.45% |
+| TRS composition | float, RowMajor | 24.034 ns | 6.856 ns | +71.47% |
+| TRS composition | double, ColumnMajor | 22.787 ns | 6.365 ns | +72.07% |
+| TRS composition | double, RowMajor | 24.976 ns | 7.241 ns | +71.01% |
+| TRS decomposition | float, ColumnMajor | 59.859 ns | 59.961 ns | -0.17% |
+| TRS decomposition | float, RowMajor | 59.920 ns | 60.014 ns | -0.16% |
+| TRS decomposition | double, ColumnMajor | 54.945 ns | 55.045 ns | -0.18% |
+| TRS decomposition | double, RowMajor | 54.988 ns | 60.035 ns | -9.18% |
+| Normal transformation | float, ColumnMajor | 45.947 ns | 46.216 ns | -0.59% |
+| View matrix construction | float, ColumnMajor, RightHanded | 25.178 ns | 24.972 ns | +0.82% |
+| View matrix construction | float, RowMajor, RightHanded | 25.304 ns | 23.570 ns | +6.85% |
+| View matrix construction | float, ColumnMajor, LeftHanded | 25.278 ns | 24.722 ns | +2.20% |
+| View matrix construction | float, RowMajor, LeftHanded | 24.110 ns | 20.804 ns | +13.71% |
+| View matrix construction | double, ColumnMajor, RightHanded | 33.225 ns | 33.723 ns | -1.50% |
+| View matrix construction | double, RowMajor, RightHanded | 31.835 ns | 31.940 ns | -0.33% |
+| View matrix construction | double, ColumnMajor, LeftHanded | 35.784 ns | 36.125 ns | -0.95% |
+| View matrix construction | double, RowMajor, LeftHanded | 34.330 ns | 34.146 ns | +0.54% |
 
 ### Quaternion operations
 
 | Operation | Configuration | v0.7.0 | v0.8.0 | Improvement |
 | --------- | ------------- | ------ | ------ | ----------- |
-| SLERP | float | 25.916 ns | 22.629 ns | +12.68% |
-| SLERP | double | 41.030 ns | 36.683 ns | +10.60% |
+| SLERP | float | 25.916 ns | 18.819 ns | +27.39% |
+| SLERP | double | 41.030 ns | 28.465 ns | +30.62% |
 
 ### Mathematical utilities
 
 | Operation | Configuration | v0.7.0 | v0.8.0 | Improvement |
 | --------- | ------------- | ------ | ------ | ----------- |
-| Refraction | Vector4i | 45.030 ns | TBD | TBD |
+| Refraction | Vector4i | 45.030 ns | 45.252 ns | -0.49% |
+
+### Observed performance regressions
+
+Sixteen comparable benchmark configurations exhibited
+an execution time increase of at least 5%.
+
+Several of these configurations represent subnanosecond
+operations whose implementations were not modified
+during the optimization cycle.
+
+Their relative performance variations correspond to
+small absolute execution time differences.
+
+The double-precision RowMajor TRS decomposition benchmark
+exhibited a 9.18% regression in the complete benchmark suite.
+
+A subsequent comparison with and without the removal
+of redundant finiteness checks did not identify that
+modification as the cause of the regression.
+
+The redundant-check removal was retained.
+
+The remaining regressions have not been conclusively
+attributed to specific source code changes. Compiler
+code generation and measurement conditions may contribute
+to the observed differences.
+
+Historical optimization experiment results are retained
+separately from the complete version-to-version comparison.
 
 ## Optimization history
 
