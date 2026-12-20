@@ -56,3 +56,6 @@ jobs:
                 ninja --version
             - name: Build and test
               run: cmake --workflow --preset ${{matrix.preset}}
+            - name: Verify header self-containment
+              if: matrix.preset == 'debug'
+              run: cmake --workflow --preset headers

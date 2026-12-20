@@ -49,6 +49,18 @@
             }
         },
         {
+            "name": "headers",
+            "inherits": "base",
+            "displayName": "Header Verification Config",
+            "description": "Verify header self-containment",
+            "cacheVariables": {
+                "GENESIS_MATH_BUILD_TESTS": false,
+                "GENESIS_MATH_BUILD_DOCS": false,
+                "GENESIS_MATH_BUILD_BENCHMARKS": false,
+                "CMAKE_VERIFY_INTERFACE_HEADER_SETS": true
+            }
+        },
+        {
             "name": "docs",
             "inherits": "base",
             "displayName": "Documentation Config",
@@ -84,6 +96,11 @@
             "name": "install",
             "configurePreset": "install",
             "targets": ["install"]
+        },
+        {
+            "name": "headers",
+            "configurePreset": "headers",
+            "targets": ["genesismath_verify_interface_header_sets"]
         },
         {
             "name": "docs",
@@ -164,6 +181,19 @@
                 {
                     "type": "build",
                     "name": "install"
+                }
+            ]
+        },
+        {
+            "name": "headers",
+            "steps": [
+                {
+                    "type": "configure",
+                    "name": "headers"
+                },
+                {
+                    "type": "build",
+                    "name": "headers"
                 }
             ]
         },
