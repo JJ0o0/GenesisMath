@@ -15,6 +15,10 @@ The library provides generic vectors, matrices, quaternions,
 geometric transformations, and mathematical utilities for computer
 graphics, game development, and general linear algebra.
 
+Version 1.0.0 marks the first stable release of GenesisMath,
+with a stabilized public API and a completed initial development
+roadmap.
+
 ## Features
 
 ### Vectors
@@ -793,7 +797,7 @@ cmake --install build/install --prefix "/path/to/install"
 #### Installed package integration
 
 \code{.cmake}
-find_package(GenesisMath CONFIG REQUIRED)
+find_package(GenesisMath 1.0 CONFIG REQUIRED)
 target_link_libraries(my_target PRIVATE genesis::math)
 \endcode
 
@@ -813,11 +817,11 @@ as GenesisMath does not distribute precompiled binaries.
 
 #### Version compatibility
 
-During pre-1.0 development, GenesisMath uses the
-`SameMinorVersion` CMake package compatibility policy.
+Starting with v1.0.0, GenesisMath uses the `SameMajorVersion`
+CMake package compatibility policy.
 
 The installed version must be equal to or newer than the
-requested version, with matching major and minor versions.
+requested version, with a matching major version.
 
 The library requires a C++20 compiler. CMake 3.25 or later
 is required when using the provided CMake configuration.
@@ -1670,6 +1674,26 @@ cmake --workflow --preset docs
 The generated HTML files are located in
 `build/docs/docs/html/`.
 
+## API stability and versioning
+
+Starting with v1.0.0, GenesisMath follows
+[Semantic Versioning](https://semver.org/).
+
+| Version increment | Purpose |
+| ----------------- | ------- |
+| Major | Breaking public API changes |
+| Minor | Backward-compatible additions and improvements |
+| Patch | Backward-compatible bug fixes |
+
+The documented public API is intended to remain backward-compatible
+throughout the same major release series.
+
+Internal implementation details, including entities within the
+`detail` namespace, are not covered by this compatibility policy.
+
+As a header-only library, GenesisMath provides source-level
+compatibility rather than binary compatibility guarantees.
+
 ## Roadmap
 
 - [x] Vector2
@@ -1684,8 +1708,10 @@ The generated HTML files are located in
 - [x] Performance optimization
 - [x] API stabilization
 
-The library is under development. The API may change
-between releases.
+All initial development milestones were completed with v1.0.0.
+
+Future development will focus on maintenance, backward-compatible
+improvements, and the needs of Genesis Engine.
 
 ## Source
 
