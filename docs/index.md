@@ -66,6 +66,17 @@ Vectors support:
 Vector multiplication and division are performed component-wise.
 Use `dot()` for the dot product and `cross()` for the cross product.
 
+Vector component constructors and scalar arithmetic operators
+accept arguments satisfying the `Numeric` concept.
+
+Floating-point arguments and scalars are not accepted for
+integral vectors. Accepted arguments are converted to the
+vector component type before initialization or arithmetic.
+
+Incompatible argument types are rejected at compile time.
+These restrictions follow the same numeric conversion policy
+used by matrices.
+
 Geometry operations preserve the component type of floating-point
 vectors and promote integral components to `double` before computation.
 In-place normalization is available only for floating-point vectors.
