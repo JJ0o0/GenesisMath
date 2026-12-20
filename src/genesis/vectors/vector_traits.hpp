@@ -4,7 +4,6 @@
 #include <genesis/vectors/vector.hpp>
 
 #include <type_traits>
-#include <concepts>
 #include <cstddef>
 
 /**
