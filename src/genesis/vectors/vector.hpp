@@ -90,10 +90,9 @@ namespace genesis::math {
              *
              * @note The number of arguments must match the vector dimension.
              * @note Each argument is explicitly converted to value_type.
+             * @note Floating-point arguments are not accepted for integral vectors.
              *
              * @warning Numeric conversions may lose precision.
-             * @warning Floating-point arguments converted to integral components
-             *          must have truncated values representable by the destination type.
              *
              * @since 0.4.0
              */
@@ -101,6 +100,7 @@ namespace genesis::math {
             requires (
                 sizeof...(Args) == N
                 && (Numeric<Args> && ...)
+                && (!(std::is_integral_v<T> && std::is_floating_point_v<Args>) && ...)
             )
             constexpr Vector(Args... args) noexcept : detail::VectorStorage<N, T>{static_cast<T>(args)...} {}
 
@@ -233,14 +233,21 @@ namespace genesis::math {
             /**
              * @brief Multiplies every component of this vector by a scalar.
              *
+             * @tparam S Numeric type of the scalar.
              * @param scalar Scalar multiplier.
              * @return Reference to this vector after multiplication.
              *
+             * @note The scalar is converted to the vector component type before arithmetic.
+             * @note Floating-point scalars are not accepted for integral vectors.
+             *
              * @since 0.4.0
              */
-            constexpr Vector& operator*=(const T scalar) noexcept {
+            template<Numeric S>
+            requires (!(std::is_integral_v<T> && std::is_floating_point_v<S>))
+            constexpr Vector& operator*=(const S scalar) noexcept {
+                const T value = static_cast<T>(scalar);
                 for (std::size_t i = 0; i < N; i++) {
-                    (*this)[i] *= scalar;
+                    (*this)[i] *= value;
                 }
 
                 return *this;
@@ -275,12 +282,15 @@ namespace genesis::math {
             /**
              * @brief Divides every component of this vector by a scalar.
              *
+             * @tparam S Numeric type of the scalar.
              * @param scalar Scalar divisor.
              * @return Reference to this vector after division.
              *
              * @note Integral division truncates toward zero.
              * @note Floating-point division follows the underlying arithmetic
              *       behavior of the component type.
+             * @note The scalar is converted to the vector component type before arithmetic.
+             * @note Floating-point scalars are not accepted for integral vectors.
              *
              * @warning Integral division by zero terminates the program.
              * @warning Dividing the minimum signed integral value by -1
@@ -288,11 +298,13 @@ namespace genesis::math {
              *
              * @since 0.4.0
              */
-            constexpr Vector& operator/=(const T scalar) noexcept {
+            template<Numeric S>
+            requires (!(std::is_integral_v<T> && std::is_floating_point_v<S>))
+            constexpr Vector& operator/=(const S scalar) noexcept {
+                const T value = static_cast<T>(scalar);
                 for (std::size_t i = 0; i < N; i++) {
-                    validate_division((*this)[i], scalar);
-
-                    (*this)[i] /= scalar;
+                    validate_division((*this)[i], value);
+                    (*this)[i] /= value;
                 }
 
                 return *this;
@@ -353,14 +365,19 @@ namespace genesis::math {
             /**
              * @brief Returns this vector multiplied by a scalar.
              *
+             * @tparam S Numeric type of the scalar.
              * @param scalar Scalar multiplier.
              * @return A new vector containing the scaled components.
              *
              * @note This vector is not modified.
+             * @note The scalar is converted to the vector component type before arithmetic.
+             * @note Floating-point scalars are not accepted for integral vectors.
              *
              * @since 0.4.0
              */
-            constexpr Vector operator*(const T scalar) const noexcept {
+            template<Numeric S>
+            requires (!(std::is_integral_v<T> && std::is_floating_point_v<S>))
+            constexpr Vector operator*(const S scalar) const noexcept {
                 Vector result = *this;
                 result *= scalar;
                 return result;
@@ -390,11 +407,14 @@ namespace genesis::math {
             /**
              * @brief Returns this vector divided by a scalar.
              *
+             * @tparam S Numeric type of the scalar.
              * @param scalar Scalar divisor.
              * @return A new vector containing the divided components.
              *
              * @note This vector is not modified.
              * @note Integral division truncates toward zero.
+             * @note The scalar is converted to the vector component type before arithmetic.
+             * @note Floating-point scalars are not accepted for integral vectors.
              *
              * @warning Invalid integral division terminates the program.
              *
@@ -402,7 +422,9 @@ namespace genesis::math {
              *
              * @since 0.4.0
              */
-            constexpr Vector operator/(const T scalar) const noexcept {
+            template<Numeric S>
+            requires (!(std::is_integral_v<T> && std::is_floating_point_v<S>))
+            constexpr Vector operator/(const S scalar) const noexcept {
                 Vector result = *this;
                 result /= scalar;
                 return result;
@@ -835,6 +857,7 @@ namespace genesis::math {
      *
      * @tparam N Number of vector components.
      * @tparam T Numeric component type.
+     * @tparam S Numeric type of the scalar.
      *
      * @param scalar Scalar multiplier.
      * @param other Vector to multiply.
@@ -843,15 +866,20 @@ namespace genesis::math {
      * @note The component type is deduced from the vector operand.
      * @note The scalar is implicitly converted to the component type.
      * @note Neither operand is modified.
+     * @note The scalar is converted to the vector component type before multiplication.
+     * @note Floating-point scalars are not accepted for integral vectors.
      *
      * @warning Numeric conversions may lose precision or exceed
      *          the representable range of the destination type.
      *
      * @since 0.4.0
      */
-    template<std::size_t N, Numeric T>
-    requires (N >= 2 && N <= 4)
-    constexpr Vector<N, T> operator*(const std::type_identity_t<T> scalar, const Vector<N, T>& other) noexcept {
+    template<std::size_t N, Numeric T, Numeric S>
+    requires (
+        N >= 2 && N <= 4
+        && !(std::is_integral_v<T> && std::is_floating_point_v<S>)
+    )
+    constexpr Vector<N, T> operator*(const S scalar, const Vector<N, T>& other) noexcept {
         return other * scalar;
     }
 }

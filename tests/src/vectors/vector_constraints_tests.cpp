@@ -19,6 +19,23 @@ concept ValidVector = requires {
     typename Vector<N, T>;
 };
 
+template<typename V, typename S>
+concept VectorScalarCompatible = requires (V& v, const V& a, S scalar) {
+    { v *= scalar } noexcept -> std::same_as<V&>;
+    { v /= scalar } noexcept -> std::same_as<V&>;
+    { a * scalar } noexcept -> std::same_as<V>;
+    { scalar * a } noexcept -> std::same_as<V>;
+    { a / scalar } noexcept -> std::same_as<V>;
+};
+
+template<typename V, typename S>
+concept VectorScalarIncompatible = 
+    !requires(V& v, S scalar) { v *= scalar; }
+    && !requires(V& v, S scalar) { v /= scalar; }
+    && !requires(const V& v, S scalar) { v * scalar; }
+    && !requires(const V& v, S scalar) { scalar * v; }
+    && !requires(const V& v, S scalar) { v / scalar; };
+
 template<typename V>
 concept HasCross = requires (const V& a, const V& b) {
     { a.cross(b) } noexcept -> std::same_as<Vector<3, typename V::real_type>>;
@@ -67,6 +84,22 @@ static_assert(
     && !ValidVector<3, bool>
     && !ValidVector<3, int*>,
     "Vector must reject unsupported component types"
+);
+
+static_assert(
+    VectorScalarCompatible<Vector2i, int>
+    && VectorScalarCompatible<Vector3i, short>
+    && VectorScalarCompatible<Vector2, int>
+    && VectorScalarCompatible<Vector3d, float>,
+    "Vector scalar operators must support compatible numeric types"
+);
+
+static_assert(
+    VectorScalarIncompatible<Vector2i, float>
+    && VectorScalarIncompatible<Vector3i, double>
+    && VectorScalarIncompatible<Vector4, bool>
+    && VectorScalarIncompatible<Vector4, char>,
+    "Vector scalar operators must reject incompatible scalar types"
 );
 
 static_assert(
@@ -141,6 +174,16 @@ static_assert(
     && !std::is_constructible_v<Vector<3>, int, int>
     && !std::is_constructible_v<Vector<4>, int, int, int, int, int>,
     "Vector must reject incorrect argument counts and unsupported argument types"
+);
+
+static_assert(
+    std::is_constructible_v<Vector2i, int, int>
+    && std::is_constructible_v<Vector2i, short, long>
+    && std::is_constructible_v<Vector2, int, float>
+    && std::is_constructible_v<Vector3d, float, double, int>
+    && !std::is_constructible_v<Vector2i, float, float>
+    && !std::is_constructible_v<Vector3i, int, float, int>,
+    "Vector constructor must reject floating-point arguments for integral component types"
 );
 
 static_assert(
