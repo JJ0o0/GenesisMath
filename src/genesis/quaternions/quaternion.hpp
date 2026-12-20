@@ -2,6 +2,7 @@
 
 #include <genesis/utilities/approx_equal.hpp>
 #include <genesis/matrices/matrix_layout.hpp>
+#include <genesis/concepts/numeric.hpp>
 #include <genesis/matrices/matrix.hpp>
 #include <genesis/vectors/vector.hpp>
 
@@ -38,12 +39,14 @@ namespace genesis::math {
      * @note Default construction produces the multiplicative identity.
      * @note Quaternions are not automatically normalized.
      * @note Rotation operations follow the right-hand rule.
+     * @note Const-qualified and volatile-qualified component types are not supported.
      * @warning Floating-point operations are subject to rounding,
      * overflow, and underflow.
      *
      * @since 0.4.0
      */
     template<std::floating_point T = float>
+    requires(Numeric<T>)
     struct Quaternion {
         using value_type = T; ///< Floating-point component type. @since 0.4.0
 
