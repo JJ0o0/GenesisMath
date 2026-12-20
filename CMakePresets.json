@@ -81,6 +81,15 @@
                 "GENESIS_MATH_BUILD_TESTS": false,
                 "GENESIS_MATH_BUILD_DOCS": false
             }
+        },
+        {
+            "name": "sanitizers",
+            "inherits": "debug",
+            "displayName": "Sanitizers Config",
+            "description": "Detect memory errors and undefined behavior",
+            "cacheVariables": {
+                "CMAKE_CXX_FLAGS": "-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=undefined"
+            }
         }
     ],
     "buildPresets": [
@@ -111,6 +120,10 @@
             "name": "benchmarks",
             "configurePreset": "benchmarks",
             "targets": ["GenesisMathBenchmarks"]
+        },
+        {
+            "name": "sanitizers",
+            "configurePreset": "sanitizers"
         }
     ],
     "testPresets": [
@@ -134,6 +147,11 @@
             "name": "release",
             "inherits": "base",
             "configurePreset": "release"
+        },
+        {
+            "name": "sanitizers",
+            "inherits": "base",
+            "configurePreset": "sanitizers"
         }
     ],
     "workflowPresets": [
@@ -220,6 +238,23 @@
                 {
                     "type": "build",
                     "name": "benchmarks"
+                }
+            ]
+        },
+        {
+            "name": "sanitizers",
+            "steps": [
+                {
+                    "type": "configure",
+                    "name": "sanitizers"
+                },
+                {
+                    "type": "build",
+                    "name": "sanitizers"
+                },
+                {
+                    "type": "test",
+                    "name": "sanitizers"
                 }
             ]
         }
