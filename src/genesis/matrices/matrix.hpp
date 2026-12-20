@@ -511,16 +511,16 @@ namespace genesis::math {
              * @param scalar Scalar divisor.
              * @return Reference to this matrix.
              *
-             * @pre The scalar must be nonzero after conversion to the component type.
-             *
              * @note The scalar is converted to the matrix component type before division.
              * @note Floating-point scalars are not accepted for integral matrices.
              * @note Integral division truncates toward zero.
+             * @note Floating-point division follows the underlying floating-point arithmetic.
              * @note The storage layout is preserved.
              *
-             * @warning Division by zero violates the precondition.
-             * @warning The divisor is checked only when assertions are enabled.
-             * @warning Signed integer division overflow results in undefined behavior.
+             * @warning Integral division by zero terminates the program.
+             * @warning Dividing the minimum signed integral component value by -1
+             *          terminates the program.
+             * @warning Floating-point division by zero is not checked.
              * @warning Numeric conversions may result in precision loss or changes in value.
              *
              * @since 0.3.0
@@ -529,9 +529,19 @@ namespace genesis::math {
             requires(!(std::is_integral_v<T> && std::is_floating_point_v<S>))
             constexpr Matrix& operator/=(const S scalar) noexcept {
                 const T value = static_cast<T>(scalar);
+                if constexpr (std::is_integral_v<T>) {
+                    if (value == T{}) {
+                        std::abort();
+                    }
+                }
 
-                assert(value != T{});
                 for (T& element : m_data) {
+                    if constexpr (std::is_signed_v<T> && std::is_integral_v<T>) {
+                        if (element == std::numeric_limits<T>::min() && value == T{-1}) {
+                            std::abort();
+                        }
+                    }
+
                     element /= value;
                 }
 
@@ -545,10 +555,10 @@ namespace genesis::math {
              * @param scalar Scalar divisor.
              * @return A new matrix containing the divided elements.
              *
-             * @pre The scalar must be nonzero after conversion to the component type.
-             *
              * @note The original matrix is not modified.
              * @note The result preserves the component type and storage layout.
+             * @note Uses the same division behavior and validation as operator/=.
+             *
              * @see operator/=
              *
              * @since 0.3.0

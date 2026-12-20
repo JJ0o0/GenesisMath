@@ -148,6 +148,16 @@ Matrix inversion uses Gauss-Jordan elimination with partial
 pivoting and returns `std::optional`, allowing inversion
 failure to be handled explicitly.
 
+Scalar division follows the same division policy as vectors.
+
+Integral division by zero and division of the minimum signed
+component value by -1 terminate the program in both Debug
+and Release configurations.
+
+Floating-point division follows the underlying floating-point
+arithmetic. Divisors are converted to the matrix component
+type before division.
+
 ### Matrix operation constraints
 
 | Operation | Requirements |
