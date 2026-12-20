@@ -2,6 +2,7 @@
 #include <matrices/matrix_helpers.hpp>
 
 #include <cstddef>
+#include <cmath>
 
 using namespace genesis::math;
 using namespace genesis::math::tests;
@@ -78,4 +79,24 @@ TYPED_TEST(MatrixScalarTest, ScalarDivision) {
     }
 
     EXPECT_TRUE(a == result_0);
+}
+
+TEST(MatrixScalarSpecialCasesTest, FloatingPointDivisionByZero) {
+    const Matrix2x2 matrix {
+        2, -4,
+        0,  8
+    };
+
+    const Matrix2x2 strange_matrix = matrix / 0.0f;
+
+    EXPECT_TRUE(std::isinf(strange_matrix(0, 0)));
+    EXPECT_FALSE(std::signbit(strange_matrix(0, 0)));
+
+    EXPECT_TRUE(std::isinf(strange_matrix(0, 1)));
+    EXPECT_TRUE(std::signbit(strange_matrix(0, 1)));
+
+    EXPECT_TRUE(std::isnan(strange_matrix(1, 0)));
+
+    EXPECT_TRUE(std::isinf(strange_matrix(1, 1)));
+    EXPECT_FALSE(std::signbit(strange_matrix(1, 1)));
 }

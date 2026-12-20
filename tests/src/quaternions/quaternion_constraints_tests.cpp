@@ -107,7 +107,10 @@ static_assert(
     && !ValidQuaternion<unsigned int>
     && !ValidQuaternion<bool>
     && !ValidQuaternion<void>
-    && !ValidQuaternion<float*>,
+    && !ValidQuaternion<float*>
+    && !ValidQuaternion<const float>
+    && !ValidQuaternion<volatile float>
+    && !ValidQuaternion<const volatile float>,
     "Quaternion must reject non-floating-point component types"
 );
 

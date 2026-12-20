@@ -5,6 +5,7 @@
 #include <genesis/quaternions/quaternion.hpp>
 #include <genesis/matrices/matrix_layout.hpp>
 #include <genesis/utilities/constants.hpp>
+#include <genesis/concepts/numeric.hpp>
 #include <genesis/matrices/matrix.hpp>
 #include <genesis/vectors/vector.hpp>
 
@@ -35,12 +36,14 @@ namespace genesis::math {
      * @tparam T Floating-point component type. Defaults to float.
      *
      * @note Default construction represents the identity transformation.
+     * @note Const-qualified and volatile-qualified component types are not supported.
      * @see trs
      * @see decompose_trs
      *
      * @since 0.5.0
      */
     template<std::floating_point T = float>
+    requires(Numeric<T>)
     struct TrsComponents {
         Vector<3, T> position {}; ///< Translation along each axis. @since 0.5.0
         Quaternion<T> orientation {}; ///< Rotation represented by a quaternion. @since 0.5.0

@@ -95,7 +95,10 @@ static_assert(
     && !ValidTrsComponents<unsigned int>
     && !ValidTrsComponents<bool>
     && !ValidTrsComponents<void>
-    && !ValidTrsComponents<float*>,
+    && !ValidTrsComponents<float*>
+    && !ValidTrsComponents<const float>
+    && !ValidTrsComponents<volatile float>
+    && !ValidTrsComponents<const volatile double>,
     "TrsComponents must reject non-floating-point component types"
 );
 

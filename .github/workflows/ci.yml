@@ -56,3 +56,9 @@ jobs:
                 ninja --version
             - name: Build and test
               run: cmake --workflow --preset ${{matrix.preset}}
+            - name: Verify header self-containment
+              if: matrix.preset == 'debug'
+              run: cmake --workflow --preset headers
+            - name: Run sanitizers
+              if: matrix.preset == 'debug' && (matrix.compiler == 'gcc' || matrix.compiler == 'clang')
+              run: cmake --workflow --preset sanitizers

@@ -36,6 +36,31 @@
             }
         },
         {
+            "name": "install",
+            "inherits": "base",
+            "displayName": "Installation Config",
+            "description": "Configure GenesisMath for installation",
+            "installDir": "${sourceDir}/build/install-prefix",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "GENESIS_MATH_BUILD_TESTS": false,
+                "GENESIS_MATH_BUILD_DOCS": false,
+                "GENESIS_MATH_BUILD_BENCHMARKS": false
+            }
+        },
+        {
+            "name": "headers",
+            "inherits": "base",
+            "displayName": "Header Verification Config",
+            "description": "Verify header self-containment",
+            "cacheVariables": {
+                "GENESIS_MATH_BUILD_TESTS": false,
+                "GENESIS_MATH_BUILD_DOCS": false,
+                "GENESIS_MATH_BUILD_BENCHMARKS": false,
+                "CMAKE_VERIFY_INTERFACE_HEADER_SETS": true
+            }
+        },
+        {
             "name": "docs",
             "inherits": "base",
             "displayName": "Documentation Config",
@@ -56,6 +81,15 @@
                 "GENESIS_MATH_BUILD_TESTS": false,
                 "GENESIS_MATH_BUILD_DOCS": false
             }
+        },
+        {
+            "name": "sanitizers",
+            "inherits": "debug",
+            "displayName": "Sanitizers Config",
+            "description": "Detect memory errors and undefined behavior",
+            "cacheVariables": {
+                "CMAKE_CXX_FLAGS": "-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=undefined"
+            }
         }
     ],
     "buildPresets": [
@@ -68,6 +102,16 @@
             "configurePreset": "release"
         },
         {
+            "name": "install",
+            "configurePreset": "install",
+            "targets": ["install"]
+        },
+        {
+            "name": "headers",
+            "configurePreset": "headers",
+            "targets": ["genesismath_verify_interface_header_sets"]
+        },
+        {
             "name": "docs",
             "configurePreset": "docs",
             "targets": ["docs"]
@@ -76,6 +120,10 @@
             "name": "benchmarks",
             "configurePreset": "benchmarks",
             "targets": ["GenesisMathBenchmarks"]
+        },
+        {
+            "name": "sanitizers",
+            "configurePreset": "sanitizers"
         }
     ],
     "testPresets": [
@@ -99,6 +147,11 @@
             "name": "release",
             "inherits": "base",
             "configurePreset": "release"
+        },
+        {
+            "name": "sanitizers",
+            "inherits": "base",
+            "configurePreset": "sanitizers"
         }
     ],
     "workflowPresets": [
@@ -137,6 +190,32 @@
             ]
         },
         {
+            "name": "install",
+            "steps": [
+                {
+                    "type": "configure",
+                    "name": "install"
+                },
+                {
+                    "type": "build",
+                    "name": "install"
+                }
+            ]
+        },
+        {
+            "name": "headers",
+            "steps": [
+                {
+                    "type": "configure",
+                    "name": "headers"
+                },
+                {
+                    "type": "build",
+                    "name": "headers"
+                }
+            ]
+        },
+        {
             "name": "docs",
             "steps": [
                 {
@@ -159,6 +238,23 @@
                 {
                     "type": "build",
                     "name": "benchmarks"
+                }
+            ]
+        },
+        {
+            "name": "sanitizers",
+            "steps": [
+                {
+                    "type": "configure",
+                    "name": "sanitizers"
+                },
+                {
+                    "type": "build",
+                    "name": "sanitizers"
+                },
+                {
+                    "type": "test",
+                    "name": "sanitizers"
                 }
             ]
         }

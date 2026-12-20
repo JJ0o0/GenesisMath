@@ -82,6 +82,17 @@ Supported operations include:
 Vector multiplication and division are performed component-wise.
 Use `dot()` for the dot product and `cross()` for the cross product.
 
+Vector component constructors and scalar arithmetic operators
+accept arguments satisfying the `Numeric` concept.
+
+Floating-point arguments and scalars are not accepted for
+integral vectors. Accepted arguments are converted to the
+vector component type before initialization or arithmetic.
+
+Incompatible argument types are rejected at compile time.
+These restrictions follow the same numeric conversion policy
+used by matrices.
+
 Geometry operations preserve the component type of floating-point
 vectors and promote integral components to `double` before computation.
 In-place normalization is available only for floating-point vectors.
@@ -147,6 +158,16 @@ Larger matrices use the Bareiss elimination algorithm.
 Matrix inversion uses Gauss-Jordan elimination with partial
 pivoting and returns `std::optional`, allowing inversion
 failure to be handled explicitly.
+
+Scalar division follows the same division policy as vectors.
+
+Integral division by zero and division of the minimum signed
+component value by -1 terminate the program in both Debug
+and Release configurations.
+
+Floating-point division follows the underlying floating-point
+arithmetic. Divisors are converted to the matrix component
+type before division.
 
 ### Matrix operation constraints
 
@@ -403,7 +424,12 @@ Clone the repository:
 git clone https://github.com/JJ0o0/GenesisMath.git
 ```
 
-### CMake
+### CMake integration
+
+GenesisMath provides two methods of CMake integration.
+Both expose the same `genesis::math` target.
+
+#### Subdirectory integration
 
 Add GenesisMath to your project as a subdirectory:
 
@@ -411,6 +437,53 @@ Add GenesisMath to your project as a subdirectory:
 add_subdirectory(GenesisMath)
 target_link_libraries(my_target PRIVATE genesis::math)
 ```
+
+#### Installation
+
+GenesisMath provides a dedicated installation workflow:
+
+```sh
+cmake --workflow --preset install
+```
+
+The workflow requires Ninja and installs the library into
+`build/install-prefix/` without modifying system directories.
+
+Tests, benchmarks, and documentation generation are disabled
+in the installation preset.
+
+To install the library into a custom prefix:
+
+```sh
+cmake --install build/install --prefix "/path/to/install"
+```
+
+#### Installed package integration
+
+An installed GenesisMath package can be consumed using
+CMake's `find_package()` command:
+
+```cmake
+find_package(GenesisMath CONFIG REQUIRED)
+target_link_libraries(my_target PRIVATE genesis::math)
+```
+
+When the package is installed outside the standard system
+search paths, specify its installation prefix:
+
+```sh
+cmake -S . -B build \
+    -DCMAKE_PREFIX_PATH="/path/to/install"
+```
+
+The imported target automatically propagates the required
+include directories and the C++20 compilation requirement.
+
+The installed package is relocatable and architecture-independent.
+
+During pre-1.0 development, package version compatibility
+requires matching major and minor versions, with an installed
+version equal to or newer than the requested version.
 
 ### Manual integration
 
@@ -891,7 +964,7 @@ Open `build/docs/docs/html/index.html` in your browser.
 - [x] Additional mathematical utilities
 - [x] Performance benchmarks
 - [x] Performance optimization
-- [ ] API stabilization
+- [x] API stabilization
 
 ## License
 

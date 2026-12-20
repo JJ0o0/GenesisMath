@@ -66,6 +66,17 @@ Vectors support:
 Vector multiplication and division are performed component-wise.
 Use `dot()` for the dot product and `cross()` for the cross product.
 
+Vector component constructors and scalar arithmetic operators
+accept arguments satisfying the `Numeric` concept.
+
+Floating-point arguments and scalars are not accepted for
+integral vectors. Accepted arguments are converted to the
+vector component type before initialization or arithmetic.
+
+Incompatible argument types are rejected at compile time.
+These restrictions follow the same numeric conversion policy
+used by matrices.
+
 Geometry operations preserve the component type of floating-point
 vectors and promote integral components to `double` before computation.
 In-place normalization is available only for floating-point vectors.
@@ -740,7 +751,13 @@ and include the main header:
 #include <genesis/math.hpp>
 \endcode
 
-### CMake
+### CMake integration
+
+GenesisMath supports both subdirectory integration and
+installed package integration through the `genesis::math`
+CMake target.
+
+#### Subdirectory integration
 
 GenesisMath can be included as a CMake subproject:
 
@@ -748,6 +765,59 @@ GenesisMath can be included as a CMake subproject:
 add_subdirectory(GenesisMath)
 target_link_libraries(my_target PRIVATE genesis::math)
 \endcode
+
+#### Installation
+
+The dedicated installation workflow configures and installs
+GenesisMath without building tests, benchmarks, or documentation.
+
+\code{.sh}
+cmake --workflow --preset install
+\endcode
+
+The workflow requires Ninja and installs the library into
+`build/install-prefix/`.
+
+The installation includes:
+
+- Public headers and their required implementation headers.
+- Exported CMake targets.
+- Package configuration and version compatibility files.
+
+A custom installation prefix can also be specified:
+
+\code{.sh}
+cmake --install build/install --prefix "/path/to/install"
+\endcode
+
+#### Installed package integration
+
+\code{.cmake}
+find_package(GenesisMath CONFIG REQUIRED)
+target_link_libraries(my_target PRIVATE genesis::math)
+\endcode
+
+For non-standard installation locations, provide the package
+prefix through the `CMAKE_PREFIX_PATH` variable:
+
+\code{.sh}
+cmake -S . -B build \
+    -DCMAKE_PREFIX_PATH="/path/to/install"
+\endcode
+
+The imported target automatically propagates the required
+include directories and C++20 compilation requirement.
+
+Installed packages are relocatable and architecture-independent,
+as GenesisMath does not distribute precompiled binaries.
+
+#### Version compatibility
+
+During pre-1.0 development, GenesisMath uses the
+`SameMinorVersion` CMake package compatibility policy.
+
+The installed version must be equal to or newer than the
+requested version, with matching major and minor versions.
 
 The library requires a C++20 compiler. CMake 3.25 or later
 is required when using the provided CMake configuration.
@@ -1612,7 +1682,7 @@ The generated HTML files are located in
 - [x] Additional mathematical utilities
 - [x] Performance benchmarks
 - [x] Performance optimization
-- [ ] API stabilization
+- [x] API stabilization
 
 The library is under development. The API may change
 between releases.
