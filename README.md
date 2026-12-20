@@ -964,7 +964,7 @@ Open `build/docs/docs/html/index.html` in your browser.
 - [x] Additional mathematical utilities
 - [x] Performance benchmarks
 - [x] Performance optimization
-- [ ] API stabilization
+- [x] API stabilization
 
 ## License
 

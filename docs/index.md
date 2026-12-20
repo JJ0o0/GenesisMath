@@ -1682,7 +1682,7 @@ The generated HTML files are located in
 - [x] Additional mathematical utilities
 - [x] Performance benchmarks
 - [x] Performance optimization
-- [ ] API stabilization
+- [x] API stabilization
 
 The library is under development. The API may change
 between releases.
