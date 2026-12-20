@@ -36,8 +36,11 @@ The library provides generic vectors, matrices, quaternions,
 geometric transformations, and mathematical utilities for
 computer graphics, game development, and general linear algebra.
 
-The library has no external runtime dependencies and is
-currently under development.
+The library has no external runtime dependencies.
+
+GenesisMath reached its first stable release with v1.0.0,
+completing the initial development roadmap and establishing
+a stable public API for Genesis Engine and standalone projects.
 
 ## Features
 
@@ -464,7 +467,7 @@ An installed GenesisMath package can be consumed using
 CMake's `find_package()` command:
 
 ```cmake
-find_package(GenesisMath CONFIG REQUIRED)
+find_package(GenesisMath 1.0 CONFIG REQUIRED)
 target_link_libraries(my_target PRIVATE genesis::math)
 ```
 
@@ -481,9 +484,11 @@ include directories and the C++20 compilation requirement.
 
 The installed package is relocatable and architecture-independent.
 
-During pre-1.0 development, package version compatibility
-requires matching major and minor versions, with an installed
-version equal to or newer than the requested version.
+Starting with v1.0.0, GenesisMath uses the `SameMajorVersion`
+CMake package compatibility policy.
+
+The installed version must be equal to or newer than the
+requested version, with a matching major version.
 
 ### Manual integration
 
@@ -951,6 +956,26 @@ cmake --workflow --preset docs
 ```
 
 Open `build/docs/docs/html/index.html` in your browser.
+
+## API stability and versioning
+
+Starting with v1.0.0, GenesisMath follows
+[Semantic Versioning](https://semver.org/).
+
+| Version increment | Purpose |
+| ----------------- | ------- |
+| Major | Breaking public API changes |
+| Minor | Backward-compatible additions and improvements |
+| Patch | Backward-compatible bug fixes |
+
+The documented public API is intended to remain backward-compatible
+throughout the same major release series.
+
+Internal implementation details, including entities within the
+`detail` namespace, are not covered by this compatibility policy.
+
+As a header-only library, GenesisMath provides source-level
+compatibility rather than binary compatibility guarantees.
 
 ## Roadmap
 
